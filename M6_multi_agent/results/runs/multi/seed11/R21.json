@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "terminated_by": "no_conflicts",
+ "reported_conflicts": [],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 376,
+   "tokens_out": 229,
+   "latency_s": 1.4489909730000363,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n80462-1,34B,1,2025-12-28 10:08,2025-12-30 05:44,2616\n80461-1,34B,1,2025-12-31 12:58,2025-12-31 13:00,2\n80559-1,34B,1,2025-12-30 07:51,2025-12-31 09:30,1539\n80621-1,34B,1,2025-12-31 20:14,2026-01-02 21:00,2926\n80585-2,34B,1,2025-12-30 21:36,2025-12-31 20:00,1344\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"80462-1\", \"eta\": \"2025-12-28 10:08\", \"etd\": \"2025-12-30 05:44\"}, {\"vessel_id\": \"80559-1\", \"eta\": \"2025-12-30 07:51\", \"etd\": \"2025-12-31 09:30\"}, {\"vessel_id\": \"80585-2\", \"eta\": \"2025-12-30 21:36\", \"etd\": \"2025-12-31 20:00\"}, {\"vessel_id\": \"80461-1\", \"eta\": \"2025-12-31 12:58\", \"etd\": \"2025-12-31 13:00\"}, {\"vessel_id\": \"80621-1\", \"eta\": \"2025-12-31 20:14\", \"etd\": \"2026-01-02 21:00\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 434,
+   "tokens_out": 6,
+   "latency_s": 0.7259987459999593,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"80462-1\", \"eta\": \"2025-12-28 10:08\", \"etd\": \"2025-12-30 05:44\"}, {\"vessel_id\": \"80559-1\", \"eta\": \"2025-12-30 07:51\", \"etd\": \"2025-12-31 09:30\"}, {\"vessel_id\": \"80585-2\", \"eta\": \"2025-12-30 21:36\", \"etd\": \"2025-12-31 20:00\"}, {\"vessel_id\": \"80461-1\", \"eta\": \"2025-12-31 12:58\", \"etd\": \"2025-12-31 13:00\"}, {\"vessel_id\": \"80621-1\", \"eta\": \"2025-12-31 20:14\", \"etd\": \"2026-01-02 21:00\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.175,
+ "condition": "multi",
+ "seed": 11,
+ "case_id": "R21"
+}

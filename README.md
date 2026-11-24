@@ -15,9 +15,8 @@ The project is built in phases, one per milestone. Each phase has its own folder
 |---|---|---|
 | `M4_baseline/` | M4: baseline running | The single-agent baseline and the rule-based (non-agent) model on the full dataset |
 | `M5_evaluation_harness/` | M5: evaluation harness | Golden set of 50 cases, automated scoring, and baseline scores with variance across three seeds |
+| `M6_multi_agent/` | M6: experimental condition and results | The five-agent system, all 600 runs, and the comparison of the four conditions with paired tests, cost and error analysis |
 | `docs/` | | The project's success criteria, test cases and metric definitions |
-
-The milestone M6 (multi-agent treatment and results) will be added as its own folder and section.
 
 ---
 
@@ -79,6 +78,26 @@ M5 builds the measurement instrument used for every later comparison.
 **What we learned.** Plain code outperformed the single agent on solved cases, validity and cost. The single agent solved 77.1% of easy cases but none of the hard ones, over-reported conflicts, and on real cases created about as many new conflicts as it resolved. Its self-review did not help (37.3% solved after the first attempt, 36.7% after the last). The actual cost of the full M5 run was 0.13 USD.
 
 **How to run.** Upload `M5_evaluation_harness/M5_baseline.ipynb` to Google Colab and choose **Runtime → Run all**. The notebook contains all the code, and the golden set and the 450 saved runs are stored inside it, so it needs no other file and no API key, and it reproduces `results/report/M5/report.md`. The written report is `M5_Report.docx`, and the folder's README describes the golden set and every metric.
+
+---
+
+## Phase 3: M6, multi-agent treatment and results
+
+The treatment splits the single agent's work across five LLM agents in a supervisor topology: Berth (module timelines), Conflict Detection, Conflict Resolution, Vessel (checks each moved vessel) and Coordinator (approves or asks for a revision, up to 3 proposals). Both LLM conditions use the same model, temperature, conflict rule and constraint text, on the same 50 cases and three seeds.
+
+| Metric | FCFS | Single agent | Multi-agent |
+|---|---|---|---|
+| **Solved cases (%)** | 100.0 ± 0.0 | 33.3 ± 3.1 | **52.0 ± 3.5** |
+| Conflict resolution rate, real cases (%) | 100.0 ± 0.0 | 5.8 ± 19.5 | 41.0 ± 2.9 |
+| New conflicts (pairs) | 0.0 ± 0.0 | 36.0 ± 9.5 | 1.3 ± 1.2 |
+| Tokens per case | 0 | 4,429 ± 195 | 9,362 ± 761 |
+| Billed cost, full run (USD) | 0 | 0.13 | 0.40 |
+
+**What we learned.** The multi-agent system removed most invalid moves and false alarms, but its gain in solved cases is not significant after Holm adjustment (McNemar p = 0.096), and most of it comes from the cases without conflicts. Its weak step is the Detection agent: 66 of its 72 failed runs on cases with conflicts stopped because Detection reported no conflict, although every conflict was visible in the Berth agent's timeline. Delay did not improve, cost rose 3.1 times, and the rule-based FCFS still solved every case. Details, paired tests, pass@k, an ablation and the limitations are in `M6_multi_agent/README.md`.
+
+**Correction to M5.** A case without conflicts now counts as solved only if no vessel is moved. In M5 five single-agent runs that moved vessels were counted as solved, so the single agent's score changes from 36.7% to 33.3%. The submitted M5 folder is kept unchanged.
+
+**How to run.** `cd M6_multi_agent` and `python report.py --milestone M6`, or open `M6_multi_agent.ipynb` on Colab. Both re-score the saved runs without an API key.
 
 ---
 
