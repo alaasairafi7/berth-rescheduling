@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "terminated_by": "no_conflicts",
+ "reported_conflicts": [],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 271,
+   "tokens_out": 103,
+   "latency_s": 1.271850213000107,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n75507-2,90A,1,2025-06-17 10:43,2025-06-19 10:40,2877\n75511-2,90A,1,2025-06-17 07:31,2025-06-17 20:54,803\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"75511-2\", \"eta\": \"2025-06-17 07:31\", \"etd\": \"2025-06-17 20:54\"}, {\"vessel_id\": \"75507-2\", \"eta\": \"2025-06-17 10:43\", \"etd\": \"2025-06-19 10:40\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 308,
+   "tokens_out": 6,
+   "latency_s": 0.9919450310001139,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"75511-2\", \"eta\": \"2025-06-17 07:31\", \"etd\": \"2025-06-17 20:54\"}, {\"vessel_id\": \"75507-2\", \"eta\": \"2025-06-17 10:43\", \"etd\": \"2025-06-19 10:40\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.264,
+ "condition": "multi",
+ "seed": 23,
+ "case_id": "R38"
+}
