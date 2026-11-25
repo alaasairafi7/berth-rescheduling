@@ -153,11 +153,16 @@ systems fell from about 10 to 3 points, while they used 4--220 times more
 input tokens; routing and cascading between the two designs raised
 accuracy by up to 12\% and cut cost by 20\%. Xu et
 al.~\cite{xu2026strongsingle} argue that many multi-agent workflows are
-not compared with a strong single-agent baseline. \ph{One sentence on Xu
-et al.: data and finding; check against the paper.}
+not compared with a strong single-agent baseline: on seven benchmarks
+(coding, mathematics, question answering, domain reasoning and planning
+with tools), one agent that plays the roles of a homogeneous workflow in
+turn matched the workflow at lower cost, through reuse of its context
+cache.
 MultiAgentBench~\cite{zhu2025multiagentbench} evaluates collaboration and
-competition between LLM agents across topologies and protocols. \ph{One
-sentence on its main finding.} Cemri et al.~\cite{cemri2025mast} grouped
+competition between LLM agents in six interactive scenarios with
+milestone-based measures; among star, chain, tree and graph topologies the
+graph did best in research tasks, and planning raised milestone
+achievement by 3\%. Cemri et al.~\cite{cemri2025mast} grouped
 the failures of several multi-agent frameworks into a taxonomy (MAST) of
 specification, inter-agent misalignment and verification failures, and
 showed that many come from the system design rather than the model. The
@@ -177,8 +182,9 @@ Cartagena with a MILP and cut anchoring time from 6.23 to 0.44
 hours~\cite{jimenez2021hades}; Parmaksizoglou et
 al.~\cite{parmaksizoglou2025terminals} coordinate berths and truck
 appointments with agents. Wang et al.~\cite{wang2025stkllm} combine
-spatiotemporal knowledge graphs with LLM agents for berth allocation and
-report about 20\% less waiting time. Lv et al.~\cite{lv2025heuristics}
+spatiotemporal knowledge graphs with LLM agents for berth allocation in
+10 Yangtze River Delta ports (2{,}180 berths) and report about 20\% less
+waiting time and 15\% higher berth utilisation. Lv et al.~\cite{lv2025heuristics}
 review 152 studies of seaside scheduling, where heuristics dominate and
 agent-based methods are 12.5\%. Outside ports, decentralised agents
 schedule trucks, robots and on-demand
@@ -206,16 +212,18 @@ Table~\ref{tab:rw} summarises the reviewed work.
 \label{tab:rw}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l l l l l c c p{3.3cm}@{}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{tabular}{@{}l L{2.6cm} L{2.9cm} L{2.2cm} L{2.3cm} c c L{3.1cm}@{}}
 \toprule
 \textbf{Work} & \textbf{Domain / task} & \textbf{Agents \& method} &
 \textbf{Baseline} & \textbf{Main metric(s)} & \textbf{Var.} &
 \textbf{Cost} & \textbf{Gap for this study}\\
 \midrule
 Gao et al.~\cite{gao2025sasmas} & 7 domains, 15 datasets & LLM SAS vs.\ MAS & Single agent & Accuracy, tokens & -- & \checkmark & No scheduling, no solver\\
-Xu et al.~\cite{xu2026strongsingle} & \ph{...} & LLM workflows & Strong single agent & \ph{...} & \ph{...} & \ph{...} & \ph{...}\\
+Xu et al.~\cite{xu2026strongsingle} & 7 benchmarks & Homogeneous LLM workflows & Strong single agent & Accuracy, cost & -- & \checkmark & No scheduling, no solver\\
+Zhu et al.~\cite{zhu2025multiagentbench} & 6 interactive scenarios & 4 topologies & Across protocols & Milestone KPIs & -- & -- & No single-agent or solver baseline\\
 Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks & -- & Failure rates & -- & -- & Taxonomy, not a controlled test\\
-Wang et al.~\cite{wang2025stkllm} & Berth allocation & Knowledge graph + LLM agents & \ph{...} & Waiting time & -- & -- & No architecture comparison\\
+Wang et al.~\cite{wang2025stkllm} & Berth allocation, 2{,}180 berths & Knowledge graph + LLM agents & -- & Waiting time, utilisation & -- & -- & No architecture comparison\\
 Zhang et al.~\cite{zhang2026rescheduling} & Berth rescheduling & ILP + ALNS & FCFS, reallocation & Rescheduling cost & 5 runs & -- & Optimisation only\\
 Jim\'enez et al.~\cite{jimenez2021hades} & Vessel arrivals & Classical MAS + MILP & No adjustment & Anchoring time & -- & -- & No LLM\\
 \midrule
