@@ -208,7 +208,7 @@ Table~\ref{tab:rw} summarises the reviewed work.
 
 \begin{table*}[!t]
 \centering
-\caption{Summary of related work. \checkmark = yes, $\times$ = no, -- = not reported.}
+\caption{Summary of related work. Var.: variance over repeated runs reported; Cost: tokens or USD reported. \checkmark = yes, $\times$ = no (checked in the full text), -- = not stated in the abstract; full text not checked.}
 \label{tab:rw}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -219,16 +219,17 @@ Table~\ref{tab:rw} summarises the reviewed work.
 \textbf{Baseline} & \textbf{Main metric(s)} & \textbf{Var.} &
 \textbf{Cost} & \textbf{Gap for this study}\\
 \midrule
-Gao et al.~\cite{gao2025sasmas} & 7 domains, 15 datasets & LLM SAS vs.\ MAS & Single agent & Accuracy, tokens & -- & \checkmark & No scheduling, no solver\\
-Xu et al.~\cite{xu2026strongsingle} & 7 benchmarks & Homogeneous LLM workflows & Strong single agent & Accuracy, cost & -- & \checkmark & No scheduling, no solver\\
-Zhu et al.~\cite{zhu2025multiagentbench} & 6 interactive scenarios & 4 topologies & Across protocols & Milestone KPIs & -- & -- & No single-agent or solver baseline\\
-Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks & -- & Failure rates & -- & -- & Taxonomy, not a controlled test\\
+Gao et al.~\cite{gao2025sasmas} & 7 domains, 15 datasets & LLM SAS vs.\ MAS & Single agent & Accuracy, tokens & $\times$ & \checkmark & No scheduling, no solver\\
+Xu et al.~\cite{xu2026strongsingle} & 7 benchmarks & Homogeneous LLM workflows & Strong single agent & Accuracy, cost & 3 runs & \checkmark & No scheduling, no solver\\
+Zhu et al.~\cite{zhu2025multiagentbench} & 6 interactive scenarios & 4 topologies & Across protocols & Milestone KPIs & $\times$ & $\times$ & No single-agent or solver baseline\\
+Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks & -- & Failure rates & 1 study$^\dagger$ & $\times$ & Taxonomy, not a controlled test\\
 Wang et al.~\cite{wang2025stkllm} & Berth allocation, 2{,}180 berths & Knowledge graph + LLM agents & -- & Waiting time, utilisation & -- & -- & No architecture comparison\\
 Zhang et al.~\cite{zhang2026rescheduling} & Berth rescheduling & ILP + ALNS & FCFS, reallocation & Rescheduling cost & 5 runs & -- & Optimisation only\\
 Jim\'enez et al.~\cite{jimenez2021hades} & Vessel arrivals & Classical MAS + MILP & No adjustment & Anchoring time & -- & -- & No LLM\\
 \midrule
-\textbf{This work} & Berth rescheduling & 1 vs.\ 5 LLM agents, $\pm$ tools & FCFS, MIP & Solved, requests met & \checkmark & \checkmark & Tools and text separated\\
+\textbf{This work} & Berth rescheduling & 1 vs.\ 5 LLM agents, $\pm$ tools & FCFS, MIP & Solved, requests met & 3 seeds & \checkmark & Tools and text separated\\
 \bottomrule
+\multicolumn{8}{@{}l}{\scriptsize $^\dagger$Six repetitions in one case study (AG2 MathChat); the failure counts themselves are single runs.}\\
 \end{tabular}
 \end{table*}
 
