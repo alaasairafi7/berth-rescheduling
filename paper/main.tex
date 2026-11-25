@@ -208,12 +208,12 @@ Table~\ref{tab:rw} summarises the reviewed work.
 
 \begin{table*}[!t]
 \centering
-\caption{Summary of related work. Var.: variance over repeated runs reported; Cost: tokens or USD reported. \checkmark = yes, $\times$ = no (checked in the full text), -- = not stated in the abstract; full text not checked.}
+\caption{Summary of related work. Var.: variance over repeated runs reported; Cost: tokens, USD or run time reported. \checkmark = yes, $\times$ = no (checked in the full text), -- = not stated in the abstract; full text not checked.}
 \label{tab:rw}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\begin{tabular}{@{}l L{2.6cm} L{2.9cm} L{2.2cm} L{2.3cm} c c L{3.1cm}@{}}
+\begin{tabular}{@{}L{2.4cm} L{2.5cm} L{2.7cm} L{2.2cm} L{2.2cm} c c L{3.0cm}@{}}
 \toprule
 \textbf{Work} & \textbf{Domain / task} & \textbf{Agents \& method} &
 \textbf{Baseline} & \textbf{Main metric(s)} & \textbf{Var.} &
@@ -224,8 +224,13 @@ Xu et al.~\cite{xu2026strongsingle} & 7 benchmarks & Homogeneous LLM workflows &
 Zhu et al.~\cite{zhu2025multiagentbench} & 6 interactive scenarios & 4 topologies & Across protocols & Milestone KPIs & $\times$ & $\times$ & No single-agent or solver baseline\\
 Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks & -- & Failure rates & 1 study$^\dagger$ & $\times$ & Taxonomy, not a controlled test\\
 Wang et al.~\cite{wang2025stkllm} & Berth allocation, 2{,}180 berths & Knowledge graph + LLM agents & -- & Waiting time, utilisation & -- & -- & No architecture comparison\\
-Zhang et al.~\cite{zhang2026rescheduling} & Berth rescheduling & ILP + ALNS & FCFS, reallocation & Rescheduling cost & 5 runs & -- & Optimisation only\\
+Zhang et al.~\cite{zhang2026rescheduling} & Berth rescheduling, 10--25 vessels & ILP + ALNS & FCFS, reallocation, Gurobi & Rescheduling cost & 5 runs & \checkmark & Optimisation only\\
+Parmaksizoglou et al.~\cite{parmaksizoglou2025terminals} & Berths and truck appointments & MAS + Prioritized Search & NSGA-II, SPEA2 & Pareto front, hypervolume & 5 runs & -- & Compares optimisers, not agent designs\\
 Jim\'enez et al.~\cite{jimenez2021hades} & Vessel arrivals & Classical MAS + MILP & No adjustment & Anchoring time & -- & -- & No LLM\\
+Pingen et al.~\cite{pingen2022talking} & Truck order scheduling & Decentralised MAS (DCOP) & Human planners, MILP, DQN & Late deliveries, trucks & 3 trials & -- & No LLM, no berths\\
+Teck et al.~\cite{teck2023robotic} & Warehouse robots & Auction-based MAS & Centralised scheduler & Schedule quality & -- & \checkmark & No LLM, no berths\\
+Daoud et al.~\cite{daoud2021ornina} & On-demand transport & Auctions + insertion (MAS) & Greedy, MILP & Schedule cost & -- & -- & No LLM, no berths\\
+Lv et al.~\cite{lv2025heuristics} & Seaside port scheduling & Survey of 152 studies & n/a & n/a & n/a & n/a & Names LLMs as an emerging direction\\
 \midrule
 \textbf{This work} & Berth rescheduling & 1 vs.\ 5 LLM agents, $\pm$ tools & FCFS, MIP & Solved, requests met & 3 runs & \checkmark & Tools and text separated\\
 \bottomrule
