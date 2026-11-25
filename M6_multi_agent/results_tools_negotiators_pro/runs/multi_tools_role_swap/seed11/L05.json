@@ -1,0 +1,169 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73933-1",
+   "b": "73975-1",
+   "shared_modules": [
+    3
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73933-1",
+     "new_eta": "2025-04-18 13:36",
+     "new_etd": "2025-04-20 11:32"
+    }
+   ],
+   "constraints": {
+    "no_delay": [
+     "73975-1"
+    ],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1517,
+   "tokens_out": 70,
+   "latency_s": 2.6107071669999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73933-1,22C,\"3,4,5\",2025-04-16 13:04,2025-04-18 11:00,2756\n73975-1,22C,\"1,2,3\",2025-04-17 15:18,2025-04-18 13:36,1338\n",
+   "raw": "{\"conflicts\": [{\"a\": \"73933-1\", \"b\": \"73975-1\", \"shared_modules\": [3]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "73933-1",
+        "b": "73975-1",
+        "shared_modules": [
+         3
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 505,
+   "tokens_out": 209,
+   "latency_s": 2.657140709,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73933-1,22C,\"3,4,5\",2025-04-16 13:04,2025-04-18 11:00,2756\n73975-1,22C,\"1,2,3\",2025-04-17 15:18,2025-04-18 13:36,1338\n\nRequests:\n- from the vessel: Vessel 73975-1 must leave on time to meet a connecting train; the shipping line asks that its berth time is kept.",
+   "raw": "{\"not_before\": {}, \"notes\": \"\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 0,
+   "tokens_in": 489,
+   "tokens_out": 532,
+   "latency_s": 6.504983332999999,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73933-1,22C,\"3,4,5\",2025-04-16 13:04,2025-04-18 11:00,2756\n73975-1,22C,\"1,2,3\",2025-04-17 15:18,2025-04-18 13:36,1338\n\nRequests:\n- from the vessel: Vessel 73975-1 must leave on time to meet a connecting train; the shipping line asks that its berth time is kept.",
+   "raw": "{\"no_delay\": [\"73975-1\"], \"notes\": \"Vessel 73975-1 must keep its berth time to meet a connecting train.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 0,
+   "tokens_in": 337,
+   "tokens_out": 52,
+   "latency_s": 1.1044891249999989,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"terminal\": {\"not_before\": {}, \"notes\": \"\"}, \"vessels\": {\"no_delay\": [\"73975-1\"], \"notes\": \"Vessel 73975-1 must keep its berth time to meet a connecting train.\"}}",
+   "raw": "{\"constraints\": {\"no_delay\": [\"73975-1\"], \"not_before\": {}}, \"notes\": \"Vessel 73975-1 keeps its berth time to meet a connecting train; no not-before constraints apply.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2470,
+   "tokens_out": 147,
+   "latency_s": 2.252601376000001,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n73933-1,22C,\\\"3,4,5\\\",2025-04-16 13:04,2025-04-18 11:00,2756\\n73975-1,22C,\\\"1,2,3\\\",2025-04-17 15:18,2025-04-18 13:36,1338\\n\", \"detected_conflicts\": [{\"a\": \"73933-1\", \"b\": \"73975-1\", \"shared_modules\": [3]}], \"agreed_constraints\": {\"no_delay\": [\"73975-1\"], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73933-1\", \"new_eta\": \"2025-04-18 13:36\", \"new_etd\": \"2025-04-20 11:32\"}], \"notes\": \"Delay 73933-1 until 73975-1 (no-delay) departs, keeping its berth, modules and duration.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [\"73975-1\"], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "73933-1",
+        "new_eta": "2025-04-18 13:36",
+        "new_etd": "2025-04-20 11:32"
+       }
+      ],
+      "total_delay_min": 2912.0
+     }
+    }
+   ]
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 1786,
+   "tokens_out": 244,
+   "latency_s": 2.695395459,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"73933-1\", \"new_eta\": \"2025-04-18 13:36\", \"new_etd\": \"2025-04-20 11:32\"}], \"agreed_constraints\": {\"no_delay\": [\"73975-1\"], \"not_before\": {}}}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"The proposal moves only vessel 73933-1 (new ETA 2025-04-18 13:36, ETD 2025-04-20 11:32); it breaks no hard rule, leaves no remaining conflicts, and does not delay the protected vessel 73975-1, so all agreed constraints are met.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "check_schedule",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"73933-1\", \"new_eta\": \"2025-04-18 13:36\", \"new_etd\": \"2025-04-20 11:32\"}]}",
+     "result": {
+      "rule_violations": [],
+      "remaining_conflicts": [],
+      "total_delay_min": 2912.0
+     }
+    },
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"73933-1\", \"new_eta\": \"2025-04-18 13:36\", \"new_etd\": \"2025-04-20 11:32\"}]}",
+     "result": {
+      "conflicts": []
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 17.828,
+ "condition": "multi_tools_role_swap",
+ "seed": 11,
+ "case_id": "L05"
+}

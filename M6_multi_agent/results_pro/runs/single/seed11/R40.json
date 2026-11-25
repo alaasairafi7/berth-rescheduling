@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "78720-3",
+   "b": "78641-4",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "78641-4",
+     "new_eta": "2025-11-06 17:05",
+     "new_etd": "2025-11-08 01:04"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "78641-4",
+     "new_eta": "2025-11-06 17:05",
+     "new_etd": "2025-11-08 01:04"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 634,
+   "tokens_out": 2534,
+   "latency_s": 19.965279333,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\n",
+   "raw": "{\"conflicts\": [{\"a\": \"78720-3\", \"b\": \"78641-4\", \"shared_modules\": [1]}],\n \"changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-08 01:04\"}],\n \"approved\": false,\n \"notes\": \"Delayed vessel 78641-4 until vessel 78720-3 departs to resolve the module 1 overlap.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "single",
+   "round": 2,
+   "tokens_in": 839,
+   "tokens_out": 4279,
+   "latency_s": 30.479126584,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "Now validate your own answer. Re-check the conflict list and every change against the\nconflict rule and every rule for moved vessels, then look for conflicts in the schedule after your changes.\nReply with the same JSON: the complete, corrected \"conflicts\" and \"changes\" (all moved vessels, not only new ones).\nSet \"approved\" to true only if your schedule has no conflict and breaks no rule.",
+   "raw": "{\"conflicts\": [{\"a\": \"78720-3\", \"b\": \"78641-4\", \"shared_modules\": [1]}],\n \"changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-08 01:04\"}],\n \"approved\": true,\n \"notes\": \"Schedule is conflict-free after moving 78641-4 to the departure time of 78720-3.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 50.445,
+ "condition": "single",
+ "seed": 11,
+ "case_id": "R40"
+}

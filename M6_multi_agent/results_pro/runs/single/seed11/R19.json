@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "79577-1",
+   "b": "79599-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "79599-1",
+     "new_eta": "2025-11-28 04:01",
+     "new_etd": "2025-11-28 23:55"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "79599-1",
+     "new_eta": "2025-11-28 04:01",
+     "new_etd": "2025-11-28 23:55"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 669,
+   "tokens_out": 2601,
+   "latency_s": 21.627264624999953,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n79599-1,32G,1,2025-11-28 03:30,2025-11-28 23:24,1194\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\n",
+   "raw": "{\"conflicts\": [{\"a\": \"79577-1\", \"b\": \"79599-1\", \"shared_modules\": [1]}], \"changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}], \"approved\": false, \"notes\": \"Delayed 79599-1 by 31 minutes to resolve the sole conflict.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "single",
+   "round": 2,
+   "tokens_in": 866,
+   "tokens_out": 1713,
+   "latency_s": 14.85462837499972,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "Now validate your own answer. Re-check the conflict list and every change against the\nconflict rule and every rule for moved vessels, then look for conflicts in the schedule after your changes.\nReply with the same JSON: the complete, corrected \"conflicts\" and \"changes\" (all moved vessels, not only new ones).\nSet \"approved\" to true only if your schedule has no conflict and breaks no rule.",
+   "raw": "{\"conflicts\": [{\"a\": \"79577-1\", \"b\": \"79599-1\", \"shared_modules\": [1]}], \"changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}], \"approved\": true, \"notes\": \"Validated: no conflicts remain after moving 79599-1.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 36.485,
+ "condition": "single",
+ "seed": 11,
+ "case_id": "R19"
+}

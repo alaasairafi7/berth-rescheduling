@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  [
+   "72720-1",
+   "73195-1"
+  ],
+  [
+   "73108-1",
+   "73195-1"
+  ]
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73195-1",
+     "new_eta": "2025-04-11 19:54",
+     "new_etd": "2025-04-28 02:11"
+    }
+   ]
+  }
+ ],
+ "calls": [],
+ "error": null,
+ "wall_s": 0.019,
+ "condition": "mip",
+ "seed": 47,
+ "case_id": "R12"
+}

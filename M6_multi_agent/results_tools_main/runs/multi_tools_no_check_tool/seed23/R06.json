@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74410-1",
+   "b": "74411-1",
+   "shared_modules": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74411-1",
+     "new_eta": "2025-05-12 08:49",
+     "new_etd": "2025-05-12 13:24"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1694,
+   "tokens_out": 79,
+   "latency_s": 2.090143959000045,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74411-1,20A,\"1,2,3,4\",2025-05-12 08:28,2025-05-12 13:03,275\n74410-3,20A,\"3,4,5,6\",2025-05-12 14:05,2025-05-12 22:00,475\n74321-1,20A,\"1,2,3,4,5\",2025-05-11 06:46,2025-05-11 21:47,901\n74410-1,20A,\"1,2,3,4\",2025-05-12 06:31,2025-05-12 08:49,138\n",
+   "raw": "{\"conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "74410-1",
+        "b": "74411-1",
+        "shared_modules": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2276,
+   "tokens_out": 136,
+   "latency_s": 11.373876915999972,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"detected_conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"notes\": \"Delay 74411-1 by 21 minutes to start when 74410-1 releases the shared modules.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "74411-1",
+        "new_eta": "2025-05-12 08:49",
+        "new_etd": "2025-05-12 13:24"
+       }
+      ],
+      "total_delay_min": 21.0
+     }
+    }
+   ]
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 1300,
+   "tokens_out": 147,
+   "latency_s": 1.9103742089999969,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"Moving vessel 74411-1 to 2025-05-12 08:49–13:24 introduces no conflicts at its berth or shared module, and with no delay or not-before constraints agreed, all constraints are met.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}]}",
+     "result": {
+      "conflicts": []
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 15.379,
+ "condition": "multi_tools_no_check_tool",
+ "seed": 23,
+ "case_id": "R06"
+}

@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "terminated_by": "no_conflicts",
+ "reported_conflicts": [],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [],
+   "declared_ok": false
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 634,
+   "tokens_out": 381,
+   "latency_s": 3.842678957999965,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n71519-1,32C,1,2025-01-15 16:15,2025-01-16 12:20,1205\n71486-1,32C,1,2025-01-16 12:20,2025-01-18 05:38,2478\n",
+   "raw": "{\n  \"conflicts\": [],\n  \"changes\": [],\n  \"approved\": false,\n  \"notes\": \"No conflicts detected; the two vessel stays touch but do not overlap.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 3.843,
+ "condition": "single",
+ "seed": 23,
+ "case_id": "T01"
+}

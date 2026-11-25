@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "78641-4",
+   "b": "78720-3",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "78641-4",
+     "new_eta": "2025-11-06 17:05",
+     "new_etd": "2025-11-07 01:04"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "78641-4",
+     "new_eta": "2025-11-06 17:05",
+     "new_etd": "2025-11-08 01:04"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 460,
+   "tokens_out": 87,
+   "latency_s": 0.8971735410000008,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\\n\", \"detected_conflicts\": [{\"a\": \"78641-4\", \"b\": \"78720-3\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-07 01:04\"}], \"notes\": \"Delay 78641-4 until 78720-3 departs, since it is the shorter vessel and moving it resolves the module 1 overlap.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 320,
+   "tokens_out": 48,
+   "latency_s": 0.8383197089999967,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\\n\", \"proposed_changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-07 01:04\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"78641-4\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 479 minutes, not the required 1919 minutes.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 264,
+   "tokens_out": 101,
+   "latency_s": 1.0893518749999984,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-07 01:04\"}], \"vessel_objections\": [{\"vessel_id\": \"78641-4\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 479 minutes, not the required 1919 minutes.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"Vessel 78641-4 still violates the duration rule: the proposed ETA 2025-11-06 17:05 and ETD 2025-11-07 01:04 give only 479 minutes, but 1919 minutes are required. Please revise the ETA/ETD for 78641-4 so the port stay equals 1919 minutes, and re-check the schedule for conflicts afterward.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 2,
+   "tokens_in": 609,
+   "tokens_out": 80,
+   "latency_s": 1.159316374999996,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\\n\", \"detected_conflicts\": [{\"a\": \"78641-4\", \"b\": \"78720-3\", \"shared_modules\": [1]}], \"previous_proposal\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-07 01:04\"}], \"coordinator_feedback\": \"Vessel 78641-4 still violates the duration rule: the proposed ETA 2025-11-06 17:05 and ETD 2025-11-07 01:04 give only 479 minutes, but 1919 minutes are required. Please revise the ETA/ETD for 78641-4 so the port stay equals 1919 minutes, and re-check the schedule for conflicts afterward.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-08 01:04\"}], \"notes\": \"Delay 78641-4 until 78720-3 departs, keeping its full 1919-minute duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 2,
+   "tokens_in": 320,
+   "tokens_out": 6,
+   "latency_s": 0.7885137499999999,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\\n\", \"proposed_changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-08 01:04\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 2,
+   "tokens_in": 221,
+   "tokens_out": 38,
+   "latency_s": 1.339587416999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-08 01:04\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts; the proposed ETA/ETD change for vessel 78641-4 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 6.113,
+ "condition": "multi_code_detection",
+ "seed": 23,
+ "case_id": "R40"
+}

@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "75507-2",
+   "b": "75511-2",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "75507-2",
+     "new_eta": "2025-06-17 20:54",
+     "new_etd": "2025-06-19 20:51"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 459,
+   "tokens_out": 80,
+   "latency_s": 1.2324235839999993,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75511-2,90A,1,2025-06-17 07:31,2025-06-17 20:54,803\\n75507-2,90A,1,2025-06-17 10:43,2025-06-19 10:40,2877\\n\", \"detected_conflicts\": [{\"a\": \"75507-2\", \"b\": \"75511-2\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"75507-2\", \"new_eta\": \"2025-06-17 20:54\", \"new_etd\": \"2025-06-19 20:51\"}], \"notes\": \"Delay 75507-2 to start when 75511-2 vacates module 1, keeping its duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 319,
+   "tokens_out": 6,
+   "latency_s": 0.8189174589999979,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75511-2,90A,1,2025-06-17 07:31,2025-06-17 20:54,803\\n75507-2,90A,1,2025-06-17 10:43,2025-06-19 10:40,2877\\n\", \"proposed_changes\": [{\"vessel_id\": \"75507-2\", \"new_eta\": \"2025-06-17 20:54\", \"new_etd\": \"2025-06-19 20:51\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 40,
+   "latency_s": 0.8667485839999998,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"75507-2\", \"new_eta\": \"2025-06-17 20:54\", \"new_etd\": \"2025-06-19 20:51\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts after the proposal; the ETA/ETD update for vessel 75507-2 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.918,
+ "condition": "multi_code_detection",
+ "seed": 11,
+ "case_id": "R38"
+}

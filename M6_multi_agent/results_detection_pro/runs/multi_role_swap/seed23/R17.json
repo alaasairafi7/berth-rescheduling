@@ -1,0 +1,200 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74340-1",
+   "b": "74368-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-06 15:24"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-07 15:24"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 307,
+   "tokens_out": 145,
+   "latency_s": 1.19028079200001,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"74340-1\", \"eta\": \"2025-05-05 13:41\", \"etd\": \"2025-05-06 10:00\"}, {\"vessel_id\": \"74368-1\", \"eta\": \"2025-05-06 09:36\", \"etd\": \"2025-05-07 15:00\"}, {\"vessel_id\": \"74376-1\", \"eta\": \"2025-05-07 17:54\", \"etd\": \"2025-05-08 19:07\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 426,
+   "tokens_out": 387,
+   "latency_s": 3.876499583999987,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"74340-1\", \"eta\": \"2025-05-05 13:41\", \"etd\": \"2025-05-06 10:00\"}, {\"vessel_id\": \"74368-1\", \"eta\": \"2025-05-06 09:36\", \"etd\": \"2025-05-07 15:00\"}, {\"vessel_id\": \"74376-1\", \"eta\": \"2025-05-07 17:54\", \"etd\": \"2025-05-08 19:07\"}]}]}",
+   "raw": "{\"conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 495,
+   "tokens_out": 80,
+   "latency_s": 0.9282762920000209,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"detected_conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-06 15:24\"}], \"notes\": \"Delay 74368-1 to start when 74340-1 frees module 1, keeping its duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 355,
+   "tokens_out": 78,
+   "latency_s": 0.8426095830000122,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-06 15:24\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-06 15:24 is not new ETA 2025-05-06 10:00 plus 1764 minutes (expected 2025-05-07 15:24).\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 1,
+   "tokens_in": 306,
+   "tokens_out": 145,
+   "latency_s": 1.022995834000028,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\n74368-1,32C,1,2025-05-06 10:00,2025-05-06 15:24,324\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"74340-1\", \"eta\": \"2025-05-05 13:41\", \"etd\": \"2025-05-06 10:00\"}, {\"vessel_id\": \"74368-1\", \"eta\": \"2025-05-06 10:00\", \"etd\": \"2025-05-06 15:24\"}, {\"vessel_id\": \"74376-1\", \"eta\": \"2025-05-07 17:54\", \"etd\": \"2025-05-08 19:07\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 1,
+   "tokens_in": 426,
+   "tokens_out": 133,
+   "latency_s": 2.398189334000051,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"74340-1\", \"eta\": \"2025-05-05 13:41\", \"etd\": \"2025-05-06 10:00\"}, {\"vessel_id\": \"74368-1\", \"eta\": \"2025-05-06 10:00\", \"etd\": \"2025-05-06 15:24\"}, {\"vessel_id\": \"74376-1\", \"eta\": \"2025-05-07 17:54\", \"etd\": \"2025-05-08 19:07\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 293,
+   "tokens_out": 108,
+   "latency_s": 1.0874402920000534,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-06 15:24\"}], \"vessel_objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-06 15:24 is not new ETA 2025-05-06 10:00 plus 1764 minutes (expected 2025-05-07 15:24).\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"Vessel 74368-1 fails the duration rule: the proposed ETD 2025-05-06 15:24 is not ETA 2025-05-06 10:00 plus 1764 minutes, which should be 2025-05-07 15:24. Please correct the ETD (or ETA) for 74368-1 so the stay matches the required 1764-minute duration; no other conflicts remain.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 2,
+   "tokens_in": 651,
+   "tokens_out": 82,
+   "latency_s": 0.843336499999964,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"detected_conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}], \"previous_proposal\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-06 15:24\"}], \"coordinator_feedback\": \"Vessel 74368-1 fails the duration rule: the proposed ETD 2025-05-06 15:24 is not ETA 2025-05-06 10:00 plus 1764 minutes, which should be 2025-05-07 15:24. Please correct the ETD (or ETA) for 74368-1 so the stay matches the required 1764-minute duration; no other conflicts remain.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"notes\": \"Delay 74368-1 to start after 74340-1's ETD, keeping its 1764-minute duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 2,
+   "tokens_in": 355,
+   "tokens_out": 122,
+   "latency_s": 1.174603750000017,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-07 15:24 minus new ETA 2025-05-06 10:00 is 1764 minutes, not matching the stated duration of 1764? Let me verify: 2025-05-06 10:00 to 2025-05-07 15:24 is 29h24m = 1764 minutes, which matches duration_min. So no duration violation.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 2,
+   "tokens_in": 307,
+   "tokens_out": 145,
+   "latency_s": 0.9253715840000041,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\n74368-1,32C,1,2025-05-06 10:00,2025-05-07 15:24,1764\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"74340-1\", \"eta\": \"2025-05-05 13:41\", \"etd\": \"2025-05-06 10:00\"}, {\"vessel_id\": \"74368-1\", \"eta\": \"2025-05-06 10:00\", \"etd\": \"2025-05-07 15:24\"}, {\"vessel_id\": \"74376-1\", \"eta\": \"2025-05-07 17:54\", \"etd\": \"2025-05-08 19:07\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 2,
+   "tokens_in": 426,
+   "tokens_out": 380,
+   "latency_s": 3.9005574160000265,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"74340-1\", \"eta\": \"2025-05-05 13:41\", \"etd\": \"2025-05-06 10:00\"}, {\"vessel_id\": \"74368-1\", \"eta\": \"2025-05-06 10:00\", \"etd\": \"2025-05-07 15:24\"}, {\"vessel_id\": \"74376-1\", \"eta\": \"2025-05-07 17:54\", \"etd\": \"2025-05-08 19:07\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 2,
+   "tokens_in": 338,
+   "tokens_out": 59,
+   "latency_s": 1.0114712920000102,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"vessel_objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-07 15:24 minus new ETA 2025-05-06 10:00 is 1764 minutes, not matching the stated duration of 1764? Let me verify: 2025-05-06 10:00 to 2025-05-07 15:24 is 29h24m = 1764 minutes, which matches duration_min. So no duration violation.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No valid objections remain: the Vessel Agent's duration concern is self-resolved and confirms the 1764-minute duration matches, and the Detection Agent reports no remaining conflicts. The proposal for vessel 74368-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 19.204,
+ "condition": "multi_role_swap",
+ "seed": 23,
+ "case_id": "R17"
+}

@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "75507-2",
+   "b": "75511-2",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "75507-2",
+     "new_eta": "2025-06-17 20:54",
+     "new_etd": "2025-06-19 20:51"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1499,
+   "tokens_out": 70,
+   "latency_s": 1.2500710839999556,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n75507-2,90A,1,2025-06-17 10:43,2025-06-19 10:40,2877\n75511-2,90A,1,2025-06-17 07:31,2025-06-17 20:54,803\n",
+   "raw": "{\"conflicts\": [{\"a\": \"75507-2\", \"b\": \"75511-2\", \"shared_modules\": [1]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "75507-2",
+        "b": "75511-2",
+        "shared_modules": [
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2432,
+   "tokens_out": 137,
+   "latency_s": 2.1710367089999636,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75507-2,90A,1,2025-06-17 10:43,2025-06-19 10:40,2877\\n75511-2,90A,1,2025-06-17 07:31,2025-06-17 20:54,803\\n\", \"detected_conflicts\": [{\"a\": \"75507-2\", \"b\": \"75511-2\", \"shared_modules\": [1]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"75507-2\", \"new_eta\": \"2025-06-17 20:54\", \"new_etd\": \"2025-06-19 20:51\"}], \"notes\": \"Delay 75507-2 to start when 75511-2 frees module 1, keeping its duration.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "75507-2",
+        "new_eta": "2025-06-17 20:54",
+        "new_etd": "2025-06-19 20:51"
+       }
+      ],
+      "total_delay_min": 611.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 3.423,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 23,
+ "case_id": "R38"
+}

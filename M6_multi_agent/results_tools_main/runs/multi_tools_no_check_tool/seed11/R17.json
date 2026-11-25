@@ -1,0 +1,119 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74340-1",
+   "b": "74368-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-07 15:24"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1571,
+   "tokens_out": 70,
+   "latency_s": 1.9775351659999956,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\n",
+   "raw": "{\"conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "74340-1",
+        "b": "74368-1",
+        "shared_modules": [
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2136,
+   "tokens_out": 138,
+   "latency_s": 1.942223624999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"detected_conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"notes\": \"Delay 74368-1 by 24 minutes to start right after 74340-1 departs module 1.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "74368-1",
+        "new_eta": "2025-05-06 10:00",
+        "new_etd": "2025-05-07 15:24"
+       }
+      ],
+      "total_delay_min": 24.0
+     }
+    }
+   ]
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 1300,
+   "tokens_out": 155,
+   "latency_s": 2.003551167000012,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"Moving vessel 74368-1 to 2025-05-06 10:00–2025-05-07 15:24 introduces no conflicts on its berth or shared module, and no delay or not-before constraints were agreed, so the proposal is approved.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}]}",
+     "result": {
+      "conflicts": []
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 5.93,
+ "condition": "multi_tools_no_check_tool",
+ "seed": 11,
+ "case_id": "R17"
+}

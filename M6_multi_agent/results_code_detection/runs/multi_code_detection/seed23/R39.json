@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "77246-4",
+   "b": "77256-3",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "77246-4",
+     "new_eta": "2025-08-25 09:46",
+     "new_etd": "2025-09-04 10:15"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 460,
+   "tokens_out": 82,
+   "latency_s": 1.077514665999999,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n77256-3,90A,1,2025-08-23 09:20,2025-08-25 09:46,2906\\n77246-4,90A,1,2025-08-23 14:58,2025-09-01 15:27,12989\\n\", \"detected_conflicts\": [{\"a\": \"77246-4\", \"b\": \"77256-3\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"77246-4\", \"new_eta\": \"2025-08-25 09:46\", \"new_etd\": \"2025-09-04 10:15\"}], \"notes\": \"Delayed 77246-4 to start right after 77256-3's departure, resolving the module 1 overlap.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 320,
+   "tokens_out": 6,
+   "latency_s": 0.921937082999996,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n77256-3,90A,1,2025-08-23 09:20,2025-08-25 09:46,2906\\n77246-4,90A,1,2025-08-23 14:58,2025-09-01 15:27,12989\\n\", \"proposed_changes\": [{\"vessel_id\": \"77246-4\", \"new_eta\": \"2025-08-25 09:46\", \"new_etd\": \"2025-09-04 10:15\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 38,
+   "latency_s": 0.6614014170000004,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"77246-4\", \"new_eta\": \"2025-08-25 09:46\", \"new_etd\": \"2025-09-04 10:15\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts; the single ETA/ETD change for vessel 77246-4 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.662,
+ "condition": "multi_code_detection",
+ "seed": 23,
+ "case_id": "R39"
+}

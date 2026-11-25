@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73933-1",
+   "b": "73975-1",
+   "shared_modules": [
+    3
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73975-1",
+     "new_eta": "2025-04-18 11:00",
+     "new_etd": "2025-04-19 09:18"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "73975-1",
+     "new_eta": "2025-04-18 11:00",
+     "new_etd": "2025-04-19 09:18"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 642,
+   "tokens_out": 2838,
+   "latency_s": 26.204235959000016,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73933-1,22C,\"3,4,5\",2025-04-16 13:04,2025-04-18 11:00,2756\n73975-1,22C,\"1,2,3\",2025-04-17 15:18,2025-04-18 13:36,1338\n",
+   "raw": "{\n  \"conflicts\": [\n    {\n      \"a\": \"73933-1\",\n      \"b\": \"73975-1\",\n      \"shared_modules\": [3]\n    }\n  ],\n  \"changes\": [\n    {\n      \"vessel_id\": \"73975-1\",\n      \"new_eta\": \"2025-04-18 11:00\",\n      \"new_etd\": \"2025-04-19 09:18\"\n    }\n  ],\n  \"approved\": false,\n  \"notes\": \"Delayed 73975-1 until 73933-1 released shared module 3.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "single",
+   "round": 2,
+   "tokens_in": 862,
+   "tokens_out": 1733,
+   "latency_s": 16.1665508330002,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "Now validate your own answer. Re-check the conflict list and every change against the\nconflict rule and every rule for moved vessels, then look for conflicts in the schedule after your changes.\nReply with the same JSON: the complete, corrected \"conflicts\" and \"changes\" (all moved vessels, not only new ones).\nSet \"approved\" to true only if your schedule has no conflict and breaks no rule.",
+   "raw": "{\n  \"conflicts\": [\n    {\n      \"a\": \"73933-1\",\n      \"b\": \"73975-1\",\n      \"shared_modules\": [3]\n    }\n  ],\n  \"changes\": [\n    {\n      \"vessel_id\": \"73975-1\",\n      \"new_eta\": \"2025-04-18 11:00\",\n      \"new_etd\": \"2025-04-19 09:18\"\n    }\n  ],\n  \"approved\": true,\n  \"notes\": \"Delayed 73975-1 until 73933-1 released shared module 3.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 42.371,
+ "condition": "single",
+ "seed": 11,
+ "case_id": "R09"
+}

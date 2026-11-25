@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "terminated_by": "no_conflicts",
+ "reported_conflicts": [],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1475,
+   "tokens_out": 44,
+   "latency_s": 1.1202267909999364,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73723-2,90A,1,2025-04-05 07:34,2025-04-12 15:59,10585\n73430-4,90A,1,2025-04-03 01:49,2025-04-05 07:34,3225\n",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": []
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 1.12,
+ "condition": "multi_tools_no_solver_tools",
+ "seed": 11,
+ "case_id": "T02"
+}

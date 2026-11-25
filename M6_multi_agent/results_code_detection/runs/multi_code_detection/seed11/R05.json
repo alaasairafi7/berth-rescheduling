@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "80411-1",
+   "b": "80419-1",
+   "shared_modules": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "80419-1",
+     "new_eta": "2025-12-29 19:00",
+     "new_etd": "2025-12-29 22:50"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 563,
+   "tokens_out": 85,
+   "latency_s": 1.905220959,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n\", \"detected_conflicts\": [{\"a\": \"80411-1\", \"b\": \"80419-1\", \"shared_modules\": [2, 3, 4, 5]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"notes\": \"Delayed 80419-1 by 3 minutes to start after 80411-1 departs, resolving the shared-module overlap.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 414,
+   "tokens_out": 73,
+   "latency_s": 1.2030347500000005,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n\", \"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 minus ETA 19:00 is 230 minutes, but duration_min is 230? Wait, 19:00 to 22:50 is 230 minutes, which matches.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 289,
+   "tokens_out": 55,
+   "latency_s": 1.0571480419999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"vessel_objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 minus ETA 19:00 is 230 minutes, but duration_min is 230? Wait, 19:00 to 22:50 is 230 minutes, which matches.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No remaining conflicts and the only vessel objection is self-resolving: the 19:00-22:50 window is exactly 230 minutes, matching duration_min, so the duration rule is satisfied. Proposal approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 4.166,
+ "condition": "multi_code_detection",
+ "seed": 11,
+ "case_id": "R05"
+}

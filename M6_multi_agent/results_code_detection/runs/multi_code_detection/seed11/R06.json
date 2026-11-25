@@ -1,0 +1,75 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74410-1",
+   "b": "74411-1",
+   "shared_modules": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74411-1",
+     "new_eta": "2025-05-12 08:49",
+     "new_etd": "2025-05-12 13:24"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 565,
+   "tokens_out": 81,
+   "latency_s": 1.5443834160000003,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n\", \"detected_conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"notes\": \"Delayed 74411-1 to start when 74410-1 frees the shared modules, keeping its duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 416,
+   "tokens_out": 6,
+   "latency_s": 0.5222496250000002,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n\", \"proposed_changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 41,
+   "latency_s": 0.7450267500000005,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts in the schedule; the proposed ETA/ETD change for vessel 74411-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.812,
+ "condition": "multi_code_detection",
+ "seed": 11,
+ "case_id": "R06"
+}

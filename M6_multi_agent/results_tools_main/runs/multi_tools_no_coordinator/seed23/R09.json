@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73933-1",
+   "b": "73975-1",
+   "shared_modules": [
+    3
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73975-1",
+     "new_eta": "2025-04-18 11:00",
+     "new_etd": "2025-04-19 09:18"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1517,
+   "tokens_out": 70,
+   "latency_s": 1.8279082910000852,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73975-1,22C,\"1,2,3\",2025-04-17 15:18,2025-04-18 13:36,1338\n73933-1,22C,\"3,4,5\",2025-04-16 13:04,2025-04-18 11:00,2756\n",
+   "raw": "{\"conflicts\": [{\"a\": \"73933-1\", \"b\": \"73975-1\", \"shared_modules\": [3]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "73933-1",
+        "b": "73975-1",
+        "shared_modules": [
+         3
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2455,
+   "tokens_out": 141,
+   "latency_s": 1.7473580419999735,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n73975-1,22C,\\\"1,2,3\\\",2025-04-17 15:18,2025-04-18 13:36,1338\\n73933-1,22C,\\\"3,4,5\\\",2025-04-16 13:04,2025-04-18 11:00,2756\\n\", \"detected_conflicts\": [{\"a\": \"73933-1\", \"b\": \"73975-1\", \"shared_modules\": [3]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73975-1\", \"new_eta\": \"2025-04-18 11:00\", \"new_etd\": \"2025-04-19 09:18\"}], \"notes\": \"Delay 73975-1 to start when 73933-1 releases shared module 3, keeping berth, modules and duration.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "73975-1",
+        "new_eta": "2025-04-18 11:00",
+        "new_etd": "2025-04-19 09:18"
+       }
+      ],
+      "total_delay_min": 1182.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 3.581,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 23,
+ "case_id": "R09"
+}

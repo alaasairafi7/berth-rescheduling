@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "78720-3",
+   "b": "78641-4",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "78641-4",
+     "new_eta": "2025-11-06 17:05",
+     "new_etd": "2025-11-08 01:04"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1501,
+   "tokens_out": 70,
+   "latency_s": 1.9392257489998883,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\n",
+   "raw": "{\"conflicts\": [{\"a\": \"78720-3\", \"b\": \"78641-4\", \"shared_modules\": [1]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "78641-4",
+        "b": "78720-3",
+        "shared_modules": [
+         1
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2435,
+   "tokens_out": 141,
+   "latency_s": 1.4841936249998753,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n78720-3,90A,1,2025-10-26 22:48,2025-11-06 17:05,15497\\n78641-4,90A,1,2025-10-31 20:43,2025-11-02 04:42,1919\\n\", \"detected_conflicts\": [{\"a\": \"78720-3\", \"b\": \"78641-4\", \"shared_modules\": [1]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"78641-4\", \"new_eta\": \"2025-11-06 17:05\", \"new_etd\": \"2025-11-08 01:04\"}], \"notes\": \"Delay 78641-4 to start when 78720-3 releases module 1, keeping its berth, modules and duration.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "78641-4",
+        "new_eta": "2025-11-06 17:05",
+        "new_etd": "2025-11-08 01:04"
+       }
+      ],
+      "total_delay_min": 8422.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 3.432,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 11,
+ "case_id": "R40"
+}

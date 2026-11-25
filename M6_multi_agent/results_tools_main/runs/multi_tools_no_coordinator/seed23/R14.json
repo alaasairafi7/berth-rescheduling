@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73066-1",
+   "b": "73074-1",
+   "shared_modules": [
+    13
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73074-1",
+     "new_eta": "2025-03-15 21:36",
+     "new_etd": "2025-03-16 05:50"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1851,
+   "tokens_out": 70,
+   "latency_s": 1.2330100840000568,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n72376-1,29A,\"18,19,20\",2025-03-13 03:01,2025-03-15 02:45,2864\n73066-1,29A,\"11,12,13\",2025-03-15 00:31,2025-03-15 21:36,1265\n72937-2,29A,\"18,19,20,21\",2025-03-15 03:57,2025-03-15 15:29,692\n73074-1,29A,\"13,14,15,16\",2025-03-15 07:05,2025-03-15 15:19,494\n72330-1,29A,\"4,5,6,7,8\",2025-03-16 12:28,2025-03-17 22:51,2063\n72509-3,29A,\"11,12,13,14,15,16\",2025-03-14 10:10,2025-03-14 22:52,762\n",
+   "raw": "{\"conflicts\": [{\"a\": \"73066-1\", \"b\": \"73074-1\", \"shared_modules\": [13]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "73066-1",
+        "b": "73074-1",
+        "shared_modules": [
+         13
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2796,
+   "tokens_out": 137,
+   "latency_s": 1.6981347089998735,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n72376-1,29A,\\\"18,19,20\\\",2025-03-13 03:01,2025-03-15 02:45,2864\\n73066-1,29A,\\\"11,12,13\\\",2025-03-15 00:31,2025-03-15 21:36,1265\\n72937-2,29A,\\\"18,19,20,21\\\",2025-03-15 03:57,2025-03-15 15:29,692\\n73074-1,29A,\\\"13,14,15,16\\\",2025-03-15 07:05,2025-03-15 15:19,494\\n72330-1,29A,\\\"4,5,6,7,8\\\",2025-03-16 12:28,2025-03-17 22:51,2063\\n72509-3,29A,\\\"11,12,13,14,15,16\\\",2025-03-14 10:10,2025-03-14 22:52,762\\n\", \"detected_conflicts\": [{\"a\": \"73066-1\", \"b\": \"73074-1\", \"shared_modules\": [13]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"notes\": \"Delay 73074-1 to start when 73066-1 releases module 13, resolving the only conflict.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "73074-1",
+        "new_eta": "2025-03-15 21:36",
+        "new_etd": "2025-03-16 05:50"
+       }
+      ],
+      "total_delay_min": 871.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 2.944,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 23,
+ "case_id": "R14"
+}

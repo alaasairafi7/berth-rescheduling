@@ -1,0 +1,148 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73581-1",
+   "b": "74392-1",
+   "shared_modules": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73581-1",
+     "new_eta": "2025-05-14 11:49",
+     "new_etd": "2025-05-15 04:17"
+    }
+   ],
+   "constraints": {
+    "no_delay": [
+     "74392-1"
+    ],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1752,
+   "tokens_out": 85,
+   "latency_s": 1.2952068739999731,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74392-1,24B,\"3,4,5,6,7,8\",2025-05-14 00:58,2025-05-14 11:49,651\n74267-1,24B,\"14,15,16,17,18,19,20,21\",2025-05-14 13:16,2025-05-15 21:35,1939\n73763-1,24B,\"14,15,16,17,18,19,20,21\",2025-05-12 01:33,2025-05-13 02:20,1487\n73581-1,24B,\"2,3,4,5,6,7,8\",2025-05-13 08:31,2025-05-14 00:59,988\n",
+   "raw": "{\"conflicts\": [{\"a\": \"73581-1\", \"b\": \"74392-1\", \"shared_modules\": [3, 4, 5, 6, 7, 8]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "73581-1",
+        "b": "74392-1",
+        "shared_modules": [
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 535,
+   "tokens_out": 31,
+   "latency_s": 0.6898143330000153,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74392-1,24B,\"3,4,5,6,7,8\",2025-05-14 00:58,2025-05-14 11:49,651\n74267-1,24B,\"14,15,16,17,18,19,20,21\",2025-05-14 13:16,2025-05-15 21:35,1939\n73763-1,24B,\"14,15,16,17,18,19,20,21\",2025-05-12 01:33,2025-05-13 02:20,1487\n73581-1,24B,\"2,3,4,5,6,7,8\",2025-05-13 08:31,2025-05-14 00:59,988\n\nRequests:\n- from the vessel: Vessel 74392-1 is a passenger ferry with a published timetable. The operator asks that it is not delayed.",
+   "raw": "{\"not_before\": {}, \"notes\": \"No terminal-side constraints (cargo, crane, pilot or inspection) were provided for any vessel.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 0,
+   "tokens_in": 519,
+   "tokens_out": 37,
+   "latency_s": 1.0265184589999876,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74392-1,24B,\"3,4,5,6,7,8\",2025-05-14 00:58,2025-05-14 11:49,651\n74267-1,24B,\"14,15,16,17,18,19,20,21\",2025-05-14 13:16,2025-05-15 21:35,1939\n73763-1,24B,\"14,15,16,17,18,19,20,21\",2025-05-12 01:33,2025-05-13 02:20,1487\n73581-1,24B,\"2,3,4,5,6,7,8\",2025-05-13 08:31,2025-05-14 00:59,988\n\nRequests:\n- from the vessel: Vessel 74392-1 is a passenger ferry with a published timetable. The operator asks that it is not delayed.",
+   "raw": "{\"no_delay\": [\"74392-1\"], \"notes\": \"74392-1 is a passenger ferry with a published timetable, so it must keep its scheduled time.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 0,
+   "tokens_in": 359,
+   "tokens_out": 48,
+   "latency_s": 0.9375627080000299,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"terminal\": {\"not_before\": {}, \"notes\": \"No terminal-side constraints (cargo, crane, pilot or inspection) were provided for any vessel.\"}, \"vessels\": {\"no_delay\": [\"74392-1\"], \"notes\": \"74392-1 is a passenger ferry with a published timetable, so it must keep its scheduled time.\"}}",
+   "raw": "{\"constraints\": {\"no_delay\": [\"74392-1\"], \"not_before\": {}}, \"notes\": \"The ferry 74392-1 keeps its scheduled time; no vessel has a not-before constraint.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2724,
+   "tokens_out": 145,
+   "latency_s": 1.6330506250000099,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74392-1,24B,\\\"3,4,5,6,7,8\\\",2025-05-14 00:58,2025-05-14 11:49,651\\n74267-1,24B,\\\"14,15,16,17,18,19,20,21\\\",2025-05-14 13:16,2025-05-15 21:35,1939\\n73763-1,24B,\\\"14,15,16,17,18,19,20,21\\\",2025-05-12 01:33,2025-05-13 02:20,1487\\n73581-1,24B,\\\"2,3,4,5,6,7,8\\\",2025-05-13 08:31,2025-05-14 00:59,988\\n\", \"detected_conflicts\": [{\"a\": \"73581-1\", \"b\": \"74392-1\", \"shared_modules\": [3, 4, 5, 6, 7, 8]}], \"agreed_constraints\": {\"no_delay\": [\"74392-1\"], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73581-1\", \"new_eta\": \"2025-05-14 11:49\", \"new_etd\": \"2025-05-15 04:17\"}], \"notes\": \"Delay 73581-1 to start when 74392-1 (fixed) departs, resolving the shared-module conflict.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [\"74392-1\"], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "73581-1",
+        "new_eta": "2025-05-14 11:49",
+        "new_etd": "2025-05-15 04:17"
+       }
+      ],
+      "total_delay_min": 1638.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 5.585,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 23,
+ "case_id": "L02"
+}

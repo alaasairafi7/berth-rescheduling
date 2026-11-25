@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "76514-1",
+   "b": "76365-1",
+   "shared_modules": [
+    3
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "76514-1",
+     "new_eta": "2025-07-25 06:51",
+     "new_etd": "2025-07-26 02:11"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "76514-1",
+     "new_eta": "2025-07-25 06:51",
+     "new_etd": "2025-07-26 02:11"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 683,
+   "tokens_out": 2724,
+   "latency_s": 22.338086457999907,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n76514-1,22C,\"1,2,3\",2025-07-25 04:03,2025-07-25 23:23,1160\n76388-1,22C,\"1,2,3,4\",2025-07-26 03:03,2025-07-27 08:33,1770\n76365-1,22C,\"3,4,5\",2025-07-24 09:11,2025-07-25 06:51,1300\n",
+   "raw": "{\n  \"conflicts\": [\n    {\n      \"a\": \"76514-1\",\n      \"b\": \"76365-1\",\n      \"shared_modules\": [3]\n    }\n  ],\n  \"changes\": [\n    {\n      \"vessel_id\": \"76514-1\",\n      \"new_eta\": \"2025-07-25 06:51\",\n      \"new_etd\": \"2025-07-26 02:11\"\n    }\n  ],\n  \"approved\": false,\n  \"notes\": \"Delayed 76514-1 to resolve its module 3 overlap with 76365-1.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "single",
+   "round": 2,
+   "tokens_in": 905,
+   "tokens_out": 3062,
+   "latency_s": 23.5023679169999,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "Now validate your own answer. Re-check the conflict list and every change against the\nconflict rule and every rule for moved vessels, then look for conflicts in the schedule after your changes.\nReply with the same JSON: the complete, corrected \"conflicts\" and \"changes\" (all moved vessels, not only new ones).\nSet \"approved\" to true only if your schedule has no conflict and breaks no rule.",
+   "raw": "{\n  \"conflicts\": [\n    {\n      \"a\": \"76514-1\",\n      \"b\": \"76365-1\",\n      \"shared_modules\": [3]\n    }\n  ],\n  \"changes\": [\n    {\n      \"vessel_id\": \"76514-1\",\n      \"new_eta\": \"2025-07-25 06:51\",\n      \"new_etd\": \"2025-07-26 02:11\"\n    }\n  ],\n  \"approved\": true,\n  \"notes\": \"Delayed 76514-1 to resolve its module 3 overlap with 76365-1; no conflicts remain.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 45.841,
+ "condition": "single",
+ "seed": 11,
+ "case_id": "R11"
+}

@@ -1,0 +1,78 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "78145-1",
+   "b": "79411-1",
+   "shared_modules": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "79411-1",
+     "new_eta": "2026-01-03 20:00",
+     "new_etd": "2026-01-04 04:07"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 695,
+   "tokens_out": 86,
+   "latency_s": 0.8876318750000038,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80136-1,36A,\\\"22,23,24,25,26,27,28,29\\\",2025-12-31 07:00,2026-01-02 20:00,3660\\n80105-1,36A,\\\"3,4,5,6,7,8,9,10\\\",2025-12-30 07:43,2025-12-31 20:20,2197\\n78145-1,36A,\\\"12,13,14,15,16,17,18,19\\\",2025-12-31 18:00,2026-01-03 20:00,4440\\n80574-1,36A,\\\"27,28,29,30\\\",2025-12-30 14:43,2025-12-31 04:41,838\\n79411-1,36A,\\\"12,13,14,15,16,17,18\\\",2025-12-31 13:53,2025-12-31 22:00,487\\n79668-1,36A,\\\"12,13,14,15,16,17,18,19\\\",2025-12-31 02:19,2025-12-31 12:33,614\\n\", \"detected_conflicts\": [{\"a\": \"78145-1\", \"b\": \"79411-1\", \"shared_modules\": [12, 13, 14, 15, 16, 17, 18]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"79411-1\", \"new_eta\": \"2026-01-03 20:00\", \"new_etd\": \"2026-01-04 04:07\"}], \"notes\": \"Delayed 79411-1 to start after 78145-1 releases the shared modules, keeping its berth, modules, and duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 537,
+   "tokens_out": 6,
+   "latency_s": 0.9065916249999972,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80136-1,36A,\\\"22,23,24,25,26,27,28,29\\\",2025-12-31 07:00,2026-01-02 20:00,3660\\n80105-1,36A,\\\"3,4,5,6,7,8,9,10\\\",2025-12-30 07:43,2025-12-31 20:20,2197\\n78145-1,36A,\\\"12,13,14,15,16,17,18,19\\\",2025-12-31 18:00,2026-01-03 20:00,4440\\n80574-1,36A,\\\"27,28,29,30\\\",2025-12-30 14:43,2025-12-31 04:41,838\\n79411-1,36A,\\\"12,13,14,15,16,17,18\\\",2025-12-31 13:53,2025-12-31 22:00,487\\n79668-1,36A,\\\"12,13,14,15,16,17,18,19\\\",2025-12-31 02:19,2025-12-31 12:33,614\\n\", \"proposed_changes\": [{\"vessel_id\": \"79411-1\", \"new_eta\": \"2026-01-03 20:00\", \"new_etd\": \"2026-01-04 04:07\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 41,
+   "latency_s": 1.0740559999999988,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"79411-1\", \"new_eta\": \"2026-01-03 20:00\", \"new_etd\": \"2026-01-04 04:07\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts in the schedule; the proposed ETA/ETD change for vessel 79411-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.869,
+ "condition": "multi_code_detection",
+ "seed": 23,
+ "case_id": "R37"
+}

@@ -140,17 +140,21 @@ All settings are at the top of their cells:
 
 ---
 
-## Results (reference run, `deepseek-chat`, 2026-10-14)
+## Results (re-run of the corrected notebook, `deepseek-chat`, 26 Nov 2026)
+
+These numbers are the saved output of the notebook itself (`baseline_metrics_20261126_011628.csv`, `agent_replies_20261126_011628.json`, `rescheduled_timetable_20261126_011628.csv`), so the notebook and this README agree. The earlier notebook had an old cell after the agent run that ran the agent again on whole berths and overwrote `answer`, so the validation scored only the last berth (it printed 6/10 while this README reported 2/10, from 14 Oct 2026). That cell is removed, and the notebook was re-run from start to end. The API reported the model as `deepseek-flash`.
 
 | | Value |
 |---|---|
-| Score | 2 / 10 criteria passed (5 ETA before ETD, 6 berth & modules preserved) |
-| Detection | 30 / 47 found, 2,617 false alarms (P 0.01, R 0.64, F1 0.02) |
-| Original conflicts resolved | 34 / 47 |
-| New conflicts | 452 |
-| Moved vessels / added delay | 1,905 / 68,093 h (greedy FCFS reference: 1,378 h) |
-| Constraint violations | 264 (250 earlier ETAs, 13 changed durations, 1 other) |
-| Runtime / cost | 315 s, 404k input + 198k output tokens, ≈ 0.20 USD |
+| Score | 3 / 10 criteria passed (4 valid timetable, 5 ETA before ETD, 6 berth & modules preserved) |
+| Detection | 32 / 47 found, 3,147 false alarms (P 0.01, R 0.68, F1 0.02) |
+| Original conflicts resolved | 40 / 47 |
+| New conflicts | 381 |
+| Moved vessels / added delay | 2,269 / 52,563 h (greedy FCFS reference: 1,378 h) |
+| Constraint violations | 599 (582 earlier ETAs, 17 changed durations) |
+| Runtime / cost | 276 s, 240 batches (0 failed), 402k input + 247k output tokens, ≈ 0.22 USD |
+
+The previous reference run (14 Oct 2026) gave 2 / 10 with the same pattern (30 / 47 found, 2,617 false alarms, 452 new conflicts, 264 violations). The run-to-run difference comes from sampling and model updates; the conclusions are the same.
 
 **Interpretation.** On busy berths, many vessels are at the quay at the same time on different modules. The single agent treats many of these as conflicts, so it reports thousands of false alarms. It then moves vessels that were never in conflict, which creates real new conflicts in later batches. Its date arithmetic is also unreliable: some ETAs move earlier and some durations change. A few `deepseek-reasoner` batches that completed before rate limits stopped the run were correct: no false alarms, and the real conflict was resolved with the smallest possible delay. A full reasoner run has not been completed yet.
 

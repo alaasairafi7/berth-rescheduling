@@ -1,0 +1,97 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "76365-1",
+   "b": "76514-1",
+   "shared_modules": [
+    3
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "76514-1",
+     "new_eta": "2025-07-25 06:51",
+     "new_etd": "2025-07-26 02:11"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1599,
+   "tokens_out": 70,
+   "latency_s": 2.494245417000002,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n76514-1,22C,\"1,2,3\",2025-07-25 04:03,2025-07-25 23:23,1160\n76365-1,22C,\"3,4,5\",2025-07-24 09:11,2025-07-25 06:51,1300\n76388-1,22C,\"1,2,3,4\",2025-07-26 03:03,2025-07-27 08:33,1770\n",
+   "raw": "{\"conflicts\": [{\"a\": \"76365-1\", \"b\": \"76514-1\", \"shared_modules\": [3]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "76365-1",
+        "b": "76514-1",
+        "shared_modules": [
+         3
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2538,
+   "tokens_out": 143,
+   "latency_s": 1.8449753329999794,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n76514-1,22C,\\\"1,2,3\\\",2025-07-25 04:03,2025-07-25 23:23,1160\\n76365-1,22C,\\\"3,4,5\\\",2025-07-24 09:11,2025-07-25 06:51,1300\\n76388-1,22C,\\\"1,2,3,4\\\",2025-07-26 03:03,2025-07-27 08:33,1770\\n\", \"detected_conflicts\": [{\"a\": \"76365-1\", \"b\": \"76514-1\", \"shared_modules\": [3]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"76514-1\", \"new_eta\": \"2025-07-25 06:51\", \"new_etd\": \"2025-07-26 02:11\"}], \"notes\": \"Delay 76514-1 to start when 76365-1 releases module 3, resolving the only conflict with 168 min added delay.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "76514-1",
+        "new_eta": "2025-07-25 06:51",
+        "new_etd": "2025-07-26 02:11"
+       }
+      ],
+      "total_delay_min": 168.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 4.348,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 47,
+ "case_id": "R11"
+}

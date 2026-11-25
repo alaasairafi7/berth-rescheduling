@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74411-1",
+   "b": "74410-1",
+   "shared_modules": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74411-1",
+     "new_eta": "2025-05-12 08:49",
+     "new_etd": "2025-05-12 13:24"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 437,
+   "tokens_out": 41,
+   "latency_s": 9.860543167000003,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74411-1,20A,\"1,2,3,4\",2025-05-12 08:28,2025-05-12 13:03,275\n74410-3,20A,\"3,4,5,6\",2025-05-12 14:05,2025-05-12 22:00,475\n74321-1,20A,\"1,2,3,4,5\",2025-05-11 06:46,2025-05-11 21:47,901\n74410-1,20A,\"1,2,3,4\",2025-05-12 06:31,2025-05-12 08:49,138\n",
+   "raw": "{\"conflicts\": [{\"a\": \"74411-1\", \"b\": \"74410-1\", \"shared_modules\": [1, 2, 3, 4]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2644,
+   "tokens_out": 137,
+   "latency_s": 2.6679201250000233,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"detected_conflicts\": [{\"a\": \"74411-1\", \"b\": \"74410-1\", \"shared_modules\": [1, 2, 3, 4]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"notes\": \"Delay 74411-1 by 21 minutes to start when 74410-1 frees the shared modules.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "74411-1",
+        "new_eta": "2025-05-12 08:49",
+        "new_etd": "2025-05-12 13:24"
+       }
+      ],
+      "total_delay_min": 21.0
+     }
+    }
+   ]
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 1334,
+   "tokens_out": 165,
+   "latency_s": 1.6384354160000498,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"The single move of vessel 74411-1 to ETA 2025-05-12 08:49 / ETD 13:24 breaks no hard rule, leaves no remaining conflicts, and adds only 21 minutes of delay; no no-delay or not-before constraints were agreed, so the proposal is approved.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "check_schedule",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}]}",
+     "result": {
+      "rule_violations": [],
+      "remaining_conflicts": [],
+      "total_delay_min": 21.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 14.173,
+ "condition": "multi_tools_no_conflict_tool",
+ "seed": 23,
+ "case_id": "R06"
+}

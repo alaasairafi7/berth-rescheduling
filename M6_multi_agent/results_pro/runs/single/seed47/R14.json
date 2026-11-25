@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73066-1",
+   "b": "73074-1",
+   "shared_modules": [
+    13
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73074-1",
+     "new_eta": "2025-03-15 21:36",
+     "new_etd": "2025-03-16 05:50"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "73074-1",
+     "new_eta": "2025-03-15 21:36",
+     "new_etd": "2025-03-16 05:50"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 809,
+   "tokens_out": 3808,
+   "latency_s": 26.048754457999962,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n72937-2,29A,\"18,19,20,21\",2025-03-15 03:57,2025-03-15 15:29,692\n72330-1,29A,\"4,5,6,7,8\",2025-03-16 12:28,2025-03-17 22:51,2063\n73074-1,29A,\"13,14,15,16\",2025-03-15 07:05,2025-03-15 15:19,494\n72376-1,29A,\"18,19,20\",2025-03-13 03:01,2025-03-15 02:45,2864\n73066-1,29A,\"11,12,13\",2025-03-15 00:31,2025-03-15 21:36,1265\n72509-3,29A,\"11,12,13,14,15,16\",2025-03-14 10:10,2025-03-14 22:52,762\n",
+   "raw": "{\"conflicts\": [{\"a\": \"73066-1\", \"b\": \"73074-1\", \"shared_modules\": [13]}], \"changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"approved\": false, \"notes\": \"Resolved the single module 13 conflict by delaying 73074-1.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "single",
+   "round": 2,
+   "tokens_in": 1005,
+   "tokens_out": 4528,
+   "latency_s": 29.91536491699992,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "Now validate your own answer. Re-check the conflict list and every change against the\nconflict rule and every rule for moved vessels, then look for conflicts in the schedule after your changes.\nReply with the same JSON: the complete, corrected \"conflicts\" and \"changes\" (all moved vessels, not only new ones).\nSet \"approved\" to true only if your schedule has no conflict and breaks no rule.",
+   "raw": "{\n  \"conflicts\": [\n    {\n      \"a\": \"73066-1\",\n      \"b\": \"73074-1\",\n      \"shared_modules\": [13]\n    }\n  ],\n  \"changes\": [\n    {\n      \"vessel_id\": \"73074-1\",\n      \"new_eta\": \"2025-03-15 21:36\",\n      \"new_etd\": \"2025-03-16 05:50\"\n    }\n  ],\n  \"approved\": true,\n  \"notes\": \"Validated: one original conflict resolved by delaying 73074-1; final schedule has no conflicts.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 55.965,
+ "condition": "single",
+ "seed": 47,
+ "case_id": "R14"
+}

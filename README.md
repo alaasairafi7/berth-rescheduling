@@ -33,18 +33,18 @@ Two systems were built, each in one Google Colab notebook.
 
 | | Single agent | Rule-based FCFS |
 |---|---|---|
-| Success criteria passed | 2 / 10 | 10 / 10 |
-| Original conflicts resolved | 34 / 47 | 47 / 47 |
-| New conflicts created | 452 | 0 |
-| Detection | 30 / 47 found, 2,617 false alarms | 47 / 47, no false alarms |
-| Moved vessels | 1,905 | 58 |
-| Total added delay | 68,093 h | 1,378 h (82,706 min) |
-| Constraint violations | 264 | 0 |
-| Runtime and cost | 315 s, about 0.20 USD | about 5 s, no cost |
+| Success criteria passed | 3 / 10 | 10 / 10 |
+| Original conflicts resolved | 40 / 47 | 47 / 47 |
+| New conflicts created | 381 | 0 |
+| Detection | 32 / 47 found, 3,147 false alarms | 47 / 47, no false alarms |
+| Moved vessels | 2,269 | 58 |
+| Total added delay | 52,563 h | 1,378 h (82,706 min) |
+| Constraint violations | 599 | 0 |
+| Runtime and cost | 276 s, about 0.22 USD | about 5 s, no cost |
 
 **What we learned.** On busy berths many vessels are at the quay at the same time on different modules. The single agent treated many of these as conflicts, moved vessels that were never in conflict, and its date arithmetic was unreliable (earlier ETAs, changed durations). The rule-based model solved every conflict but always delays the later vessel, so its total delay is not guaranteed to be the lowest. Details are in the README of each folder.
 
-**Known issue in the single-agent notebook.** The code cell right after the agent run (it creates `agent_replies = []` and loops over `df.groupby('berth')`) is older code. It runs the agent again on whole berths and overwrites the variable `answer`, so the independent validation scores only the last berth's reply. Skip that cell when running the notebook. The saved outputs of the notebook were cleared for this repository because they came from a run affected by this issue; the results above are from the folder's README.
+**Correction after the M5 feedback.** The single-agent notebook had an old cell after the agent run that ran the agent again on whole berths and overwrote `answer`, so its validation scored only the last berth (6/10 printed, 2/10 in the README). The cell was removed and the notebook re-run from start to end on 26 Nov 2026; the numbers above are its saved output, so the notebook and the README now agree.
 
 **How to run.** Open a notebook in Google Colab, add the key `DEEPSEEK_API_KEY` under Colab Secrets (single agent only), and upload the data file `escales_arribades_2025 3.csv` when asked.
 

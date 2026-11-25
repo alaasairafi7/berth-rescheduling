@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73066-1",
+   "b": "73074-1",
+   "shared_modules": [
+    13
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73074-1",
+     "new_eta": "2025-03-15 21:36",
+     "new_etd": "2025-03-16 05:50"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "73074-1",
+     "new_eta": "2025-03-15 21:36",
+     "new_etd": "2025-03-16 05:50"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 641,
+   "tokens_out": 90,
+   "latency_s": 0.8780525000000026,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n72937-2,29A,\\\"18,19,20,21\\\",2025-03-15 03:57,2025-03-15 15:29,692\\n72330-1,29A,\\\"4,5,6,7,8\\\",2025-03-16 12:28,2025-03-17 22:51,2063\\n73074-1,29A,\\\"13,14,15,16\\\",2025-03-15 07:05,2025-03-15 15:19,494\\n72376-1,29A,\\\"18,19,20\\\",2025-03-13 03:01,2025-03-15 02:45,2864\\n73066-1,29A,\\\"11,12,13\\\",2025-03-15 00:31,2025-03-15 21:36,1265\\n72509-3,29A,\\\"11,12,13,14,15,16\\\",2025-03-14 10:10,2025-03-14 22:52,762\\n\", \"detected_conflicts\": [{\"a\": \"73066-1\", \"b\": \"73074-1\", \"shared_modules\": [13]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"notes\": \"Delayed 73074-1 to start after 73066-1 frees module 13, keeping its berth, modules, and 494-minute duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 501,
+   "tokens_out": 88,
+   "latency_s": 0.8713503330000023,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n72937-2,29A,\\\"18,19,20,21\\\",2025-03-15 03:57,2025-03-15 15:29,692\\n72330-1,29A,\\\"4,5,6,7,8\\\",2025-03-16 12:28,2025-03-17 22:51,2063\\n73074-1,29A,\\\"13,14,15,16\\\",2025-03-15 07:05,2025-03-15 15:19,494\\n72376-1,29A,\\\"18,19,20\\\",2025-03-13 03:01,2025-03-15 02:45,2864\\n73066-1,29A,\\\"11,12,13\\\",2025-03-15 00:31,2025-03-15 21:36,1265\\n72509-3,29A,\\\"11,12,13,14,15,16\\\",2025-03-14 10:10,2025-03-14 22:52,762\\n\", \"proposed_changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"73074-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 494 minutes, but 21:36 to 05:50 is 494 minutes? Let me verify: 21:36 to 05:50 next day = 8h14m = 494 min, which matches duration_min 494.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 304,
+   "tokens_out": 97,
+   "latency_s": 1.0333954170000013,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"vessel_objections\": [{\"vessel_id\": \"73074-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 494 minutes, but 21:36 to 05:50 is 494 minutes? Let me verify: 21:36 to 05:50 next day = 8h14m = 494 min, which matches duration_min 494.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"Vessel 73074-1 still carries a duration objection: the agent's own note questions whether the 21:36 to 05:50 window (494 min) actually satisfies the duration_min 494 rule, and it is unconfirmed. Please verify the ETA/ETD arithmetic against the duration rule for 73074-1 and resubmit with a confirmed, consistent window; no other conflicts remain.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 2,
+   "tokens_in": 786,
+   "tokens_out": 92,
+   "latency_s": 0.8258629580000019,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n72937-2,29A,\\\"18,19,20,21\\\",2025-03-15 03:57,2025-03-15 15:29,692\\n72330-1,29A,\\\"4,5,6,7,8\\\",2025-03-16 12:28,2025-03-17 22:51,2063\\n73074-1,29A,\\\"13,14,15,16\\\",2025-03-15 07:05,2025-03-15 15:19,494\\n72376-1,29A,\\\"18,19,20\\\",2025-03-13 03:01,2025-03-15 02:45,2864\\n73066-1,29A,\\\"11,12,13\\\",2025-03-15 00:31,2025-03-15 21:36,1265\\n72509-3,29A,\\\"11,12,13,14,15,16\\\",2025-03-14 10:10,2025-03-14 22:52,762\\n\", \"detected_conflicts\": [{\"a\": \"73066-1\", \"b\": \"73074-1\", \"shared_modules\": [13]}], \"previous_proposal\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"coordinator_feedback\": \"Vessel 73074-1 still carries a duration objection: the agent's own note questions whether the 21:36 to 05:50 window (494 min) actually satisfies the duration_min 494 rule, and it is unconfirmed. Please verify the ETA/ETD arithmetic against the duration rule for 73074-1 and resubmit with a confirmed, consistent window; no other conflicts remain.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"notes\": \"73074-1 delayed to start after 73066-1's etd; 21:36 + 494 min = 05:50 next day, duration confirmed.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 2,
+   "tokens_in": 501,
+   "tokens_out": 88,
+   "latency_s": 0.8323361660000046,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n72937-2,29A,\\\"18,19,20,21\\\",2025-03-15 03:57,2025-03-15 15:29,692\\n72330-1,29A,\\\"4,5,6,7,8\\\",2025-03-16 12:28,2025-03-17 22:51,2063\\n73074-1,29A,\\\"13,14,15,16\\\",2025-03-15 07:05,2025-03-15 15:19,494\\n72376-1,29A,\\\"18,19,20\\\",2025-03-13 03:01,2025-03-15 02:45,2864\\n73066-1,29A,\\\"11,12,13\\\",2025-03-15 00:31,2025-03-15 21:36,1265\\n72509-3,29A,\\\"11,12,13,14,15,16\\\",2025-03-14 10:10,2025-03-14 22:52,762\\n\", \"proposed_changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"73074-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 494 minutes, but 21:36 to 05:50 is 494 minutes? Let me verify: 21:36 to 05:50 next day = 8h14m = 494 min, which matches duration_min 494.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 2,
+   "tokens_in": 304,
+   "tokens_out": 57,
+   "latency_s": 0.8017572919999978,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"73074-1\", \"new_eta\": \"2025-03-15 21:36\", \"new_etd\": \"2025-03-16 05:50\"}], \"vessel_objections\": [{\"vessel_id\": \"73074-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 494 minutes, but 21:36 to 05:50 is 494 minutes? Let me verify: 21:36 to 05:50 next day = 8h14m = 494 min, which matches duration_min 494.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No remaining conflicts and the only vessel objection is self-resolved: the 73074-1 duration check confirms 21:36 to 05:50 next day equals 494 minutes, matching duration_min. Proposal approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 5.244,
+ "condition": "multi_code_detection",
+ "seed": 47,
+ "case_id": "R14"
+}

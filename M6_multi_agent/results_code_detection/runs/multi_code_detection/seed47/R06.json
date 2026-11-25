@@ -1,0 +1,125 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74410-1",
+   "b": "74411-1",
+   "shared_modules": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74410-1",
+     "new_eta": "2025-05-12 13:03",
+     "new_etd": "2025-05-12 15:21"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "74410-1",
+     "new_eta": "2025-05-12 22:00",
+     "new_etd": "2025-05-13 00:18"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 565,
+   "tokens_out": 86,
+   "latency_s": 0.7483370420000028,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"detected_conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 13:03\", \"new_etd\": \"2025-05-12 15:21\"}], \"notes\": \"Delayed 74410-1 to start when 74411-1 frees modules 1-4, keeping its 138-minute duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 416,
+   "tokens_out": 6,
+   "latency_s": 0.8564932919999961,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"proposed_changes\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 13:03\", \"new_etd\": \"2025-05-12 15:21\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 250,
+   "tokens_out": 98,
+   "latency_s": 1.641893374999995,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 13:03\", \"new_etd\": \"2025-05-12 15:21\"}], \"vessel_objections\": [], \"remaining_conflicts\": [{\"a\": \"74410-1\", \"b\": \"74410-3\", \"shared_modules\": [3, 4]}]}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"The proposal for vessel 74410-1 (ETA 2025-05-12 13:03, ETD 15:21) still leaves a conflict with vessel 74410-3 on shared modules 3 and 4. Please adjust the timing for 74410-1 or 74410-3 so that their use of modules 3 and 4 no longer overlaps, and resubmit.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 2,
+   "tokens_in": 711,
+   "tokens_out": 88,
+   "latency_s": 0.8975691659999967,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"detected_conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}], \"previous_proposal\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 13:03\", \"new_etd\": \"2025-05-12 15:21\"}], \"coordinator_feedback\": \"The proposal for vessel 74410-1 (ETA 2025-05-12 13:03, ETD 15:21) still leaves a conflict with vessel 74410-3 on shared modules 3 and 4. Please adjust the timing for 74410-1 or 74410-3 so that their use of modules 3 and 4 no longer overlaps, and resubmit.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 22:00\", \"new_etd\": \"2025-05-13 00:18\"}], \"notes\": \"Moving 74410-1 to start after 74410-3 ends avoids both the 74411-1 and 74410-3 module conflicts.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 2,
+   "tokens_in": 416,
+   "tokens_out": 6,
+   "latency_s": 0.8180604170000052,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"proposed_changes\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 22:00\", \"new_etd\": \"2025-05-13 00:18\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 2,
+   "tokens_in": 221,
+   "tokens_out": 40,
+   "latency_s": 1.039662541999995,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74410-1\", \"new_eta\": \"2025-05-12 22:00\", \"new_etd\": \"2025-05-13 00:18\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts after the proposal; the ETA/ETD change for vessel 74410-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 6.003,
+ "condition": "multi_code_detection",
+ "seed": 47,
+ "case_id": "R06"
+}

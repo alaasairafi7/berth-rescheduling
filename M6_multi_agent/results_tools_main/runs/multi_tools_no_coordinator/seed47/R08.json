@@ -1,0 +1,95 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "75082-1",
+   "b": "75124-1",
+   "shared_modules": [
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "75082-1",
+     "new_eta": "2025-06-08 03:50",
+     "new_etd": "2025-06-08 18:22"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1615,
+   "tokens_out": 76,
+   "latency_s": 12.921112459000028,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n75082-1,22B,\"2,3,4\",2025-06-08 03:36,2025-06-08 18:08,872\n75057-3,22B,\"1,2,3,4,5\",2025-06-09 06:16,2025-06-13 12:20,6124\n75124-1,22B,\"1,2,3,4,5\",2025-06-05 12:55,2025-06-08 03:50,3775\n",
+   "raw": "{\"conflicts\": [{\"a\": \"75082-1\", \"b\": \"75124-1\", \"shared_modules\": [2, 3, 4]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "75082-1",
+        "b": "75124-1",
+        "shared_modules": [
+         2,
+         3,
+         4
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2544,
+   "tokens_out": 169,
+   "latency_s": 1.9003912499999842,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75082-1,22B,\\\"2,3,4\\\",2025-06-08 03:36,2025-06-08 18:08,872\\n75057-3,22B,\\\"1,2,3,4,5\\\",2025-06-09 06:16,2025-06-13 12:20,6124\\n75124-1,22B,\\\"1,2,3,4,5\\\",2025-06-05 12:55,2025-06-08 03:50,3775\\n\", \"detected_conflicts\": [{\"a\": \"75082-1\", \"b\": \"75124-1\", \"shared_modules\": [2, 3, 4]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"75082-1\", \"new_eta\": \"2025-06-08 03:50\", \"new_etd\": \"2025-06-08 18:22\"}], \"notes\": \"Delay 75082-1 by 14 minutes to start at 75124-1's departure, resolving the shared-module overlap.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "check_schedule",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"75082-1\", \"new_eta\": \"2025-06-08 03:50\", \"new_etd\": \"2025-06-08 18:22\"}]}",
+     "result": {
+      "rule_violations": [],
+      "remaining_conflicts": [],
+      "total_delay_min": 14.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 14.823,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 47,
+ "case_id": "R08"
+}
