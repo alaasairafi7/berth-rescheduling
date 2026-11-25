@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74028-1",
+   "b": "74024-1",
+   "shared_modules": [
+    6
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74024-1",
+     "new_eta": "2025-05-02 21:43",
+     "new_etd": "2025-05-04 07:54"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 280,
+   "tokens_out": 323,
+   "latency_s": 1.5446492080000027,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74028-1,22C,\"6,7,8\",2025-04-26 14:07,2025-05-02 21:43,9096\n74024-1,22C,\"4,5,6\",2025-04-29 05:59,2025-04-30 16:10,2051\n",
+   "raw": "{\"timeline\": [{\"module\": 4, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-04-29 05:59\", \"etd\": \"2025-04-30 16:10\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-04-29 05:59\", \"etd\": \"2025-04-30 16:10\"}]}, {\"module\": 6, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}, {\"vessel_id\": \"74024-1\", \"eta\": \"2025-04-29 05:59\", \"etd\": \"2025-04-30 16:10\"}]}, {\"module\": 7, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}, {\"module\": 8, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 604,
+   "tokens_out": 480,
+   "latency_s": 5.0250474999999994,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 4, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-04-29 05:59\", \"etd\": \"2025-04-30 16:10\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-04-29 05:59\", \"etd\": \"2025-04-30 16:10\"}]}, {\"module\": 6, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}, {\"vessel_id\": \"74024-1\", \"eta\": \"2025-04-29 05:59\", \"etd\": \"2025-04-30 16:10\"}]}, {\"module\": 7, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}, {\"module\": 8, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}]}",
+   "raw": "{\"conflicts\": [{\"a\": \"74028-1\", \"b\": \"74024-1\", \"shared_modules\": [6]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 470,
+   "tokens_out": 83,
+   "latency_s": 1.2740834999999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74028-1,22C,\\\"6,7,8\\\",2025-04-26 14:07,2025-05-02 21:43,9096\\n74024-1,22C,\\\"4,5,6\\\",2025-04-29 05:59,2025-04-30 16:10,2051\\n\", \"detected_conflicts\": [{\"a\": \"74028-1\", \"b\": \"74024-1\", \"shared_modules\": [6]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74024-1\", \"new_eta\": \"2025-05-02 21:43\", \"new_etd\": \"2025-05-04 07:54\"}], \"notes\": \"Delayed 74024-1 to start after 74028-1's etd to resolve the shared module 6 conflict.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 330,
+   "tokens_out": 6,
+   "latency_s": 0.5301743329999979,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74028-1,22C,\\\"6,7,8\\\",2025-04-26 14:07,2025-05-02 21:43,9096\\n74024-1,22C,\\\"4,5,6\\\",2025-04-29 05:59,2025-04-30 16:10,2051\\n\", \"proposed_changes\": [{\"vessel_id\": \"74024-1\", \"new_eta\": \"2025-05-02 21:43\", \"new_etd\": \"2025-05-04 07:54\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 1,
+   "tokens_in": 280,
+   "tokens_out": 323,
+   "latency_s": 1.6712905420000013,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74028-1,22C,\"6,7,8\",2025-04-26 14:07,2025-05-02 21:43,9096\n74024-1,22C,\"4,5,6\",2025-05-02 21:43,2025-05-04 07:54,2051\n",
+   "raw": "{\"timeline\": [{\"module\": 4, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-05-02 21:43\", \"etd\": \"2025-05-04 07:54\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-05-02 21:43\", \"etd\": \"2025-05-04 07:54\"}]}, {\"module\": 6, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}, {\"vessel_id\": \"74024-1\", \"eta\": \"2025-05-02 21:43\", \"etd\": \"2025-05-04 07:54\"}]}, {\"module\": 7, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}, {\"module\": 8, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 1,
+   "tokens_in": 604,
+   "tokens_out": 360,
+   "latency_s": 3.775520792000002,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 4, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-05-02 21:43\", \"etd\": \"2025-05-04 07:54\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"74024-1\", \"eta\": \"2025-05-02 21:43\", \"etd\": \"2025-05-04 07:54\"}]}, {\"module\": 6, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}, {\"vessel_id\": \"74024-1\", \"eta\": \"2025-05-02 21:43\", \"etd\": \"2025-05-04 07:54\"}]}, {\"module\": 7, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}, {\"module\": 8, \"occupancy\": [{\"vessel_id\": \"74028-1\", \"eta\": \"2025-04-26 14:07\", \"etd\": \"2025-05-02 21:43\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 40,
+   "latency_s": 1.003544374999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74024-1\", \"new_eta\": \"2025-05-02 21:43\", \"new_etd\": \"2025-05-04 07:54\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts after the proposal; the ETA/ETD change for vessel 74024-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 14.826,
+ "condition": "multi_role_swap",
+ "seed": 11,
+ "case_id": "R10"
+}

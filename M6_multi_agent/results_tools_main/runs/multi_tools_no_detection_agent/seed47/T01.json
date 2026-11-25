@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2671,
+   "tokens_out": 78,
+   "latency_s": 1.378781709000009,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n71486-1,32C,1,2025-01-16 12:20,2025-01-18 05:38,2478\\n71519-1,32C,1,2025-01-15 16:15,2025-01-16 12:20,1205\\n\", \"detected_conflicts\": \"not given: find them with the tool\", \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [], \"notes\": \"No conflicts: the two stays touch exactly (etd 71519-1 = eta 71486-1), so no vessel needs to move.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": []
+     }
+    }
+   ]
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 1587,
+   "tokens_out": 131,
+   "latency_s": 11.520942417000015,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"The proposal makes no changes to the original schedule; the original table has no hard-rule violations, no remaining conflicts and zero added delay, and the agreed constraints (no_delay and not_before) are trivially satisfied, so it is approved.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "check_schedule",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "rule_violations": [],
+      "remaining_conflicts": [],
+      "total_delay_min": 0.0
+     }
+    },
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": []
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 12.9,
+ "condition": "multi_tools_no_detection_agent",
+ "seed": 47,
+ "case_id": "T01"
+}

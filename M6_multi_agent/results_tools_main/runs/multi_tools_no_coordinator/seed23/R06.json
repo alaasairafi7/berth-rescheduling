@@ -1,0 +1,103 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74410-1",
+   "b": "74411-1",
+   "shared_modules": [
+    1,
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74411-1",
+     "new_eta": "2025-05-12 08:49",
+     "new_etd": "2025-05-12 13:24"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1694,
+   "tokens_out": 79,
+   "latency_s": 1.7316792080000596,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74411-1,20A,\"1,2,3,4\",2025-05-12 08:28,2025-05-12 13:03,275\n74410-3,20A,\"3,4,5,6\",2025-05-12 14:05,2025-05-12 22:00,475\n74321-1,20A,\"1,2,3,4,5\",2025-05-11 06:46,2025-05-11 21:47,901\n74410-1,20A,\"1,2,3,4\",2025-05-12 06:31,2025-05-12 08:49,138\n",
+   "raw": "{\"conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}]}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "find_conflicts",
+     "arguments": "{\"changes\": []}",
+     "result": {
+      "conflicts": [
+       {
+        "a": "74410-1",
+        "b": "74411-1",
+        "shared_modules": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2644,
+   "tokens_out": 140,
+   "latency_s": 11.647159166999927,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74411-1,20A,\\\"1,2,3,4\\\",2025-05-12 08:28,2025-05-12 13:03,275\\n74410-3,20A,\\\"3,4,5,6\\\",2025-05-12 14:05,2025-05-12 22:00,475\\n74321-1,20A,\\\"1,2,3,4,5\\\",2025-05-11 06:46,2025-05-11 21:47,901\\n74410-1,20A,\\\"1,2,3,4\\\",2025-05-12 06:31,2025-05-12 08:49,138\\n\", \"detected_conflicts\": [{\"a\": \"74410-1\", \"b\": \"74411-1\", \"shared_modules\": [1, 2, 3, 4]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74411-1\", \"new_eta\": \"2025-05-12 08:49\", \"new_etd\": \"2025-05-12 13:24\"}], \"notes\": \"Delay 74411-1 by 21 minutes to start right after 74410-1 departs, resolving the only conflict.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "optimal_schedule",
+     "arguments": "{\"no_delay\": [], \"not_before\": {}}",
+     "result": {
+      "status": "optimal",
+      "changes": [
+       {
+        "vessel_id": "74411-1",
+        "new_eta": "2025-05-12 08:49",
+        "new_etd": "2025-05-12 13:24"
+       }
+      ],
+      "total_delay_min": 21.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 13.383,
+ "condition": "multi_tools_no_coordinator",
+ "seed": 23,
+ "case_id": "R06"
+}

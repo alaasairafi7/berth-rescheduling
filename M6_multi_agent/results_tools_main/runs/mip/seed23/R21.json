@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  [
+   "80461-1",
+   "80585-2"
+  ],
+  [
+   "80559-1",
+   "80585-2"
+  ]
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "80585-2",
+     "new_eta": "2025-12-31 13:00",
+     "new_etd": "2026-01-01 11:24"
+    },
+    {
+     "vessel_id": "80621-1",
+     "new_eta": "2026-01-01 11:24",
+     "new_etd": "2026-01-03 12:10"
+    }
+   ]
+  }
+ ],
+ "calls": [],
+ "error": null,
+ "wall_s": 0.003,
+ "condition": "mip",
+ "seed": 23,
+ "case_id": "R21"
+}

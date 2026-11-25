@@ -1,0 +1,27 @@
+#,Criterion,Status,Details,Metric,Value,Unit
+1.0,Detect conflicts correctly,❌ FAIL,"P=0.01  R=0.68  F1=0.02  (32/47 found, 3147 false)",,,
+2.0,Resolve conflicts,❌ FAIL,40/47 original conflicts resolved,,,
+3.0,Minimize added delay,❌ FAIL,979 non-tight moves | total 52562.6 h vs greedy FCFS 1378.4 h,,,
+4.0,Valid rescheduled timetable,✅ PASS,8675 rows | 0 failed batches | 2445 changes applied,,,
+5.0,ETA before ETD,✅ PASS,0 violations,,,
+6.0,Berth & modules preserved,✅ PASS,0 violations,,,
+7.0,Service duration preserved,❌ FAIL,17 violations,,,
+8.0,No new conflicts,❌ FAIL,381 new conflict pairs,,,
+9.0,ETA not earlier than original,❌ FAIL,582 violations,,,
+10.0,Final timetable valid & conflict-free,❌ FAIL,599 constraint violations | 388 conflicts in final timetable,,,
+,,,,Initial conflicts,47,pairs
+,,,,Detected (TP / FP / FN),32 / 3147 / 15,pairs
+,,,,Detection precision / recall / F1,0.010 / 0.681 / 0.020,
+,,,,Remaining original conflicts,7,pairs
+,,,,New conflicts,381,pairs
+,,,,Conflict resolution rate (CRR),-725.5,%
+,,,,Moved vessels,2269,vessels
+,,,,Total added delay,52562.57,hours
+,,,,"Average added delay (AAD, per moved vessel)",1389.9,minutes
+,,,,Max added delay,904.75,hours
+,,,,Greedy FCFS reference delay,1378.43,hours
+,,,,Constraint violations,599,
+,,,,Batches / failed / LLM calls,240 / 0 / 241,
+,,,,Execution time,276.2,seconds
+,,,,Tokens (in / out),"401,977 / 246,788",tokens
+,,,,Estimated cost,0.2162,USD

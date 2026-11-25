@@ -1,0 +1,152 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "75121-1",
+   "b": "75768-1",
+   "shared_modules": [
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "a": "75121-1",
+   "b": "75340-2",
+   "shared_modules": [
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "a": "75768-1",
+   "b": "75340-2",
+   "shared_modules": [
+    13,
+    14,
+    15,
+    16
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "75768-1",
+     "new_eta": "2025-07-05 03:07",
+     "new_etd": "2025-07-05 18:18"
+    },
+    {
+     "vessel_id": "75340-2",
+     "new_eta": "2025-07-05 18:18",
+     "new_etd": "2025-07-06 03:24"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 323,
+   "tokens_out": 782,
+   "latency_s": 2.8152062080000064,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n75340-2,29A,\"13,14,15,16\",2025-07-05 00:35,2025-07-05 09:41,546\n75121-1,29A,\"18,19,20,21\",2025-07-03 05:42,2025-07-05 03:07,2725\n75768-1,29A,\"13,14,15,16\",2025-07-04 10:48,2025-07-05 01:59,911\n",
+   "raw": "{\"timeline\": [{\"module\": 13, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 14, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 15, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 16, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 18, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 19, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 20, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 21, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 1012,
+   "tokens_out": 623,
+   "latency_s": 2.5690507500000024,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 13, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 14, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 15, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 16, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}, {\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-04 10:48\", \"etd\": \"2025-07-05 01:59\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 00:35\", \"etd\": \"2025-07-05 09:41\"}]}, {\"module\": 18, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 19, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 20, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 21, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}]}",
+   "raw": "{\"conflicts\": [{\"a\": \"75121-1\", \"b\": \"75768-1\", \"shared_modules\": [13, 14, 15, 16]}, {\"a\": \"75121-1\", \"b\": \"75340-2\", \"shared_modules\": [13, 14, 15, 16]}, {\"a\": \"75768-1\", \"b\": \"75340-2\", \"shared_modules\": [13, 14, 15, 16]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 593,
+   "tokens_out": 135,
+   "latency_s": 1.3503639590000205,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75340-2,29A,\\\"13,14,15,16\\\",2025-07-05 00:35,2025-07-05 09:41,546\\n75121-1,29A,\\\"18,19,20,21\\\",2025-07-03 05:42,2025-07-05 03:07,2725\\n75768-1,29A,\\\"13,14,15,16\\\",2025-07-04 10:48,2025-07-05 01:59,911\\n\", \"detected_conflicts\": [{\"a\": \"75121-1\", \"b\": \"75768-1\", \"shared_modules\": [13, 14, 15, 16]}, {\"a\": \"75121-1\", \"b\": \"75340-2\", \"shared_modules\": [13, 14, 15, 16]}, {\"a\": \"75768-1\", \"b\": \"75340-2\", \"shared_modules\": [13, 14, 15, 16]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"75768-1\", \"new_eta\": \"2025-07-05 03:07\", \"new_etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 18:18\", \"new_etd\": \"2025-07-06 03:24\"}], \"notes\": \"Delay 75768-1 until 75121-1 frees the shared modules, then delay 75340-2 until 75768-1 finishes.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 420,
+   "tokens_out": 68,
+   "latency_s": 1.1278673340000012,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75340-2,29A,\\\"13,14,15,16\\\",2025-07-05 00:35,2025-07-05 09:41,546\\n75121-1,29A,\\\"18,19,20,21\\\",2025-07-03 05:42,2025-07-05 03:07,2725\\n75768-1,29A,\\\"13,14,15,16\\\",2025-07-04 10:48,2025-07-05 01:59,911\\n\", \"proposed_changes\": [{\"vessel_id\": \"75768-1\", \"new_eta\": \"2025-07-05 03:07\", \"new_etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 18:18\", \"new_etd\": \"2025-07-06 03:24\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"75768-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 911 minutes, not the required 911? Actually 03:07 to 18:18 is 911 minutes, which matches duration_min 911.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 1,
+   "tokens_in": 323,
+   "tokens_out": 614,
+   "latency_s": 1.882108250000016,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n75340-2,29A,\"13,14,15,16\",2025-07-05 18:18,2025-07-06 03:24,546\n75121-1,29A,\"18,19,20,21\",2025-07-03 05:42,2025-07-05 03:07,2725\n75768-1,29A,\"13,14,15,16\",2025-07-05 03:07,2025-07-05 18:18,911\n",
+   "raw": "{\"timeline\": [{\"module\": 13, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 14, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 15, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 16, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 18, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 19, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 20, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 21, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 1,
+   "tokens_in": 844,
+   "tokens_out": 166,
+   "latency_s": 1.1740402920000008,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 13, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 14, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 15, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 16, \"occupancy\": [{\"vessel_id\": \"75768-1\", \"eta\": \"2025-07-05 03:07\", \"etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"eta\": \"2025-07-05 18:18\", \"etd\": \"2025-07-06 03:24\"}]}, {\"module\": 18, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 19, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 20, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}, {\"module\": 21, \"occupancy\": [{\"vessel_id\": \"75121-1\", \"eta\": \"2025-07-03 05:42\", \"etd\": \"2025-07-05 03:07\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 330,
+   "tokens_out": 64,
+   "latency_s": 0.9380621250000161,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"75768-1\", \"new_eta\": \"2025-07-05 03:07\", \"new_etd\": \"2025-07-05 18:18\"}, {\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 18:18\", \"new_etd\": \"2025-07-06 03:24\"}], \"vessel_objections\": [{\"vessel_id\": \"75768-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 911 minutes, not the required 911? Actually 03:07 to 18:18 is 911 minutes, which matches duration_min 911.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No substantive objections and no remaining conflicts. The single vessel_objections entry for 75768-1 is self-resolving: it confirms the 911-minute duration matches duration_min 911, so it is not a real objection. Both proposed changes are approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 11.858,
+ "condition": "multi_role_swap",
+ "seed": 23,
+ "case_id": "R15"
+}

@@ -1,0 +1,124 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "79577-1",
+   "b": "79599-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "79599-1",
+     "new_eta": "2025-11-28 04:01",
+     "new_etd": "2025-11-28 23:55"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 307,
+   "tokens_out": 145,
+   "latency_s": 1.2654153339999539,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\n79599-1,32G,1,2025-11-28 03:30,2025-11-28 23:24,1194\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"79265-1\", \"eta\": \"2025-11-24 22:26\", \"etd\": \"2025-11-25 16:11\"}, {\"vessel_id\": \"79577-1\", \"eta\": \"2025-11-26 03:32\", \"etd\": \"2025-11-28 04:01\"}, {\"vessel_id\": \"79599-1\", \"eta\": \"2025-11-28 03:30\", \"etd\": \"2025-11-28 23:24\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 426,
+   "tokens_out": 285,
+   "latency_s": 3.53355758400005,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"79265-1\", \"eta\": \"2025-11-24 22:26\", \"etd\": \"2025-11-25 16:11\"}, {\"vessel_id\": \"79577-1\", \"eta\": \"2025-11-26 03:32\", \"etd\": \"2025-11-28 04:01\"}, {\"vessel_id\": \"79599-1\", \"eta\": \"2025-11-28 03:30\", \"etd\": \"2025-11-28 23:24\"}]}]}",
+   "raw": "{\"conflicts\": [{\"a\": \"79577-1\", \"b\": \"79599-1\", \"shared_modules\": [1]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 495,
+   "tokens_out": 80,
+   "latency_s": 1.0538447920000635,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\\n79599-1,32G,1,2025-11-28 03:30,2025-11-28 23:24,1194\\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\\n\", \"detected_conflicts\": [{\"a\": \"79577-1\", \"b\": \"79599-1\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}], \"notes\": \"Delayed 79599-1 to start when 79577-1 releases module 1, keeping its duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 355,
+   "tokens_out": 76,
+   "latency_s": 0.8935773750000635,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\\n79599-1,32G,1,2025-11-28 03:30,2025-11-28 23:24,1194\\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\\n\", \"proposed_changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"79599-1\", \"rule\": \"duration\", \"detail\": \"new_etd minus new_eta is 1194 minutes, not the required 1194? Let me verify: 04:01 to 23:55 is 1194 minutes, which matches duration_min 1194.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 1,
+   "tokens_in": 307,
+   "tokens_out": 145,
+   "latency_s": 0.8316732910000155,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\n79599-1,32G,1,2025-11-28 04:01,2025-11-28 23:55,1194\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"79265-1\", \"eta\": \"2025-11-24 22:26\", \"etd\": \"2025-11-25 16:11\"}, {\"vessel_id\": \"79577-1\", \"eta\": \"2025-11-26 03:32\", \"etd\": \"2025-11-28 04:01\"}, {\"vessel_id\": \"79599-1\", \"eta\": \"2025-11-28 04:01\", \"etd\": \"2025-11-28 23:55\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 1,
+   "tokens_in": 426,
+   "tokens_out": 264,
+   "latency_s": 2.6890467910000098,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"79265-1\", \"eta\": \"2025-11-24 22:26\", \"etd\": \"2025-11-25 16:11\"}, {\"vessel_id\": \"79577-1\", \"eta\": \"2025-11-26 03:32\", \"etd\": \"2025-11-28 04:01\"}, {\"vessel_id\": \"79599-1\", \"eta\": \"2025-11-28 04:01\", \"etd\": \"2025-11-28 23:55\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 292,
+   "tokens_out": 50,
+   "latency_s": 1.0122835419999774,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}], \"vessel_objections\": [{\"vessel_id\": \"79599-1\", \"rule\": \"duration\", \"detail\": \"new_etd minus new_eta is 1194 minutes, not the required 1194? Let me verify: 04:01 to 23:55 is 1194 minutes, which matches duration_min 1194.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No remaining conflicts and the only objection is self-resolving: the duration check confirms 04:01 to 23:55 equals 1194 minutes, matching duration_min. Proposal approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 11.288,
+ "condition": "multi_role_swap",
+ "seed": 47,
+ "case_id": "R19"
+}

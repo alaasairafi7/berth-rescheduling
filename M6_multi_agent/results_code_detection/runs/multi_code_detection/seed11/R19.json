@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "79577-1",
+   "b": "79599-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "79599-1",
+     "new_eta": "2025-11-28 04:01",
+     "new_etd": "2025-11-28 23:55"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 495,
+   "tokens_out": 80,
+   "latency_s": 0.8945068330000012,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n79599-1,32G,1,2025-11-28 03:30,2025-11-28 23:24,1194\\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\\n\", \"detected_conflicts\": [{\"a\": \"79577-1\", \"b\": \"79599-1\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}], \"notes\": \"Delay 79599-1 to start when 79577-1 frees module 1, keeping its duration.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 355,
+   "tokens_out": 65,
+   "latency_s": 1.051929832999999,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n79599-1,32G,1,2025-11-28 03:30,2025-11-28 23:24,1194\\n79577-1,32G,1,2025-11-26 03:32,2025-11-28 04:01,2909\\n79265-1,32G,1,2025-11-24 22:26,2025-11-25 16:11,1065\\n\", \"proposed_changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"79599-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 1194 minutes? 04:01 to 23:55 is 1194 minutes, which matches duration_min, so no violation.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 281,
+   "tokens_out": 44,
+   "latency_s": 0.904653999999999,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"79599-1\", \"new_eta\": \"2025-11-28 04:01\", \"new_etd\": \"2025-11-28 23:55\"}], \"vessel_objections\": [{\"vessel_id\": \"79599-1\", \"rule\": \"duration\", \"detail\": \"New ETD minus new ETA is 1194 minutes? 04:01 to 23:55 is 1194 minutes, which matches duration_min, so no violation.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No objections and no remaining conflicts; the single proposed change for vessel 79599-1 satisfies the duration rule (1194 minutes matches duration_min). Approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 2.852,
+ "condition": "multi_code_detection",
+ "seed": 11,
+ "case_id": "R19"
+}

@@ -1,0 +1,122 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74340-1",
+   "b": "74368-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-07 15:24"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-07 15:24"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 495,
+   "tokens_out": 86,
+   "latency_s": 1.0581873329999993,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"detected_conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"notes\": \"Delayed 74368-1 by 24 minutes to start when 74340-1 frees module 1, resolving the only conflict.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 355,
+   "tokens_out": 103,
+   "latency_s": 0.7913287499999981,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-07 15:24 is not equal to new ETA 2025-05-06 10:00 plus 1764 minutes (which is 2025-05-07 15:24? check: 10:00 + 1764 min = 15:24 next day, actually correct).\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 318,
+   "tokens_out": 141,
+   "latency_s": 1.1589562919999992,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"vessel_objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-07 15:24 is not equal to new ETA 2025-05-06 10:00 plus 1764 minutes (which is 2025-05-07 15:24? check: 10:00 + 1764 min = 15:24 next day, actually correct).\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"The Vessel Agent raised a duration objection for vessel 74368-1, and its own detail is self-contradictory: it states the new ETD is not equal to ETA plus 1764 minutes, yet the arithmetic (2025-05-06 10:00 + 1764 min = 2025-05-07 15:24) confirms it is correct. Please have the Resolution Agent re-verify the duration rule for 74368-1 and either correct the ETD if a discrepancy truly exists or withdraw the objection with a clear justification, so the proposal can be approved without unresolved objections.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 2,
+   "tokens_in": 684,
+   "tokens_out": 120,
+   "latency_s": 0.936055875000001,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"detected_conflicts\": [{\"a\": \"74340-1\", \"b\": \"74368-1\", \"shared_modules\": [1]}], \"previous_proposal\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"coordinator_feedback\": \"The Vessel Agent raised a duration objection for vessel 74368-1, and its own detail is self-contradictory: it states the new ETD is not equal to ETA plus 1764 minutes, yet the arithmetic (2025-05-06 10:00 + 1764 min = 2025-05-07 15:24) confirms it is correct. Please have the Resolution Agent re-verify the duration rule for 74368-1 and either correct the ETD if a discrepancy truly exists or withdraw the objection with a clear justification, so the proposal can be approved without unresolved objections.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"notes\": \"Duration verified: 2025-05-06 10:00 + 1764 min = 2025-05-07 15:24, so the proposal stands; moving 74368-1 to start at 74340-1's ETD resolves the module-1 overlap with minimal delay.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 2,
+   "tokens_in": 355,
+   "tokens_out": 104,
+   "latency_s": 0.8772699579999994,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\\n\", \"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-07 15:24 is not equal to new ETA 2025-05-06 10:00 plus 1764 minutes (which is 2025-05-07 15:24? check: 10:00 + 1764 min = 15:24 next day, so actually correct).\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 2,
+   "tokens_in": 319,
+   "tokens_out": 90,
+   "latency_s": 1.0417681250000044,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"vessel_objections\": [{\"vessel_id\": \"74368-1\", \"rule\": \"duration\", \"detail\": \"New ETD 2025-05-07 15:24 is not equal to new ETA 2025-05-06 10:00 plus 1764 minutes (which is 2025-05-07 15:24? check: 10:00 + 1764 min = 15:24 next day, so actually correct).\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"The only objection is the duration rule for vessel 74368-1, and the agent's own detail confirms the math is correct: ETA 2025-05-06 10:00 plus 1764 minutes equals ETD 2025-05-07 15:24, so the objection is invalid. No remaining conflicts were detected, so the proposal is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 5.865,
+ "condition": "multi_code_detection",
+ "seed": 23,
+ "case_id": "R17"
+}

@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "terminated_by": "no_conflicts",
+ "reported_conflicts": [],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 348,
+   "tokens_out": 1059,
+   "latency_s": 9.131730167,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n73723-2,90A,1,2025-04-05 07:34,2025-04-12 15:59,10585\n73430-4,90A,1,2025-04-03 01:49,2025-04-05 07:34,3225\n",
+   "raw": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"73430-4\", \"eta\": \"2025-04-03 01:49\", \"etd\": \"2025-04-05 07:34\"}, {\"vessel_id\": \"73723-2\", \"eta\": \"2025-04-05 07:34\", \"etd\": \"2025-04-12 15:59\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 384,
+   "tokens_out": 100,
+   "latency_s": 1.9431169999999156,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "{\"timeline\": [{\"module\": 1, \"occupancy\": [{\"vessel_id\": \"73430-4\", \"eta\": \"2025-04-03 01:49\", \"etd\": \"2025-04-05 07:34\"}, {\"vessel_id\": \"73723-2\", \"eta\": \"2025-04-05 07:34\", \"etd\": \"2025-04-12 15:59\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 11.076,
+ "condition": "multi",
+ "seed": 11,
+ "case_id": "T02"
+}

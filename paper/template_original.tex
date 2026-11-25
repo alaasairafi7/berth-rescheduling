@@ -1,0 +1,1124 @@
+%% =====================================================================
+%%  CPCS683 -- Multi-Agent Systems -- Final Report Template (M6 + M7)
+%%  IEEE two-column journal format. Maximum 10 pages INCLUDING references.
+%%  Appendices A-C (max 2 extra pages) do not count toward the limit.
+%%
+%%  HOW TO USE
+%%   1. Upload this folder to Overleaf (New Project > Upload Project).
+%%   2. Replace every \ph{...} placeholder (blue text in brackets).
+%%   3. Read the guidance boxes (green = how to write it,
+%%      red = mistakes seen in M1--M5 submissions). If this is your
+%%      first research paper, start with the "Start here" box.
+%%   4. BEFORE SUBMITTING: set \showguidancefalse below, check that no
+%%      blue placeholder remains, and that the PDF is <= 10 pages
+%%      (+ appendices).
+%%   5. All example numbers, tables and figures are ILLUSTRATIVE.
+%%      Replace them with values computed from YOUR saved runs.
+%%
+%%  SECTIONS: I Introduction, II Related Work, III Problem and Data,
+%%  IV Methodology, V Experimental Setup, VI Results, VII Error Analysis,
+%%  VIII Discussion, IX Threats to Validity, X Responsible Use,
+%%  XI Conclusion.
+%% =====================================================================
+\documentclass[journal]{IEEEtran}
+
+% ---------------- packages ----------------
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepgfplotslibrary{fillbetween}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+% ---------------- guidance switch ----------------
+\newif\ifshowguidance
+\showguidancetrue      % <-- set to \showguidancefalse before submission
+
+% placeholder: blue text in brackets (always visible -- must be replaced)
+\newcommand{\ph}[1]{\textcolor{blue!70!black}{[#1]}}
+
+% green box: how to write this part
+\newtcolorbox{guidebox}{enhanced,breakable,colback=green!4,colframe=green!45!black,
+  boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt,fontupper=\footnotesize,
+  title=Guidance,fonttitle=\footnotesize\bfseries,coltitle=white}
+% red box: mistakes seen in earlier milestone submissions
+\newtcolorbox{mistakebox}{enhanced,breakable,colback=red!4,colframe=red!60!black,
+  boxrule=0.4pt,arc=1pt,left=3pt,right=3pt,top=2pt,bottom=2pt,fontupper=\footnotesize,
+  title=Avoid -- seen in M1--M5 submissions,fonttitle=\footnotesize\bfseries,coltitle=white}
+\newcommand{\guide}[1]{\ifshowguidance\begin{guidebox}#1\end{guidebox}\fi}
+\newcommand{\avoid}[1]{\ifshowguidance\begin{mistakebox}#1\end{mistakebox}\fi}
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true}
+
+% colours used in the example figures
+\definecolor{cSA}{HTML}{4C72B0}   % single-agent baseline
+\definecolor{cMA}{HTML}{DD8452}   % multi-agent system
+\definecolor{cREF}{HTML}{8C8C8C}  % reference condition
+
+\begin{document}
+
+\title{\ph{Concise, informative title: what was compared, on which task}\\
+\large e.g., ``Splitting the Work Across LLM Agents: A Controlled
+Comparison with Single-Agent and Non-Agentic Baselines for \ph{Task}''}
+
+\author{\ph{Student Name 1, ID},~\ph{Student Name 2, ID},~\ph{Student Name 3, ID}%
+\thanks{CPCS683 Multi-Agent Systems, \ph{University}. Team \ph{n}.
+Code and data: \url{https://github.com/[owner]/[repo]} (commit \ph{hash}).}}
+
+\markboth{CPCS683 Final Report, Fall 2026}{\ph{Short title}}
+
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+\ph{150--250 words, one paragraph, no citations. Use five moves:
+(1) context and problem in one sentence; (2) the research question(s);
+(3) what you built: the baseline(s) -- a non-agentic method, a single
+agent, or both -- and the multi-agent system, and the design factor
+that differs; (4) how you evaluated: golden set size, seeds, metrics,
+ablations and LLMs used; (5) the main result with numbers and spread,
+e.g., ``The multi-agent system raised joint accuracy from 0.62$\pm$0.03 to
+0.71$\pm$0.04 (95\% CI of the difference [0.04, 0.14]) at 2.8$\times$ the
+token cost.'' End with the implication.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+\ph{4--6 keywords}, multi-agent systems, large language models, agentic AI,
+evaluation.
+\end{IEEEkeywords}
+
+\guide{\textbf{Start here: how to use this template.}
+\textbf{Colours.} \ph{Blue text in brackets} = replace with your own;
+green boxes = how to write that part; red boxes = mistakes seen in M1--M5.
+Starters and examples show the kind of sentence each part needs: adapt
+them to your own study rather than copying them. \textbf{Write in this
+order:} (1) build every table and figure from your saved runs
+(Sections~VI--VII); (2) Method and Setup (IV--V); (3) the Results and
+Error Analysis text; (4) Discussion, Threats, Responsible Use;
+(5) Introduction and Related Work; (6) abstract and title last.
+\textbf{Style.} One claim per sentence, backed by a number, a table or a
+citation. Past tense for what was done (``each condition ran three times''),
+present tense for what a table shows (``Table~III shows''). Define every
+abbreviation at first use. Write ``significant'' only after a statistical
+test. Avoid sales words (``novel'', ``powerful'', ``robust'') unless a
+result shows it.}
+
+\guide{\textbf{Words you will meet.} \emph{Golden set}: the fixed
+evaluation cases, never used for tuning. \emph{Ground truth}: the correct
+answer per case, obtained without your system (labels, unit tests, exact
+solver). \emph{Seed}: fixes the randomness of one run; 3 seeds = 3 repeated
+runs. \emph{Condition}: one system under test (baseline or multi-agent system).
+\emph{Non-agentic baseline}: a method without LLM agents (rule, solver,
+trained model, or one LLM call without tools). \emph{Manipulated factor}:
+the one thing that differs between conditions. \emph{Trajectory metric}:
+measures \emph{how} a run reached its answer (steps, tool calls, repair
+rounds). \emph{Paired test}: compares two conditions on the same cases.
+\emph{Effect size}: how large a difference is, not only whether it exists.
+\emph{Ablation}: remove or change one part to measure what it contributes.
+\emph{Threat to validity}: a reason your conclusion could be wrong.}
+
+\guide{\textbf{Page budget: 10 pages maximum, including references}
+(appendices $\le$2 extra pages). Budgets are in columns (two per page) and
+include each section's own tables and figures; at the upper end they add up
+to exactly 10 pages, at the lower end to about 8. Title, abstract and
+keywords $\approx$1 col $\cdot$ I~Introduction 1--1.25 $\cdot$ II~Related
+Work 1.5--2 $\cdot$ III~Problem and Data 0.75--1 $\cdot$ IV~Method 2--2.5
+$\cdot$ V~Setup 1--1.25 $\cdot$ VI~Results 4--5 $\cdot$ VII~Error Analysis
+1--1.25 $\cdot$ VIII~Discussion 0.75--1 $\cdot$ IX~Threats 0.5 $\cdot$
+X~Responsible Use 0.25--0.5 $\cdot$ XI~Conclusion and end statements
+0.5--0.75 $\cdot$ References 1.5--2. Use the IEEE template unchanged: no
+smaller fonts, margins or spacing to fit. Every table and figure is
+numbered, captioned, referenced in the text, and readable when printed.}
+
+\guide{Write the abstract \emph{last}. Every number in it must appear in a results
+table. If the multi-agent system did not win, say so: a clear negative result is a
+valid, gradable result (``The multi-agent system was \emph{not} more
+accurate than the rule-based baseline and cost 3$\times$ more'').}
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+\guide{Target
+length: 1--1.25 columns, in six short paragraphs:
+\textbf{(1) Problem and why it matters} -- the domain, the concrete task
+and who needs it.
+\textbf{(2) Current solutions and their limitation} -- a short path from
+early approaches to the current state of the art, ending with the
+limitation that remains. Keep it to 3--5 sentences with citations; the
+detailed review belongs in Section~\ref{sec:related}.
+\textbf{(3) The agentic approach} -- how LLM agents (single or
+multi-agent) could address that limitation, which roles and tools the task
+needs, and what is not yet known.
+\textbf{(4) Research questions and hypotheses} -- one to three questions
+your own experiments can answer, each with a directional hypothesis.
+\textbf{(5) Approach and main findings} -- the systems compared and the
+key result for each question, with numbers.
+\textbf{(6) Contributions} -- a bulleted list of 3--4 concrete items.
+Each paragraph prepares the next: the limitation in (2) motivates the
+approach in (3), and the open point in (3) becomes the questions in (4).}
+
+\ph{Paragraph 1 -- Problem and motivation. Introduce the domain and the
+concrete task (input $\rightarrow$ output), and cite 2--3 sources that
+show the problem is real and matters. Starter: ``Every [day/season],
+[who] must [task]. Given [input], the goal is [output]. Errors cost
+[time / money / safety]~[cite].''}
+
+\ph{Paragraph 2 -- Current solutions and their limitation. Starter:
+``Early approaches to [task] used [rules / optimisation / classical
+machine learning]~[cite], which [strength] but [weakness]. Current
+state-of-the-art methods use [method]~[cite] and reach [result on a named
+benchmark], yet they still [limitation] because [reason].'' Name one
+limitation precisely; it sets up the next paragraph.}
+
+\ph{Paragraph 3 -- The agentic approach. Explain how LLM agents could
+address the limitation (e.g., reading free-text inputs, calling tools,
+checking their own work), which sub-tasks (roles) and tools the task
+needs, and why one agent may struggle with all of them (context overload,
+no independent check, conflicting objectives). End with what is not yet
+known. Starter: ``LLM agents can [capability], which targets
+[limitation]. The task combines [sub-task A] and [sub-task B]; a single
+agent must [hold both in one context / check its own work]. Splitting the
+work across [roles] could help, but it adds [coordination cost], and it is
+not known whether agents -- one or several -- outperform [the current
+method] on [task] at an acceptable cost.''}
+
+\ph{Paragraph 4 -- Research questions and hypotheses: one to three
+questions, each answerable by your own experiments and paired with a
+hypothesis that states a direction and a size your results could prove
+wrong.}
+
+\begin{itemize}
+\item \textbf{RQ1:} \ph{Does a [n]-agent [topology] system achieve higher
+[primary metric] than [the non-agentic method / a single tool-using
+agent] on [task], under the same data, tools and token budget?}
+\textbf{H1:} \ph{The multi-agent system improves [primary metric] by at
+least [x] points over the baseline.}
+\item \textbf{RQ2:} \ph{What does the gain cost in tokens and latency?}
+\textbf{H2:} \ph{The improvement costs at most [k]$\times$ the baseline's
+tokens per task.}
+\item \textbf{RQ3:} \ph{Which design element and which LLM in
+which role drive the result?} \textbf{H3:} \ph{Removing [element] lowers
+[primary metric] by at least [y] points; a stronger model matters most in
+the [role] role.}
+\end{itemize}
+
+\ph{Paragraph 5 -- Approach and main findings. Starter: ``This study compares [the
+baselines] with a [n]-agent system on [N] cases over three seeds and two
+LLMs. The multi-agent system [raised / did not raise] [primary metric]
+from [a] to [b] ([CI]); [main reason]. Ablations show that [element]
+accounts for most of the difference.''}
+
+\ph{Paragraph 6 -- Contributions.} The contributions of this paper are:
+\begin{itemize}
+\item \ph{A [non-agentic / single-agent] baseline and an [n]-agent system
+for [task], differing only in [factor].}
+\item \ph{A golden set of [N] cases with [how ground truth was obtained].}
+\item \ph{A controlled comparison over 3 seeds with significance tests,
+cost and latency, plus ablations and [two] LLMs assigned to different
+roles.}
+\item \ph{An error analysis with counts per category and condition,
+traced to design decisions (Section~\ref{sec:errors}).}
+\end{itemize}
+
+\avoid{(M1/M2) Questions written as topics to explore (``agents in
+healthcare'') or lists of tasks. (M2) A hypothesis with no
+direction. A state-of-the-art paragraph that lists papers without naming
+the limitation your work addresses.}
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\guide{Target length: 1.5--2 columns including Table~\ref{tab:rw}.
+Organise by \emph{theme}, not paper by paper: (A) multi-agent LLM
+systems and when they help, (B) work on your application domain, including
+the current state of the art, (C) evaluation of agentic systems. Review at
+least \textbf{five} papers directly relevant to your questions (eight to
+twelve is typical for a journal paper), including at least two on
+\emph{LLM-based} multi-agent systems. \textbf{Recency:} LLM multi-agent
+research moves fast, so include papers from 2026 alongside the
+foundational ones. If your search finds no 2026 paper on your task, say
+so, with the search details (databases, keywords, date), and cite the most
+recent work available. Close with a positioning paragraph
+naming the specific open question you answer.
+\textbf{Finding and reading papers.} Search Google Scholar or Semantic
+Scholar and prefer peer-reviewed venues (journals, ACL/EMNLP, ICLR,
+NeurIPS, AAMAS, ICSE, \dots); a preprint is fine if you label it as one.
+Read the abstract, the figures and tables, then the conclusion; while
+reading, fill one row of Table~\ref{tab:rw} (task, agents, baseline,
+metric, gap). Write your summaries from that row, not from the abstract.}
+
+\subsection{Multi-agent LLM systems}
+\guide{\textbf{If you find no multi-agent papers in your domain.} This is
+common, and it supports your gap if you show it. (1) Document the search: databases
+(Google Scholar, Semantic Scholar, ACL Anthology, IEEE Xplore, ACM DL),
+query strings, date, and how many results you screened, so a reader can
+repeat it. (2) Review multi-agent LLM work on tasks with the same
+\emph{structure} as yours -- e.g., planning under constraints, scheduling,
+classification by debate, code repair -- and state the analogy and where
+it breaks. (3) Add general evidence on when multi-agent systems help or
+fail (e.g.,~\cite{cemri2025mast}). (4) Cover single-agent and non-agentic
+methods for your task in subsection~B. (5) Write ``no study found in a search of [databases] ([date]) has
+applied ...'' rather than claiming to be the first.}
+
+\ph{2--4 sentences per paper in your own words: what they did, on what
+data, what they found, and the limitation that matters for you. E.g.,
+``MetaGPT~\cite{hong2024metagpt} assigns software-engineering roles to
+agents that communicate through structured documents and reports gains on
+code benchmarks, but compares against single prompts rather than a
+single agent with the same tools.'' Frameworks such as
+AutoGen~\cite{wu2024autogen} make such role splits easy to build.}
+
+\subsection{\ph{Your application domain}}
+\ph{Non-agentic and single-agent approaches to your task, datasets and
+reported results, ending with the current state of the art. If you use a
+non-agentic baseline, this is where you show it represents that state of
+the art.}
+
+\subsection{Evaluating agentic systems}
+\ph{Benchmarks, trajectory-level metrics, failure taxonomies
+(e.g.,~\cite{cemri2025mast}), and variance reporting.}
+
+\subsection{Positioning}
+\ph{One paragraph: ``Prior work [X, Y] shows ... but does not test ...
+under a controlled budget/with the same tools/on [domain]. This study
+addresses this gap by ...''. The gap must be supported by the papers you cite; if no
+multi-agent work exists in your domain, cite your documented search.
+Table~\ref{tab:rw} summarises the reviewed papers.}
+
+\begin{table*}[!t]
+\centering
+\caption{Summary of related work (example layout -- replace rows with your
+reviewed papers). \checkmark = yes, $\times$ = no, -- = not reported.}
+\label{tab:rw}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l l l l c c p{2.7cm}@{}}
+\toprule
+\textbf{Work} & \textbf{Domain / task} & \textbf{Agents \& topology} &
+\textbf{Baseline} & \textbf{Main metric(s)} & \textbf{Var.} &
+\textbf{Cost} & \textbf{Gap relevant to this study}\\
+\midrule
+Hong et al.~\cite{hong2024metagpt} & Software dev. & 5 roles, sequential SOP &
+Single prompt & Pass@1 & $\times$ & \checkmark & No same-tools single-agent baseline\\
+Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks &
+-- & Failure rates (MAST) & -- & -- & Taxonomy, not a controlled comparison\\
+Xie et al.~\cite{xie2024travelplanner} & Travel planning & Single agent + tools &
+Several LLMs & Final pass rate & $\times$ & -- & Hard constraints; no MAS condition\\
+\ph{Author et al. [n]} & \ph{...} & \ph{...} & \ph{...} & \ph{...} &
+\ph{\checkmark/$\times$} & \ph{...} & \ph{...}\\
+\ph{Author et al. [n]} & \ph{...} & \ph{...} & \ph{...} & \ph{...} &
+\ph{\checkmark/$\times$} & \ph{...} & \ph{...}\\
+\midrule
+\textbf{This work} & \ph{Task} & \ph{n roles, topology} &
+Single agent, same tools & \ph{Primary metric} & \checkmark & \checkmark &
+Controlled factor, 3 seeds, failure counts\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\avoid{(M3) Summaries that reword the abstract; tool artefacts left in the
+text (e.g., ``not stated in the supplied PDF''); papers chosen by keyword
+that are off-topic; two citation styles in one list; no LLM multi-agent
+papers at all and no documented search; a ``gap'' that just restates your
+plan. Use one BibTeX
+style and verify every reference (title, venue, year, DOI). Never cite a
+paper you have not opened.}
+
+% =====================================================================
+\section{Problem Formulation and Data}
+\label{sec:problem}
+
+\guide{Target length: 0.75--1 column
+including Table~\ref{tab:data}.
+Define the task formally: input, output, constraints, and what counts as a
+correct answer. Then describe the data and the golden set.}
+
+\subsection{Task definition}
+\ph{Formal definition. E.g., ``Given a request $x=(d,I,b)$ with duration
+$d$, interests $I$ and budget level $b$, the system returns a plan
+$y$ that satisfies constraints $C_1,\dots,C_k$.''}
+
+\subsection{Data source and scope}
+\guide{Every project needs data, though not always an existing dataset.
+Report each case that applies. \textbf{(a) An existing dataset or
+benchmark}: cite it and give its version, size and licence, any
+corrections or filters you applied, and how you sampled cases from it.
+\textbf{(b) Data you collected or compiled} (open-data portals, public
+records, websites, APIs): name each source, the collection date and
+method, the terms of use (including whether automated collection is
+allowed), the cleaning steps, and how personal data was handled.
+\textbf{(c) Synthetic or simulated data} (your own generator, a simulator,
+hand-written scenarios): describe the generator -- variables,
+distributions, parameters, injected events, seeds -- so that it can be
+rerun; compare its output with real figures or published sources; and
+state what synthetic data cannot show. Labels must not be computed from
+the same inputs the agents see. Test cases you write yourself on top of
+any of these are described in Section~\ref{sec:golden}.}
+
+\ph{Name each data source (dataset, collected data or generator) with its
+provenance, size, version or date, and licence or terms of use
+(Table~\ref{tab:data}). State explicit exclusions: what the study will
+\emph{not} cover or claim.}
+
+\subsection{Golden set and ground truth}
+\label{sec:golden}
+\ph{How the [N] evaluation cases were selected or written (by whom,
+from which source; random seed, strata, difficulty tiers), how ground truth was obtained (dataset labels, unit
+tests, exact solver, two annotators with agreement $\kappa$), and proof
+that the cases are disjoint from anything used for development or prompt
+tuning.}
+
+\begin{table}[!t]
+\centering
+\caption{Golden set composition (example).}
+\label{tab:data}
+\footnotesize
+\begin{tabular}{@{}p{3.3cm} r p{3.2cm}@{}}
+\toprule
+\textbf{Tier / stratum} & \textbf{Cases} & \textbf{Ground truth}\\
+\midrule
+Typical & \ph{20} & \ph{dataset label / exact solver}\\
+Hard (conflicting constraints) & \ph{12} & \ph{exact solver}\\
+Edge / negative (correct = do nothing) & \ph{8} & \ph{by construction}\\
+\midrule
+\textbf{Total} & \ph{40} & disjoint from dev split \ph{(n=60)}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\avoid{(M5) Ground-truth labels computed as a formula of the same inputs
+the agents see (circular); an LLM judge used as ground truth when unit
+tests or human labels exist; scores reported on the development set used
+for tuning; a golden set kept private so the numbers cannot be regenerated;
+missing dataset licences (M2/M4).}
+
+% =====================================================================
+\section{Methodology: Baselines and Multi-Agent System}
+\label{sec:method}
+
+\guide{Target length: 2--2.5 columns including Fig.~\ref{fig:arch} and
+Table~\ref{tab:control}. For the multi-agent system, state the four design elements
+the course asks for: \textbf{agents} (roles, tools, memory),
+\textbf{topology} (who talks to whom), \textbf{interaction protocol}
+(message format, turn order, shared state), and \textbf{termination rule}
+(when a run stops) -- and \emph{justify} each, naming alternatives you
+considered.}
+
+\subsection{Baselines}
+\guide{The baseline can be a \textbf{non-agentic method} -- the
+established approach for your task: a rule or heuristic, an exact solver,
+a classical or fine-tuned model, or one LLM call without tools -- or a
+\textbf{single agent} with the same tools, data and model as the
+multi-agent system. Using both gives the clearest picture: the first tests whether
+agents are needed at all, the second whether splitting the work helps.
+Some tasks are solved best without agents. That is a valid finding when the
+non-agentic baseline is strong and Sections~\ref{sec:errors}
+and~\ref{sec:discussion} explain the reasons with evidence.}
+
+\ph{Non-agentic baseline (if used): the method, its source in the
+literature (Section~II-B), how you configured or tuned it, and why it is a
+strong representative of current practice.}
+
+\ph{Single-agent baseline (if used): one LLM agent with access to the
+\emph{same tools, data and model} as the multi-agent system. Describe its loop
+(e.g., ReAct~\cite{yao2023react}: think $\rightarrow$ call tool
+$\rightarrow$ observe), its prompt (full prompt in Appendix~A), its
+retry/repair policy, and why it is a fair, serious attempt at the task.}
+
+\subsection{Multi-agent system}
+\ph{Agents (Fig.~\ref{fig:arch}c): list each role, its tools and what it sees.
+Topology: e.g., coordinator--workers (star), pipeline, debate, or
+blackboard. Protocol: structured JSON messages, max turns per agent.
+Termination: e.g., stop when the verifier reports zero violations or after
+$T_{\max}=3$ repair rounds.}
+
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  ag/.style={draw,rounded corners=2pt,fill=#1!15,minimum width=1.55cm,minimum height=0.6cm,align=center},
+  tl/.style={draw,dashed,rounded corners=2pt,minimum width=1.2cm,minimum height=0.5cm,align=center,fill=gray!8},
+  ar/.style={-{Stealth[length=2mm]},thick}]
+% (a) non-agentic baseline
+\node[font=\scriptsize\bfseries] at (0,2.5) {(a) Non-agentic baseline};
+\node[ag=cREF,minimum width=2.6cm] (nb) at (0,1.5) {Method: rule, solver,\\trained model or one\\LLM call (no tools)};
+\node (in0) at (-2.1,1.5) {$x$};
+\node (out0) at (2.1,1.5) {$\hat y$};
+\draw[ar] (in0)--(nb); \draw[ar] (nb)--(out0);
+\node[align=center,text=gray] at (0,0.2) {Same data, golden set,\\seeds and scorer};
+% (b) single-agent baseline
+\node[font=\scriptsize\bfseries] at (5.4,2.5) {(b) Single-agent baseline};
+\node[ag=cSA] (sa) at (5.4,1.5) {Agent\\(all roles)};
+\node[tl] (t1) at (5.4,0.2) {Tools\\$\mathcal{T}$};
+\node (in1) at (3.8,1.5) {$x$};
+\node (out1) at (7.0,1.5) {$\hat y$};
+\draw[ar] (in1)--(sa); \draw[ar] (sa)--(out1);
+\draw[ar,<->] (sa)--(t1);
+% (c) multi-agent system
+\node[font=\scriptsize\bfseries] at (11.4,2.5) {(c) Multi-agent system};
+\node[ag=cMA] (co) at (11.4,1.5) {Coordinator};
+\node[ag=cMA] (w1) at (10.0,0.2) {\ph{Role A}};
+\node[ag=cMA] (w2) at (11.4,0.2) {\ph{Role B}};
+\node[ag=cMA] (vf) at (12.8,0.2) {Verifier};
+\node (in2) at (9.9,1.5) {$x$};
+\node (out2) at (12.9,1.5) {$\hat y$};
+\draw[ar] (in2)--(co); \draw[ar] (co)--(out2);
+\draw[ar,<->] (co)--(w1); \draw[ar,<->] (co)--(w2); \draw[ar,<->] (co)--(vf);
+\node[tl] (t2) at (11.4,-0.9) {Same tools $\mathcal{T}$};
+\draw[ar,<->,gray] (w1)--(t2); \draw[ar,<->,gray] (w2)--(t2); \draw[ar,<->,gray] (vf)--(t2);
+\end{tikzpicture}
+\caption{Systems under comparison (example; replace with your own). Use
+(a), (b) or both as baselines. The LLM-based conditions (b, c) share the
+same model, tools $\mathcal{T}$ and token budget, so only the division of
+work differs; all conditions share the data, golden set, seeds and scorer.
+Termination: \ph{rule}.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{What is controlled}
+Table~\ref{tab:control} lists what differs between conditions and what is
+held constant.
+
+\begin{table}[!t]
+\centering
+\caption{Controlled comparison: the manipulated factor and what is held
+constant (example).}
+\label{tab:control}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.5cm}@{}}
+\toprule
+\textbf{Element} & \textbf{Baseline(s)} & \textbf{Multi-agent}\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Manipulated factor}}\\
+Agentic design & \ph{non-agentic method and/or 1 agent, all roles} &
+\ph{3} agents, star topology\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Held constant}}\\
+Golden set, seeds & \multicolumn{2}{c}{\ph{N cases; seeds 11, 22, 33}}\\
+Scorer & \multicolumn{2}{c}{\ph{same code, commit hash}}\\
+LLM and settings$^{*}$ & \multicolumn{2}{c}{\ph{model-id, date, $T=0$}}\\
+Tools available$^{*}$ & \multicolumn{2}{c}{\ph{search, validator, solver}}\\
+Max tokens / calls$^{*}$ & \multicolumn{2}{c}{\ph{budget per task}}\\
+Self-check / repair$^{*}$ & \multicolumn{2}{c}{\ph{same: 1 round each}}\\
+\bottomrule
+\multicolumn{3}{@{}p{7.4cm}@{}}{$^{*}$LLM-based conditions only; a
+non-agentic baseline shares the data, golden set, seeds and scorer.}\\
+\end{tabular}
+\end{table}
+
+\avoid{(M4) A rule-based script or a single prompt labelled as a ``single
+agent'': call it a non-agentic baseline. A weak, untuned non-agentic
+baseline (a strawman): use the strongest method you can justify. (M4) A
+baseline missing the tools the multi-agent system gets (e.g., the
+multi-agent system can run tests, the baseline cannot) -- this inflates every later
+gain. (M4) Asking an LLM to do date or arithmetic work a tool should do.
+(M2) A verifier/reviewer that only the multi-agent system has: either give the
+single-agent baseline the same self-check or name it as the factor under
+test. (M3) Adding a new condition without updating the proposal. (M5)
+Changing the API key, retry policy or model between conditions
+mid-experiment -- if unavoidable, report it as a threat.}
+
+% =====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\guide{Target length:
+1--1.25 columns including Table~\ref{tab:metrics}. Define each metric so that two people would score the
+same run identically: what is counted, over what unit, and the formula.
+Include at least one \textbf{trajectory-level} metric (steps, tool calls,
+message turns, repair rounds, recoveries) and argue why it matters for
+your question.}
+
+Table~\ref{tab:metrics} defines each metric and its level.
+
+\begin{table}[!t]
+\centering
+\caption{Metrics and operational definitions (example).}
+\label{tab:metrics}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.75cm} >{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{4.25cm}@{}}
+\toprule
+\textbf{Metric} & \textbf{Level} & \textbf{Definition (unit: one case)}\\
+\midrule
+Success (primary) & Outcome & 1 if output is valid \emph{and} all
+constraints hold, else 0; averaged over cases\\
+pass@$k$ & Outcome & $\ge$1 of $k$ runs of the case succeeds
+(capability); estimator below\\
+pass$^k$ & Reliability & All $k$ runs of the case succeed (consistency);
+estimator below\\
+Constraint viol. & Outcome & Number of violated hard constraints\\
+Repair rounds & Trajectory & Verifier$\rightarrow$fix cycles before
+termination\\
+Tool calls & Trajectory & Successful tool invocations per case\\
+False termination & Trajectory & Run declared done while case unsolved\\
+Tokens/case & Cost & Input + output (+ reasoning) tokens\\
+Latency & Cost & Wall-clock s per case, excl.\ rate-limit waits\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\guide{\textbf{Repeated runs: pass@$k$ and pass$^k$ (mind the names).}
+If each case ends in success or failure and you run every case $n$ times
+(e.g., $n=3$ seeds), two numbers describe it better than the mean alone.
+\textbf{pass@$k$} (``pass at $k$'') is the chance that \emph{at least one}
+of $k$ runs succeeds -- capability, as used for code
+generation~\cite{chen2021codex}. \textbf{pass$^k$} (``pass hat $k$'') is
+the chance that \emph{all} $k$ runs succeed -- reliability, introduced for
+tool-using agents in $\tau$-bench~\cite{yao2025taubench}. For a case with
+$c$ successes in $n$ runs, the unbiased estimates are
+\[
+\textstyle \text{pass@}k = 1-\binom{n-c}{k}\big/\binom{n}{k},\qquad
+\text{pass}^k = \binom{c}{k}\big/\binom{n}{k},
+\]
+averaged over cases ($k\le n$). For $k=1$ both equal the mean success
+rate. Example with $n=3$ seeds and $k=2$:\\[2pt]
+\begin{tabular}{@{}l c c c c c@{}}
+Case & Runs & $c$ & pass@1 & pass@2 & pass$^2$\\
+A & \checkmark\checkmark\checkmark & 3 & 1.00 & 1.00 & 1.00\\
+B & \checkmark\checkmark$\times$ & 2 & 0.67 & 1.00 & 0.33\\
+C & \checkmark$\times\times$ & 1 & 0.33 & 0.67 & 0.00\\
+D & $\times\times\times$ & 0 & 0.00 & 0.00 & 0.00\\
+\textbf{Mean} & & & 0.50 & 0.67 & 0.33\\
+\end{tabular}\\[2pt]
+Read it as: the system solves half the cases on a single run, but a user
+who runs it twice gets two correct answers on only a third of the cases. A
+large gap between pass@$k$ and pass$^k$ means the system is inconsistent.
+pass@$k$ can only rise with $k$ and pass$^k$ can only fall -- do not
+swap the names. If runs are identical (temperature 0 and a provider that
+honours seeds), all three numbers coincide: say so. Code: Appendix~B.}
+
+\ph{Implementation details: model identifier and date, decoding settings,
+seeds (and whether the provider honours them -- test it), number of runs
+($N$ cases $\times$ 3 seeds $\times$ conditions, plus ablations and LLM
+variants), hardware or API tier,
+price used for cost estimates, and the single command that regenerates
+every number from the saved run logs.}
+
+\avoid{(M5) Metrics that saturate at 100\% for both conditions (ceiling)
+-- add harder cases; a ``trajectory metric'' that is constant in every run
+and cannot separate conditions; reporting only a random/no-LLM reference
+instead of the actual LLM baseline; README numbers that differ from the
+notebook output (M4). Latency inflated by rate-limit waits must be reported
+separately.}
+
+% =====================================================================
+\section{Results}
+\label{sec:results}
+
+\guide{Target length:
+4--5 columns including Tables~\ref{tab:main}--\ref{tab:llm} and
+Figs.~\ref{fig:tiers}--\ref{fig:llm}. Order: (A) main comparison table, (B) statistical tests,
+(C) cost--latency, (D) trajectory analysis, (E) ablation study, (F) LLMs
+and role assignment. Report here \emph{what} you found; \emph{why} each
+system fails goes in Section~\ref{sec:errors} and what it means in
+Section~\ref{sec:discussion}. Each table/figure must be referenced in the
+text \emph{before} it appears and its main message stated in one
+sentence.}
+
+\subsection{Main comparison}
+Table~\ref{tab:main} reports every metric per condition as mean
+$\pm$ sample SD across the three seeds, with per-seed values, and
+Fig.~\ref{fig:tiers} breaks the success rate down by golden-set tier.
+\ph{Describe the result in one or two sentences, reading the difference
+against the spread. E.g., ``The multi-agent system raised success from
+0.62$\pm$0.03 to 0.71$\pm$0.04; the gap (0.09) is about 2.5 times the
+larger seed SD.''}
+
+\begin{table*}[!t]
+\centering
+\caption{Main results on the golden set ($N=\ph{40}$ cases, 3 seeds).
+Mean $\pm$ sample SD across seeds; per-seed values in brackets.
+pass@3 and pass$^3$ combine the three seeds of each case, so they have no
+seed SD; a deterministic method has no seed SD at all. Keep the columns
+you have (a non-agentic baseline, a single agent, or both); a do-nothing
+reference can be added as one more column. $\uparrow$/$\downarrow$:
+higher/lower is better. \textbf{ILLUSTRATIVE VALUES -- replace.}}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+\textbf{Metric} & \textbf{Level} & \textbf{Non-agentic baseline} &
+\textbf{Single-agent baseline} & \textbf{Multi-agent system}\\
+\midrule
+Success rate (= pass@1) $\uparrow$ & Outcome & 0.55$\pm$0.00 & 0.62$\pm$0.03 [0.60, 0.65, 0.60] & \textbf{0.71$\pm$0.04} [0.68, 0.75, 0.70]\\
+pass@3 (solved in $\ge$1 of 3 seeds) $\uparrow$ & Outcome & 0.55 & 0.75 & \textbf{0.83}\\
+pass$^3$ (solved in all 3 seeds) $\uparrow$ & Reliability & 0.55 & 0.48 & \textbf{0.60}\\
+Constraint violations / case $\downarrow$ & Outcome & 1.05$\pm$0.00 & 0.84$\pm$0.09 & \textbf{0.41$\pm$0.06}\\
+Repair rounds / case & Trajectory & -- & 1.00$\pm$0.00 & 1.73$\pm$0.11\\
+Tool calls / case & Trajectory & -- & 4.2$\pm$0.3 & 9.6$\pm$0.5\\
+False termination (\%) $\downarrow$ & Trajectory & -- & 21.7$\pm$2.9 & \textbf{9.2$\pm$1.4}\\
+Tokens / case $\downarrow$ & Cost & \textbf{0} & 3{,}410$\pm$120 & 9{,}650$\pm$310\\
+Latency / case (s) $\downarrow$ & Cost & \textbf{0.05} & 6.1$\pm$0.4 & 17.8$\pm$1.2\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Statistical analysis}
+
+\guide{\textbf{Statistics in five steps} (code in Appendix~B).
+(1) The unit is the \textbf{case}, not the run: average the three seeds of
+each case first -- three seeds of $N$ cases are \emph{not} $3N$
+independent samples. (2) Compute the per-case difference, multi-agent minus
+baseline, on the same cases (\emph{paired}). (3) Report its mean with a
+paired bootstrap 95\% CI (resample the cases 10{,}000 times); a CI that
+excludes 0 means the difference is unlikely to be noise. (4) Add a test:
+McNemar's test for yes/no outcomes per case, Wilcoxon signed-rank for
+numeric scores. (5) Report an effect size (odds ratio for McNemar; Cliff's
+$\delta$ or Cohen's $d_z$ otherwise) and, when you test several metrics,
+Holm-adjusted $p$-values. A non-significant result is still a result:
+report it as it is.}
+
+Table~\ref{tab:stats} tests the differences (multi-agent $-$ baseline)
+paired by case, following common practice for significance testing in
+NLP~\cite{dror2018hitchhiker}. \ph{Interpret: which differences are reliable, how large,
+and whether each hypothesis is supported.}
+
+\begin{table}[!t]
+\centering
+\caption{Paired tests, multi-agent minus baseline ($N=\ph{40}$ cases,
+seed-averaged). CI: paired bootstrap, $10^4$ resamples. $p_{\mathrm{H}}$:
+Holm-adjusted. \textbf{ILLUSTRATIVE.}}
+\label{tab:stats}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l r c l r r r@{}}
+\toprule
+\textbf{Metric} & $\Delta$ & \textbf{95\% CI} & \textbf{Test} & $p$ &
+$p_{\mathrm{H}}$ & \textbf{Effect}\\
+\midrule
+Success & $+0.09$ & [0.04, 0.14] & McNemar & .002 & .004 & OR 3.4\\
+Violations & $-0.43$ & [$-$0.61, $-$0.26] & Wilcoxon & <.001 & <.001 & $\delta=-0.46$\\
+False term. & $-12.5$ & [$-$19.0, $-$6.1] & McNemar & .004 & .004 & OR 0.31\\
+Tokens & $+6240$ & [5810, 6690] & Wilcoxon & <.001 & <.001 & $\delta=0.98$\\
+Latency & $+11.7$ & [10.2, 13.1] & Wilcoxon & <.001 & <.001 & $\delta=0.95$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.6cm,
+  ybar, bar width=14pt, ymin=0, ymax=1,
+  symbolic x coords={Typical,Hard,Edge,All},
+  xtick=data, ylabel={Success rate},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=-1,font=\scriptsize,draw=none},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  enlarge x limits=0.18, ymajorgrids, grid style={gray!25},
+  error bars/y dir=both, error bars/y explicit]
+\addplot[fill=cSA,draw=none] coordinates {(Typical,0.80) +- (0,0.03) (Hard,0.38) +- (0,0.05) (Edge,0.55) +- (0,0.06) (All,0.62) +- (0,0.03)};
+\addplot[fill=cMA,draw=none] coordinates {(Typical,0.84) +- (0,0.02) (Hard,0.58) +- (0,0.06) (Edge,0.62) +- (0,0.05) (All,0.71) +- (0,0.04)};
+\legend{Single-agent, Multi-agent}
+\end{axis}
+\end{tikzpicture}
+\caption{Success rate by golden-set tier (mean; error bars = SD across 3
+seeds). The gain is concentrated in hard cases. \textbf{ILLUSTRATIVE.}}
+\label{fig:tiers}
+\end{figure}
+
+\subsection{Cost and latency}
+\ph{Report the price of the gain. Fig.~\ref{fig:cost} plots success against
+tokens per case for every seed; give cost per \emph{solved} case and the
+price assumptions.}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.4cm,
+  xlabel={Tokens per case (thousands)}, ylabel={Success rate},
+  xmin=0, xmax=12, ymin=0.5, ymax=0.8,
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={at={(0.03,0.97)},anchor=north west,font=\scriptsize},
+  grid=both, grid style={gray!20}]
+\addplot[only marks,mark=*,mark size=2.2pt,color=cSA] coordinates {(3.30,0.60) (3.52,0.65) (3.41,0.60)};
+\addplot[only marks,mark=square*,mark size=2.2pt,color=cMA] coordinates {(9.31,0.68) (9.92,0.75) (9.70,0.70)};
+\legend{Single-agent (3 seeds), Multi-agent (3 seeds)}
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy--cost trade-off, one point per seed. \textbf{ILLUSTRATIVE.}}
+\label{fig:cost}
+\end{figure}
+
+\subsection{Trajectory analysis}
+\ph{Show \emph{how} each system reaches its answer. E.g., Fig.~\ref{fig:traj}
+plots the violations remaining after each repair round, showing whether the
+coordination loop converges, oscillates or stops early (false
+termination).}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.2cm,
+  xlabel={Repair round}, ylabel={Violations / case},
+  xtick={0,1,2,3}, xmin=0, xmax=3, ymin=0, ymax=2.4,
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={at={(0.97,0.97)},anchor=north east,font=\scriptsize},
+  grid=both, grid style={gray!20}]
+\addplot[name path=mau,draw=none,forget plot] coordinates {(0,2.05) (1,1.02) (2,0.55) (3,0.47)};
+\addplot[name path=mal,draw=none,forget plot] coordinates {(0,1.85) (1,0.86) (2,0.43) (3,0.35)};
+\addplot[cMA!30,forget plot] fill between[of=mau and mal];
+\addplot[thick,color=cMA,mark=square*] coordinates {(0,1.95) (1,0.94) (2,0.49) (3,0.41)};
+\addplot[thick,color=cSA,mark=*] coordinates {(0,1.95) (1,0.84)};
+\legend{Multi-agent ($\pm$SD band), Single-agent (1 self-check)}
+\end{axis}
+\end{tikzpicture}
+\caption{Constraint violations after each repair round. \textbf{ILLUSTRATIVE.}}
+\label{fig:traj}
+\end{figure}
+
+\subsection{Ablation study}
+\label{sec:ablation}
+
+\guide{Remove or change
+\emph{one} design element at a time -- an agent role, a tool, the
+topology, the termination rule, the aggregation rule -- and rerun on the
+same cases and seeds. Report each variant's primary metric with its
+spread, the change from the full system and the cost
+(Table~\ref{tab:abl}). Ablations show which parts earn their cost and test
+the explanations in Section~\ref{sec:errors}. Test at least two
+elements.}
+
+\ph{State which elements matter, with numbers (Table~\ref{tab:abl}). E.g., ``Removing the
+verifier lowered success by 0.07 and saved 37\% of the tokens; a pipeline
+instead of a star topology lowered it by 0.05.''}
+
+\begin{table}[!t]
+\centering
+\caption{Ablation of the multi-agent system, one change at a time
+(seed-averaged success $\pm$ SD; $\Delta$ against the full system).
+\textbf{ILLUSTRATIVE.}}
+\label{tab:abl}
+\footnotesize
+\begin{tabular}{@{}l c r r@{}}
+\toprule
+\textbf{Variant} & \textbf{Success} & $\Delta$ & \textbf{Tokens/case}\\
+\midrule
+Full system (star, $T_{\max}=3$) & 0.71$\pm$0.04 & -- & 9{,}650\\
+$-$ verifier agent & 0.64$\pm$0.03 & $-0.07$ & 6{,}120\\
+Pipeline instead of star & 0.66$\pm$0.05 & $-0.05$ & 8{,}210\\
+$T_{\max}=1$ & 0.65$\pm$0.04 & $-0.06$ & 7{,}480\\
+$T_{\max}=5$ & 0.73$\pm$0.03 & $+0.02$ & 11{,}390\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{LLMs and role assignment}
+\label{sec:llms}
+
+\guide{Run every LLM-based condition with at least two models
+(e.g., a large API model and a small local model): first the same model in
+all roles, then a different model in one role at a time (e.g., a strong
+coordinator with small workers, or a strong verifier only). This shows
+whether the result depends on one model and which role needs the strongest
+model. Keep everything else fixed, and report cost per case, because
+models differ in price (Table~\ref{tab:llm}, Fig.~\ref{fig:llm}).}
+
+\ph{Describe how the comparison changes with the model and which role is
+most sensitive (Table~\ref{tab:llm}, Fig.~\ref{fig:llm}). E.g., ``With model B the multi-agent gain shrank from 0.09
+to 0.07; putting model A in the coordinator role only recovered 0.11 of the
+0.16 gap at 43\% of the all-A cost.''}
+
+\begin{table}[!t]
+\centering
+\caption{LLMs and role assignment (seed-averaged success $\pm$ SD; cost
+at \ph{price, date}). A: \ph{model A}; B: \ph{model B}. The non-agentic
+baseline scores 0.55 with no LLM. \textbf{ILLUSTRATIVE.}}
+\label{tab:llm}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l l c r@{}}
+\toprule
+\textbf{System} & \textbf{Model per role} & \textbf{Success} &
+\textbf{USD/case}\\
+\midrule
+Single agent & A & 0.62$\pm$0.03 & 0.0051\\
+Single agent & B & 0.48$\pm$0.05 & 0.0006\\
+Multi-agent & all A & \textbf{0.71$\pm$0.04} & 0.0145\\
+Multi-agent & all B & 0.55$\pm$0.06 & 0.0017\\
+Multi-agent & coordinator A, others B & 0.66$\pm$0.04 & 0.0062\\
+Multi-agent & verifier A, others B & 0.64$\pm$0.04 & 0.0068\\
+Multi-agent & coordinator B, others A & 0.60$\pm$0.05 & 0.0101\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.6cm,
+  xlabel={Cost per case (USD $\times 10^{-3}$)}, ylabel={Success rate},
+  xmin=0, xmax=16.5, ymin=0.44, ymax=0.76,
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={at={(0.97,0.03)},anchor=south east,font=\scriptsize},
+  grid=both, grid style={gray!20}]
+\addplot[only marks,mark=*,mark size=2.2pt,color=cSA] coordinates {(5.1,0.62) (0.6,0.48)};
+\addplot[only marks,mark=square*,mark size=2.2pt,color=cMA] coordinates {(14.5,0.71) (1.7,0.55) (6.2,0.66) (6.8,0.635) (10.1,0.60)};
+\addplot[dashed,color=cREF,domain=0:16.5,samples=2,forget plot] {0.55};
+\node[font=\tiny,text=cREF,anchor=south east] at (axis cs:16.3,0.551) {non-agentic baseline};
+\node[font=\tiny,anchor=west] at (axis cs:5.3,0.62) {A};
+\node[font=\tiny,anchor=west] at (axis cs:0.8,0.48) {B};
+\node[font=\tiny,anchor=east] at (axis cs:14.3,0.71) {all A};
+\node[font=\tiny,anchor=south west] at (axis cs:1.8,0.556) {all B};
+\node[font=\tiny,anchor=east] at (axis cs:6.0,0.66) {coord.\ A};
+\node[font=\tiny,anchor=west] at (axis cs:7.0,0.635) {verif.\ A};
+\node[font=\tiny,anchor=west] at (axis cs:10.3,0.60) {coord.\ B};
+\legend{Single agent, Multi-agent}
+\end{axis}
+\end{tikzpicture}
+\caption{Success against cost for each model assignment in
+Table~\ref{tab:llm}. \textbf{ILLUSTRATIVE.}}
+\label{fig:llm}
+\end{figure}
+
+\avoid{(M5) Comparing means without the spread; claiming ``better''
+from a difference smaller than the seed SD; treating $3N$ runs as
+independent; numbers in the text that do not match the tables; calling a
+difference ``significant'' without a test.}
+
+% =====================================================================
+\section{Error Analysis}
+\label{sec:errors}
+
+\guide{Target length: 1--1.25 columns including Table~\ref{tab:fail}. Error
+analysis explains how and why each system fails and what to fix first.
+Five steps:
+\textbf{(1) Collect} every failed run of \emph{every} condition, including
+a non-agentic baseline, from the logs (or a random sample of at least 30
+per condition; state the seed).
+\textbf{(2) Label} each failure with a short codebook of 4--8 categories,
+each with a one-line definition; a run may get several labels. Ideally two
+members label the same 20 runs independently and you report their
+agreement; otherwise say who labelled.
+\textbf{(3) Count} labels per category and condition
+(Table~\ref{tab:fail}) and say where errors concentrate (tier, class,
+input size). For classification tasks, start from a confusion matrix.
+\textbf{(4) Show} one short real example per major category: input,
+output, and the reason it is wrong.
+\textbf{(5) Explain and check} the top category: trace it to a design
+decision you can change (prompt, role split, topology, termination rule,
+tool, aggregation rule, model in a role) and test the explanation with an
+ablation (Section~\ref{sec:ablation}) or a targeted re-run. End with what
+you would fix first.
+If a non-agentic baseline matches or beats the agents, compare the error
+profiles: show which categories the agents add, and why.}
+
+\ph{Paragraph 1 -- How errors were collected and labelled: all failures or
+a sample (size, seed), the codebook (Table~\ref{tab:fail}), who labelled,
+and agreement if measured.}
+
+\begin{table}[!t]
+\centering
+\caption{Error codebook and counts over all runs ($N\times3$ per
+condition; a run may have several labels). SA: single agent; MA:
+multi-agent; add a column for a non-agentic baseline if you use one.
+\textbf{ILLUSTRATIVE.}}
+\label{tab:fail}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm} r r >{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{Category (definition)} & \textbf{SA} & \textbf{MA} &
+\textbf{Traced to}\\
+\midrule
+Constraint violated in final output & 46 & 23 & no verifier (SA)\\
+False termination (declared done, unsolved) & 26 & 11 & stop rule\\
+Hallucinated entity (not in data) & 9 & 4 & tool not called\\
+Coordination loop hit $T_{\max}$ & -- & 14 & $T_{\max}=3$\\
+Malformed output / parse error & 3 & 6 & longer messages\\
+API / provider failure & 2 & 5 & more calls\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ph{Paragraphs 2--3 -- The top two categories, each with a short example,
+the mechanism and the check. E.g., ``Coordination loops arise when the
+verifier and the planner disagree on an ambiguous constraint (case G17);
+raising $T_{\max}$ to 5 removed 9 of 14 loops (Table~\ref{tab:abl}) but
+added 18\% tokens.'' Close with what you would fix first and why.}
+
+\avoid{(M5) Only an aggregate error rate with no categories; one anecdote
+offered as the cause; categories that mix symptoms and causes (``wrong
+answer'' is a symptom, not a category); counting the errors of only one
+condition; blaming ``the LLM'' instead of a design decision you can change;
+an explanation that was never checked.}
+
+% =====================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\guide{Target length: 0.75--1 column. Answer each research
+question in turn and state whether its hypothesis was supported -- a
+negative result is a valid answer. Then explain the result with evidence
+from Sections~\ref{sec:errors}, \ref{sec:ablation} and~\ref{sec:llms}: the
+elements and models that drive it, the cases in which the agentic design
+is worth its cost, how the findings compare with the papers in
+Section~\ref{sec:related}, and what a practitioner should do. Separate
+what you \emph{measured} from what you \emph{believe} (``this study did
+not test whether \dots'').
+\textbf{When agents did not help} -- the non-agentic baseline matched or
+beat them, or the single agent beat the team -- the explanation is the core
+of the paper. Build it from evidence: (1) properties of the task (inputs
+fully specified, an exact algorithm exists, little language understanding
+needed); (2) the error categories the agents add (Section~\ref{sec:errors});
+(3) whether a stronger model, a tool or fewer roles closes the gap
+(Sections~\ref{sec:ablation}--\ref{sec:llms}); (4) the cost. End with the
+conditions under which agents would be expected to help (e.g., free-text
+inputs, negotiation, incomplete information), stated as hypotheses for
+future work. Explanations such as ``the LLM is not good enough'' or ``more
+data is needed'' need evidence, and one task and one model cannot show that
+agents are not useful in general.}
+
+\ph{Discussion. Starter: ``The multi-agent system [did / did not] improve
+[primary metric] over [the baseline] ([numbers with CI]); H1 is [supported
+/ not supported]. The gain comes mainly from [error category], and the
+ablations show that [element] accounts for most of it ...''}
+
+% =====================================================================
+\section{Threats to Validity and Limitations}
+\label{sec:limits}
+
+\guide{Name at least two threats \emph{specific to this
+study} and say how each affects the conclusions. Use the standard
+headings: \emph{internal} (confounds between conditions, prompt tuning,
+provider changes), \emph{construct} (whether the metrics measure what you
+claim: proxy labels, LLM-judge reliability), \emph{external} (one dataset,
+synthetic data, small $N$, the models tested), \emph{conclusion} (3 seeds,
+multiple comparisons). Do not delete or soften limitations.}
+
+\begin{itemize}
+\item \textbf{\ph{Threat 1, e.g., two models from one provider}.} \ph{The
+threat, how it could bias the comparison, and the mitigation.}
+\item \textbf{\ph{Threat 2, e.g., golden-set size $N=40$}.} \ph{...}
+\item \textbf{\ph{Threat 3}.} \ph{...}
+\end{itemize}
+
+\avoid{(M5) A limitations section removed from the final report; generic
+caveats that fit any study (``more data would help'').}
+
+% =====================================================================
+\section{Responsible Use}
+\label{sec:responsible}
+
+\guide{Three short paragraphs, specific to \emph{this} system.}
+
+\textbf{Data.} \ph{Provenance, licence and terms of each dataset; personal
+or sensitive information and how it was protected; what you can and cannot
+redistribute. PLEASE DO NOT UPLOAD DATA THAT IS NOT YOURS IN GITHUB UNLESS THE LICENSE ALLOWS IT. Add reference or link to them in case redistribution is not allowed.}
+
+\textbf{Cost.} \ph{Tokens and estimated USD per task and for the whole
+study; energy/compute if local; what a deployment at [volume] would cost.}
+
+\textbf{Safety and misuse.} \ph{Risks if the system were deployed (wrong
+decisions, over-confidence, prompt injection through tool outputs, misuse),
+the safeguards they require (human review, abstention, logging), and the
+users who should \emph{not} rely on it.}
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+\guide{4--6 sentences: the research questions, the answers with the key
+numbers and their spread, the main reason, the main limitation, and one
+concrete next step. No new results here.}
+
+\ph{Conclusion.}
+
+% =====================================================================
+\section*{Author Contributions}
+\ph{One line per member (CRediT roles). E.g., A.~Name: baseline
+implementation, golden set, Section~IV. B.~Name: multi-agent system,
+error analysis. C.~Name: evaluation harness, statistics, writing.}
+
+\section*{Code and Data Availability}
+\ph{Repository URL and the commit hash graded; one command that rebuilds
+every table and figure from the saved run logs; where the golden set and logs are
+(or why they cannot be shared and how an assessor can access them).}
+
+\section*{Use of AI Tools}
+\ph{State which AI assistants were used, for what (code, editing,
+analysis), and confirm that the team checked all outputs and references.}
+
+\guide{The
+graded commit must exist before the deadline. Commits pushed after the
+deadline are ignored. Never commit API keys; use \texttt{.env.example}.}
+
+% =====================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% =====================================================================
+\appendices
+
+\section{Prompts and Agent Configuration}
+\ph{Full system prompts for the baseline and each agent, tool schemas, and
+all hyper-parameters (temperature, max tokens, $T_{\max}$, retry policy).
+Prompts that do not fit in the two appendix pages go in the repository;
+give the file path here.}
+
+\section{Statistical Analysis Recipe}
+\begin{lstlisting}[language=Python]
+import numpy as np
+from scipy.stats import wilcoxon
+from statsmodels.stats.contingency_tables import mcnemar
+from statsmodels.stats.multitest import multipletests
+
+# sa, ma: arrays of shape (N_cases, 3_seeds), same case order
+sa_c, ma_c = sa.mean(1), ma.mean(1)          # seed-average per case
+d = ma_c - sa_c
+rng = np.random.default_rng(0)
+boot = [d[rng.integers(0, len(d), len(d))].mean() for _ in range(10000)]
+ci = np.percentile(boot, [2.5, 97.5])         # paired bootstrap 95% CI
+p_w = wilcoxon(ma_c, sa_c).pvalue             # continuous per-case score
+
+# binary success per case (majority over seeds), 2x2 table
+b = ((sa_c >= .5) & (ma_c < .5)).sum(); c = ((sa_c < .5) & (ma_c >= .5)).sum()
+p_m = mcnemar([[0, b], [c, 0]], exact=True).pvalue
+p_holm = multipletests([p_w, p_m], method='holm')[1]
+
+# pass@k and pass^k (Section V); succ: 0/1 array (N_cases, n_runs)
+from math import comb
+def pass_at_k(n, s, k): return 1 - comb(n - s, k) / comb(n, k)
+def pass_hat_k(n, s, k): return comb(s, k) / comb(n, k)
+n = succ.shape[1]; s_case = succ.sum(1)       # successes per case
+for k in range(1, n + 1):
+    print(k, np.mean([pass_at_k(n, s, k) for s in s_case]),
+             np.mean([pass_hat_k(n, s, k) for s in s_case]))
+\end{lstlisting}
+
+\section{Reproducibility Checklist}
+\begin{itemize}
+\item[$\square$] Same golden set, seeds, model and tools for both conditions.
+\item[$\square$] Per-seed results and run logs saved in the repository.
+\item[$\square$] One command regenerates every table and figure.
+\item[$\square$] Model identifier, date and prices recorded.
+\item[$\square$] No credentials committed; dataset licences stated.
+\item[$\square$] Every number in the text matches a table.
+\item[$\square$] Error categories counted for \emph{both} conditions, with
+one example each.
+\item[$\square$] pass@$k$ / pass$^k$ (if reported) named and computed as in
+Section~\ref{sec:setup}.
+\item[$\square$] Ablations and a second LLM run on the same cases and seeds
+(Sections~\ref{sec:ablation}--\ref{sec:llms}).
+\item[$\square$] \texttt{\textbackslash showguidancefalse} set; no blue
+placeholder left; $\le$10 pages, plus at most 2 pages of appendices.
+\end{itemize}
+
+\end{document}

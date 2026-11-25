@@ -1,0 +1,77 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73581-1",
+   "b": "74392-1",
+   "shared_modules": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74392-1",
+     "new_eta": "2025-05-14 00:59",
+     "new_etd": "2025-05-14 11:50"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 597,
+   "tokens_out": 86,
+   "latency_s": 0.8715023329999951,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n73581-1,24B,\\\"2,3,4,5,6,7,8\\\",2025-05-13 08:31,2025-05-14 00:59,988\\n74392-1,24B,\\\"3,4,5,6,7,8\\\",2025-05-14 00:58,2025-05-14 11:49,651\\n74267-1,24B,\\\"14,15,16,17,18,19,20,21\\\",2025-05-14 13:16,2025-05-15 21:35,1939\\n73763-1,24B,\\\"14,15,16,17,18,19,20,21\\\",2025-05-12 01:33,2025-05-13 02:20,1487\\n\", \"detected_conflicts\": [{\"a\": \"73581-1\", \"b\": \"74392-1\", \"shared_modules\": [3, 4, 5, 6, 7, 8]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"74392-1\", \"new_eta\": \"2025-05-14 00:59\", \"new_etd\": \"2025-05-14 11:50\"}], \"notes\": \"Delayed 74392-1 by 1 minute to start right after 73581-1's departure, resolving the shared-module overlap.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 442,
+   "tokens_out": 6,
+   "latency_s": 0.49696145799999414,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n73581-1,24B,\\\"2,3,4,5,6,7,8\\\",2025-05-13 08:31,2025-05-14 00:59,988\\n74392-1,24B,\\\"3,4,5,6,7,8\\\",2025-05-14 00:58,2025-05-14 11:49,651\\n74267-1,24B,\\\"14,15,16,17,18,19,20,21\\\",2025-05-14 13:16,2025-05-15 21:35,1939\\n73763-1,24B,\\\"14,15,16,17,18,19,20,21\\\",2025-05-12 01:33,2025-05-13 02:20,1487\\n\", \"proposed_changes\": [{\"vessel_id\": \"74392-1\", \"new_eta\": \"2025-05-14 00:59\", \"new_etd\": \"2025-05-14 11:50\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 38,
+   "latency_s": 0.5969278749999987,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"74392-1\", \"new_eta\": \"2025-05-14 00:59\", \"new_etd\": \"2025-05-14 11:50\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts; the single ETA/ETD change for vessel 74392-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 1.966,
+ "condition": "multi_code_detection",
+ "seed": 47,
+ "case_id": "R13"
+}

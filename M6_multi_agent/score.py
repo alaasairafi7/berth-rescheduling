@@ -115,6 +115,19 @@ def score_proposal(case, changes):
     }
 
 
+def request_problems(rows, changes, expected):
+    """Language cases (M7): the expected effects of the requests that a change list does not meet."""
+    start = {r['vessel_id']: r['eta'] for r in rows}
+    for c in changes if isinstance(changes, list) else []:
+        if isinstance(c, dict) and c.get('vessel_id') in start and parse_time(c.get('new_eta')):
+            start[c['vessel_id']] = parse_time(c['new_eta'])
+    original = {r['vessel_id']: r['eta'] for r in rows}
+    problems = [f'{v} was delayed' for v in expected.get('no_delay', []) if start.get(v) != original.get(v)]
+    problems += [f'{v} starts before {t}' for v, t in expected.get('not_before', {}).items()
+                 if start.get(v) is None or start[v] < parse_time(t)]
+    return problems
+
+
 def score_run(case, run):
     """All metrics of one logged run, including trajectory metrics."""
     truth = {tuple(p) for p in case['ground_truth']['reference_conflicts']}
@@ -123,14 +136,19 @@ def score_run(case, run):
     failed = run['status'] != 'ok'
 
     result = score_proposal(case, final_changes)
+    expected = case.get('expected')
+    unmet = request_problems(rows_from_case(case), final_changes, expected) if expected else []
     detection = detection_counts(run.get('reported_conflicts'), truth)
     per_round = [score_proposal(case, r['changes']) for r in rounds]
+    if expected:
+        for s, r in zip(per_round, rounds):
+            s['solved'] = s['solved'] and not request_problems(rows_from_case(case), r['changes'], expected)
     calls = run.get('calls') or []
 
     first_solved = next((i + 1 for i, s in enumerate(per_round) if s['solved']), None)
     # The system stopped by claiming it was finished, but the schedule fails the checks.
     declared_done = run.get('terminated_by') in ('approved', 'no_conflicts')
-    solved = result['solved'] and not failed
+    solved = result['solved'] and not failed and not unmet
 
     d = detection
     precision = d['tp'] / (d['tp'] + d['fp']) if d['tp'] + d['fp'] else float(not truth)
@@ -155,6 +173,9 @@ def score_run(case, run):
         'provenance': case.get('provenance'),
         'optimal_delay_min': case['ground_truth']['optimal_total_delay_min'],
         'solved': solved,
+        'requests_met': not unmet if expected else None,
+        'unmet_requests': unmet,
+        'kind': case.get('kind'),
         'detection': detection,
         'criteria': {str(k): bool(v) for k, v in criteria.items()},
         'criteria_passed': sum(bool(v) for v in criteria.values()),
@@ -195,6 +216,8 @@ def failure_labels(case, s):
         labels.append('false_alarm')
     if s['detection']['fn']:
         labels.append('missed_conflict')
+    if s.get('unmet_requests'):
+        labels.append('request_not_met')
     if s['false_termination']:
         labels.append('false_termination')
     if s['solved'] and s['delay_ratio'] and s['delay_ratio'] > 1.001:

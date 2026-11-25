@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "73933-1",
+   "b": "73975-1",
+   "shared_modules": [
+    3
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "73975-1",
+     "new_eta": "2025-04-18 11:00",
+     "new_etd": "2025-04-19 09:18"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 470,
+   "tokens_out": 80,
+   "latency_s": 0.8058022079999994,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n73975-1,22C,\\\"1,2,3\\\",2025-04-17 15:18,2025-04-18 13:36,1338\\n73933-1,22C,\\\"3,4,5\\\",2025-04-16 13:04,2025-04-18 11:00,2756\\n\", \"detected_conflicts\": [{\"a\": \"73933-1\", \"b\": \"73975-1\", \"shared_modules\": [3]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"73975-1\", \"new_eta\": \"2025-04-18 11:00\", \"new_etd\": \"2025-04-19 09:18\"}], \"notes\": \"Delay 73975-1 to start when 73933-1 releases module 3, resolving the only conflict.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 330,
+   "tokens_out": 6,
+   "latency_s": 0.5254649160000007,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n73975-1,22C,\\\"1,2,3\\\",2025-04-17 15:18,2025-04-18 13:36,1338\\n73933-1,22C,\\\"3,4,5\\\",2025-04-16 13:04,2025-04-18 11:00,2756\\n\", \"proposed_changes\": [{\"vessel_id\": \"73975-1\", \"new_eta\": \"2025-04-18 11:00\", \"new_etd\": \"2025-04-19 09:18\"}]}",
+   "raw": "{\"objections\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 221,
+   "tokens_out": 41,
+   "latency_s": 0.618484665999997,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"73975-1\", \"new_eta\": \"2025-04-18 11:00\", \"new_etd\": \"2025-04-19 09:18\"}], \"vessel_objections\": [], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"No vessel objections and no remaining conflicts in the schedule; the proposed ETA/ETD change for vessel 73975-1 is approved.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 1.951,
+ "condition": "multi_code_detection",
+ "seed": 23,
+ "case_id": "R09"
+}

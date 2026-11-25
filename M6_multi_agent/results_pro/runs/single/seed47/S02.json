@@ -1,0 +1,39 @@
+{
+ "status": "agent_failure",
+ "terminated_by": "agent_failure",
+ "reported_conflicts": [],
+ "rounds": [],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 3078,
+   "tokens_out": 98304,
+   "latency_s": 656.389309834,
+   "parse_retries": 2,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\nS2-01,X2,\"3,4,5,6\",2025-06-01 08:45,2025-06-01 14:14,329\nS2-05,X2,\"2,3,4,5\",2025-06-01 11:45,2025-06-01 17:14,329\nS2-00,X2,\"1,2,3,4\",2025-06-01 08:00,2025-06-01 13:00,300\nS2-10,X2,\"8,9,10,11\",2025-06-01 15:30,2025-06-01 21:28,358\nS2-02,X2,\"5,6,7,8\",2025-06-01 09:30,2025-06-01 15:28,358\nS2-06,X2,\"6,7,8,9\",2025-06-01 12:30,2025-06-01 18:28,358\nS2-03,X2,\"7,8,9,10\",2025-06-01 10:15,2025-06-01 16:42,387\nS2-09,X2,\"4,5,6,7\",2025-06-01 14:45,2025-06-01 20:14,329\nS2-04,X2,\"9,10,11,12\",2025-06-01 11:00,2025-06-01 16:00,300\nS2-07,X2,\"10,11,12\",2025-06-01 13:15,2025-06-01 19:42,387\nS2-11,X2,\"3,4,5\",2025-06-01 16:15,2025-06-01 22:42,387\nS2-08,X2,\"1,2,3\",2025-06-01 14:00,2025-06-01 19:00,300\n",
+   "raw": "",
+   "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+   "rejected_replies": [
+    {
+     "raw": "",
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "raw": "",
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    },
+    {
+     "raw": "",
+     "error": "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+    }
+   ]
+  }
+ ],
+ "error": "single: JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+ "wall_s": 656.391,
+ "condition": "single",
+ "seed": 47,
+ "case_id": "S02"
+}

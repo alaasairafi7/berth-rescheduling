@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "74368-1",
+   "b": "74340-1",
+   "shared_modules": [
+    1
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-07 15:24"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "74368-1",
+     "new_eta": "2025-05-06 10:00",
+     "new_etd": "2025-05-07 15:24"
+    }
+   ],
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "single",
+   "round": 1,
+   "tokens_in": 669,
+   "tokens_out": 1735,
+   "latency_s": 12.557880040999976,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n74376-1,32C,1,2025-05-07 17:54,2025-05-08 19:07,1513\n74368-1,32C,1,2025-05-06 09:36,2025-05-07 15:00,1764\n74340-1,32C,1,2025-05-05 13:41,2025-05-06 10:00,1219\n",
+   "raw": "{\"conflicts\": [{\"a\": \"74368-1\", \"b\": \"74340-1\", \"shared_modules\": [1]}], \"changes\": [{\"vessel_id\": \"74368-1\", \"new_eta\": \"2025-05-06 10:00\", \"new_etd\": \"2025-05-07 15:24\"}], \"approved\": false, \"notes\": \"Delayed 74368-1 by 24 minutes to resolve the module 1 conflict.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "single",
+   "round": 2,
+   "tokens_in": 868,
+   "tokens_out": 3303,
+   "latency_s": 22.688349125000002,
+   "parse_retries": 0,
+   "model_returned": "deepseek-v4-pro",
+   "prompt": "Now validate your own answer. Re-check the conflict list and every change against the\nconflict rule and every rule for moved vessels, then look for conflicts in the schedule after your changes.\nReply with the same JSON: the complete, corrected \"conflicts\" and \"changes\" (all moved vessels, not only new ones).\nSet \"approved\" to true only if your schedule has no conflict and breaks no rule.",
+   "raw": "{\n  \"conflicts\": [\n    {\n      \"a\": \"74368-1\",\n      \"b\": \"74340-1\",\n      \"shared_modules\": [1]\n    }\n  ],\n  \"changes\": [\n    {\n      \"vessel_id\": \"74368-1\",\n      \"new_eta\": \"2025-05-06 10:00\",\n      \"new_etd\": \"2025-05-07 15:24\"\n    }\n  ],\n  \"approved\": true,\n  \"notes\": \"Delayed 74368-1 by 24 minutes to resolve the module 1 conflict.\"\n}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 35.247,
+ "condition": "single",
+ "seed": 23,
+ "case_id": "R17"
+}

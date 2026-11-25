@@ -1,0 +1,33 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  [
+   "79008-2",
+   "79137-1"
+  ]
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "79008-2",
+     "new_eta": "2025-11-16 17:22",
+     "new_etd": "2025-11-17 16:07"
+    },
+    {
+     "vessel_id": "79137-1",
+     "new_eta": "2025-11-15 21:00",
+     "new_etd": "2025-11-16 17:22"
+    }
+   ]
+  }
+ ],
+ "calls": [],
+ "error": null,
+ "wall_s": 0.021,
+ "condition": "mip_requests",
+ "seed": 23,
+ "case_id": "L08"
+}

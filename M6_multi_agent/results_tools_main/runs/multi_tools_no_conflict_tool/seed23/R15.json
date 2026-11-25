@@ -1,0 +1,101 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  {
+   "a": "75340-2",
+   "b": "75768-1",
+   "shared_modules": [
+    13,
+    14,
+    15,
+    16
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "75340-2",
+     "new_eta": "2025-07-05 01:59",
+     "new_etd": "2025-07-05 11:05"
+    }
+   ],
+   "constraints": {
+    "no_delay": [],
+    "not_before": {}
+   },
+   "declared_ok": true
+  }
+ ],
+ "calls": [
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 396,
+   "tokens_out": 41,
+   "latency_s": 1.0078590410000174,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n75340-2,29A,\"13,14,15,16\",2025-07-05 00:35,2025-07-05 09:41,546\n75121-1,29A,\"18,19,20,21\",2025-07-03 05:42,2025-07-05 03:07,2725\n75768-1,29A,\"13,14,15,16\",2025-07-04 10:48,2025-07-05 01:59,911\n",
+   "raw": "{\"conflicts\": [{\"a\": \"75340-2\", \"b\": \"75768-1\", \"shared_modules\": [13, 14, 15, 16]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 2544,
+   "tokens_out": 166,
+   "latency_s": 1.6324598750000519,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n75340-2,29A,\\\"13,14,15,16\\\",2025-07-05 00:35,2025-07-05 09:41,546\\n75121-1,29A,\\\"18,19,20,21\\\",2025-07-03 05:42,2025-07-05 03:07,2725\\n75768-1,29A,\\\"13,14,15,16\\\",2025-07-04 10:48,2025-07-05 01:59,911\\n\", \"detected_conflicts\": [{\"a\": \"75340-2\", \"b\": \"75768-1\", \"shared_modules\": [13, 14, 15, 16]}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 01:59\", \"new_etd\": \"2025-07-05 11:05\"}], \"notes\": \"Delay 75340-2 by 84 min to start when 75768-1 releases modules 13-16.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "check_schedule",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 01:59\", \"new_etd\": \"2025-07-05 11:05\"}]}",
+     "result": {
+      "rule_violations": [],
+      "remaining_conflicts": [],
+      "total_delay_min": 84.0
+     }
+    }
+   ]
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 1334,
+   "tokens_out": 132,
+   "latency_s": 2.053671666000014,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 01:59\", \"new_etd\": \"2025-07-05 11:05\"}], \"agreed_constraints\": {\"no_delay\": [], \"not_before\": {}}}",
+   "raw": "{\"decision\": \"approve\", \"feedback\": \"The single moved vessel 75340-2 breaks no hard rule, leaves no remaining conflicts, and the agreed constraints are empty, so the 84-minute delay is acceptable.\"}",
+   "error": null,
+   "rejected_replies": [],
+   "tool_calls": [
+    {
+     "name": "check_schedule",
+     "arguments": "{\"changes\": [{\"vessel_id\": \"75340-2\", \"new_eta\": \"2025-07-05 01:59\", \"new_etd\": \"2025-07-05 11:05\"}]}",
+     "result": {
+      "rule_violations": [],
+      "remaining_conflicts": [],
+      "total_delay_min": 84.0
+     }
+    }
+   ]
+  }
+ ],
+ "error": null,
+ "wall_s": 4.695,
+ "condition": "multi_tools_no_conflict_tool",
+ "seed": 23,
+ "case_id": "R15"
+}

@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "terminated_by": "approved",
+ "reported_conflicts": [
+  [
+   "78145-1",
+   "79411-1"
+  ]
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "79411-1",
+     "new_eta": "2026-01-03 20:00",
+     "new_etd": "2026-01-04 04:07"
+    }
+   ]
+  }
+ ],
+ "calls": [],
+ "error": null,
+ "wall_s": 0.002,
+ "condition": "mip_requests",
+ "seed": 11,
+ "case_id": "L01"
+}

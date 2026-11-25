@@ -1,0 +1,279 @@
+{
+ "status": "ok",
+ "terminated_by": "max_rounds",
+ "reported_conflicts": [
+  {
+   "a": "80411-1",
+   "b": "80419-1",
+   "shared_modules": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "changes": [
+    {
+     "vessel_id": "80419-1",
+     "new_eta": "2025-12-29 19:00",
+     "new_etd": "2025-12-29 22:50"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 2,
+   "changes": [
+    {
+     "vessel_id": "80419-1",
+     "new_eta": "2025-12-29 19:00",
+     "new_etd": "2025-12-29 22:50"
+    }
+   ],
+   "declared_ok": false
+  },
+  {
+   "round": 3,
+   "changes": [
+    {
+     "vessel_id": "80419-1",
+     "new_eta": "2025-12-29 19:00",
+     "new_etd": "2025-12-29 22:50"
+    }
+   ],
+   "declared_ok": false
+  }
+ ],
+ "calls": [
+  {
+   "agent": "berth",
+   "round": 0,
+   "tokens_in": 362,
+   "tokens_out": 730,
+   "latency_s": 2.3439383749999934,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n80411-1,19A,\"2,3,4,5\",2025-12-29 06:23,2025-12-29 19:00,757\n80419-1,19A,\"2,3,4,5\",2025-12-29 18:57,2025-12-29 22:47,230\n80527-1,19A,\"2,3,4,5\",2025-12-30 18:46,2025-12-30 23:23,277\n80415-2,19A,\"2,3,4,5\",2025-12-28 07:27,2025-12-28 22:46,919\n",
+   "raw": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 0,
+   "tokens_in": 960,
+   "tokens_out": 430,
+   "latency_s": 2.306571749999989,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 18:57\", \"etd\": \"2025-12-29 22:47\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "raw": "{\"conflicts\": [{\"a\": \"80411-1\", \"b\": \"80419-1\", \"shared_modules\": [2, 3, 4, 5]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 1,
+   "tokens_in": 563,
+   "tokens_out": 85,
+   "latency_s": 0.785482791999982,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n\", \"detected_conflicts\": [{\"a\": \"80411-1\", \"b\": \"80419-1\", \"shared_modules\": [2, 3, 4, 5]}]}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"notes\": \"Delayed 80419-1 by 3 minutes to start after 80411-1 departs, resolving the shared-module overlap.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 1,
+   "tokens_in": 414,
+   "tokens_out": 85,
+   "latency_s": 1.222720709000015,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n\", \"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 is 230 minutes after 19:00? No, 19:00+230min=22:50, so duration is correct; however new_eta 19:00 is later than original 18:57, which is allowed.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 1,
+   "tokens_in": 362,
+   "tokens_out": 730,
+   "latency_s": 2.5784357500000112,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n80411-1,19A,\"2,3,4,5\",2025-12-29 06:23,2025-12-29 19:00,757\n80419-1,19A,\"2,3,4,5\",2025-12-29 19:00,2025-12-29 22:50,230\n80527-1,19A,\"2,3,4,5\",2025-12-30 18:46,2025-12-30 23:23,277\n80415-2,19A,\"2,3,4,5\",2025-12-28 07:27,2025-12-28 22:46,919\n",
+   "raw": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 1,
+   "tokens_in": 960,
+   "tokens_out": 384,
+   "latency_s": 2.022598500000015,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 1,
+   "tokens_in": 301,
+   "tokens_out": 108,
+   "latency_s": 1.8514142080000227,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"vessel_objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 is 230 minutes after 19:00? No, 19:00+230min=22:50, so duration is correct; however new_eta 19:00 is later than original 18:57, which is allowed.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"Vessel 80419-1 still has an open objection on the duration rule, so approval is premature. The objection text is self-contradictory (it questions the 230-minute gap then confirms it), so the Resolution Agent must resolve it explicitly: either confirm the 19:00-22:50 window satisfies the required duration and withdraw the objection, or adjust the ETA/ETD to comply. Re-submit with no outstanding objections and no remaining conflicts.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 2,
+   "tokens_in": 719,
+   "tokens_out": 89,
+   "latency_s": 1.0853657909999868,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n\", \"detected_conflicts\": [{\"a\": \"80411-1\", \"b\": \"80419-1\", \"shared_modules\": [2, 3, 4, 5]}], \"previous_proposal\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"coordinator_feedback\": \"Vessel 80419-1 still has an open objection on the duration rule, so approval is premature. The objection text is self-contradictory (it questions the 230-minute gap then confirms it), so the Resolution Agent must resolve it explicitly: either confirm the 19:00-22:50 window satisfies the required duration and withdraw the objection, or adjust the ETA/ETD to comply. Re-submit with no outstanding objections and no remaining conflicts.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"notes\": \"80419-1 moved to 19:00-22:50, preserving its exact 230-minute duration and clearing the conflict with 80411-1.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 2,
+   "tokens_in": 414,
+   "tokens_out": 54,
+   "latency_s": 0.7679632499999798,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n\", \"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 is not new ETA 19:00 plus 230 minutes (22:50).\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 2,
+   "tokens_in": 362,
+   "tokens_out": 730,
+   "latency_s": 2.2245815830000026,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n80411-1,19A,\"2,3,4,5\",2025-12-29 06:23,2025-12-29 19:00,757\n80419-1,19A,\"2,3,4,5\",2025-12-29 19:00,2025-12-29 22:50,230\n80527-1,19A,\"2,3,4,5\",2025-12-30 18:46,2025-12-30 23:23,277\n80415-2,19A,\"2,3,4,5\",2025-12-28 07:27,2025-12-28 22:46,919\n",
+   "raw": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 2,
+   "tokens_in": 960,
+   "tokens_out": 395,
+   "latency_s": 2.125752415999983,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 2,
+   "tokens_in": 269,
+   "tokens_out": 102,
+   "latency_s": 1.12791308300001,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"vessel_objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 is not new ETA 19:00 plus 230 minutes (22:50).\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"Vessel 80419-1 has an unresolved duration objection: the proposed ETD 22:50 does not equal the new ETA 19:00 plus the required 230 minutes (which would be 22:50 only if the duration were 230 minutes — verify the correct duration and recompute). Please correct the ETD for 80419-1 so it matches ETA plus the required service duration, then resubmit.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "resolution",
+   "round": 3,
+   "tokens_in": 716,
+   "tokens_out": 102,
+   "latency_s": 0.9172355830000072,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n\", \"detected_conflicts\": [{\"a\": \"80411-1\", \"b\": \"80419-1\", \"shared_modules\": [2, 3, 4, 5]}], \"previous_proposal\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"coordinator_feedback\": \"Vessel 80419-1 has an unresolved duration objection: the proposed ETD 22:50 does not equal the new ETA 19:00 plus the required 230 minutes (which would be 22:50 only if the duration were 230 minutes \\u2014 verify the correct duration and recompute). Please correct the ETD for 80419-1 so it matches ETA plus the required service duration, then resubmit.\"}",
+   "raw": "{\"changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"notes\": \"80419-1 delayed to 19:00 (after 80411-1's ETD), ETD = 19:00 + 230 min = 22:50, resolving the conflict with no other overlaps.\"}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "vessel",
+   "round": 3,
+   "tokens_in": 414,
+   "tokens_out": 64,
+   "latency_s": 0.776305624999992,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"original_table\": \"vessel_id,berth,modules,eta,etd,duration_min\\n80411-1,19A,\\\"2,3,4,5\\\",2025-12-29 06:23,2025-12-29 19:00,757\\n80419-1,19A,\\\"2,3,4,5\\\",2025-12-29 18:57,2025-12-29 22:47,230\\n80527-1,19A,\\\"2,3,4,5\\\",2025-12-30 18:46,2025-12-30 23:23,277\\n80415-2,19A,\\\"2,3,4,5\\\",2025-12-28 07:27,2025-12-28 22:46,919\\n\", \"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}]}",
+   "raw": "{\"objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 is 230 minutes after 19:00? No, 19:00+230min=22:50, so duration is correct.\"}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "berth",
+   "round": 3,
+   "tokens_in": 362,
+   "tokens_out": 730,
+   "latency_s": 2.635351541999995,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "vessel_id,berth,modules,eta,etd,duration_min\n80411-1,19A,\"2,3,4,5\",2025-12-29 06:23,2025-12-29 19:00,757\n80419-1,19A,\"2,3,4,5\",2025-12-29 19:00,2025-12-29 22:50,230\n80527-1,19A,\"2,3,4,5\",2025-12-30 18:46,2025-12-30 23:23,277\n80415-2,19A,\"2,3,4,5\",2025-12-28 07:27,2025-12-28 22:46,919\n",
+   "raw": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "detection",
+   "round": 3,
+   "tokens_in": 960,
+   "tokens_out": 332,
+   "latency_s": 1.71168212500001,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"timeline\": [{\"module\": 2, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 3, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 4, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}, {\"module\": 5, \"occupancy\": [{\"vessel_id\": \"80415-2\", \"eta\": \"2025-12-28 07:27\", \"etd\": \"2025-12-28 22:46\"}, {\"vessel_id\": \"80411-1\", \"eta\": \"2025-12-29 06:23\", \"etd\": \"2025-12-29 19:00\"}, {\"vessel_id\": \"80419-1\", \"eta\": \"2025-12-29 19:00\", \"etd\": \"2025-12-29 22:50\"}, {\"vessel_id\": \"80527-1\", \"eta\": \"2025-12-30 18:46\", \"etd\": \"2025-12-30 23:23\"}]}]}",
+   "raw": "{\"conflicts\": []}",
+   "error": null,
+   "rejected_replies": []
+  },
+  {
+   "agent": "coordinator",
+   "round": 3,
+   "tokens_in": 280,
+   "tokens_out": 117,
+   "latency_s": 1.5516420419999974,
+   "parse_retries": 0,
+   "model_returned": "deepseek-flash",
+   "prompt": "{\"proposed_changes\": [{\"vessel_id\": \"80419-1\", \"new_eta\": \"2025-12-29 19:00\", \"new_etd\": \"2025-12-29 22:50\"}], \"vessel_objections\": [{\"vessel_id\": \"80419-1\", \"rule\": \"duration\", \"detail\": \"New ETD 22:50 is 230 minutes after 19:00? No, 19:00+230min=22:50, so duration is correct.\"}], \"remaining_conflicts\": []}",
+   "raw": "{\"decision\": \"revise\", \"feedback\": \"There is an unresolved vessel objection for 80419-1 under the duration rule, so I cannot approve. The objection text is self-contradictory (it questions the 230-minute gap then confirms 19:00+230min=22:50), so the Resolution Agent must clarify whether the duration rule is actually satisfied for 80419-1 and either withdraw the objection with justification or adjust the ETA/ETD so the duration is compliant. No schedule conflicts remain, so only this objection needs resolution.\"}",
+   "error": null,
+   "rejected_replies": []
+  }
+ ],
+ "error": null,
+ "wall_s": 28.038,
+ "condition": "multi_role_swap",
+ "seed": 23,
+ "case_id": "R05"
+}
