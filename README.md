@@ -15,7 +15,9 @@ The project is built in phases, one per milestone. Each phase has its own folder
 |---|---|---|
 | `M4_baseline/` | M4: baseline running | The single-agent baseline and the rule-based (non-agent) model on the full dataset |
 | `M5_evaluation_harness/` | M5: evaluation harness | Golden set of 50 cases, automated scoring, and baseline scores with variance across three seeds |
-| `M6_multi_agent/` | M6: experimental condition and results | The five-agent system, all 600 runs, and the comparison of the four conditions with paired tests, cost and error analysis |
+| `M6_multi_agent/` | M6 and M7: experiments and results | The five-agent system (M6); tools, request cases, ablations and a second LLM (M7); all saved runs and reports |
+| `paper/` | M7: final paper | LaTeX source of the final report (IEEE), `references.bib`, generated prompt appendix |
+| `demo/` | M8: demo | Step-by-step replay of saved runs for the presentation |
 | `docs/` | | The project's success criteria, test cases and metric definitions |
 
 ---
@@ -101,8 +103,33 @@ The treatment splits the single agent's work across five LLM agents in a supervi
 
 ---
 
+## Phase 4: M7, tools, free-text requests, ablations and a second LLM
+
+After the M5 feedback, the agents get **tools** and the cases get **free-text requests**.
+
+- **Four tools** (`M6_multi_agent/tools.py`) work on the case table: `find_conflicts`, `check_schedule`, `fcfs_schedule` and `optimal_schedule` (the exact MILP). The LLM decides which tool to call; the single agent and the team get the same tools (`tool_systems.py`).
+- **Request set** (`language_set.py`, 18 real schedules): urgent vessels, cargo not ready, clashes between the two, a master asking to berth earlier, a vessel asking for another berth, and three prompt injections. The expected effect of each request is written into the case and scored.
+- **Team with tools:** Detection (conflict tool), Berth (terminal side) and Vessel (vessel side) state the positions on the requests, the Coordinator agrees the constraints, Resolution (solver and check tools) proposes, and the Coordinator decides.
+- **Ablations:** each tool and each role removed one at a time. **Second LLM:** `deepseek-v4-pro` for every condition, and in the negotiating roles only.
+
+| Condition | Main set solved (%) | Request set solved (%) | USD per case (main) |
+|---|---|---|---|
+| FCFS / MIP (no LLM) | 100 / 100 | 38.9 / 38.9 | 0 |
+| LLM only: one agent | 33.3 ± 3.1 | 38.9 ± 14.7 | 0.0012 |
+| LLM only: five agents | 52.0 ± 3.5 | – | 0.0030 |
+| **One agent + tools** | **100.0 ± 0.0** | **100.0 ± 0.0** | 0.0022 |
+| **Five agents + tools** | **100.0 ± 0.0** | **100.0 ± 0.0** | 0.0014 |
+| Five agents + tools, without the Vessel agent | 100.0 | 72.2 | 0.0017 |
+| One agent, `deepseek-v4-pro`, no tools | 96.7 ± 1.2 | – | 0.0365 |
+
+**What we learned.** The errors of the LLM-only agents were exact arithmetic; tools removed all of them. With tools, one agent and five agents both solved everything, the team at 41% fewer tokens. Agents beat the solvers only where the input was text, and the role that reads the vessels' requests was the one the team could not lose. All 3,468 runs cost 21.81 USD at list price.
+
+**How to run.** `cd M6_multi_agent` and `python final_report.py`: rebuilds every table of the paper from the saved runs, without an API key (`results/report/final/report.md`). Tests: `python -m unittest discover -s tests -v`.
+
+---
+
 ## Notes
 
 - **Credentials.** No API key is stored in this repository. The notebooks read `DEEPSEEK_API_KEY` from Colab Secrets or the environment, and only when a run has to call the model.
 - **Model.** All LLM runs use DeepSeek through its OpenAI-compatible API. A hosted model can change over time, so the model name returned by the API is logged with every call.
-- **Data.** The data file is the Port of Barcelona 2025 port-call dataset; the golden set stores only call IDs, berths, modules and times.
+- **Data.** The data file is the Port of Barcelona 2025 port-call dataset (CC BY-SA 4.0, see `DATA_LICENSE.md`); the case sets store only call IDs, berths, modules, times and, in the request set, the team's synthetic request texts.
