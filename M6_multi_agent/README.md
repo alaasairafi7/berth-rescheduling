@@ -1,4 +1,6 @@
-# M6: Multi-Agent Treatment and Results
+# M6 and M7: Multi-Agent Treatment, Tools and Results
+
+> **M7 (after the M5 feedback):** tools for the agents (`tools.py`, `tool_systems.py`), the request set (`language_set.py`, `golden_set/language_set.json`), seven ablations and a second LLM. All runs are in the `results_*` folders and `python final_report.py` rebuilds every table of the paper (`results/report/final/report.md`). The rest of this README describes M6.
 
 Five LLM agents, compared with the M5 baselines on the same 50 golden-set cases and the same three seeds (11, 23, 47).
 All 600 runs are saved in `results/runs/`, so every number below can be regenerated without an API key.

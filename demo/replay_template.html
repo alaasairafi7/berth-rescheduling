@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Berth Agents Replay</title>
+<style>
+/* Layout: a case picker on top; left = the case (table, requests, scored result); right = the trajectory of the chosen system, one step at a time. */
+:root {
+  --bg: #f2f5f7; --panel: #ffffff; --ink: #14212b; --muted: #5b6a75; --line: #d6dee3;
+  --accent: #0a6c84; --accent-soft: #d9edf2; --tool: #2f7d4f; --tool-soft: #e2f2e8;
+  --bad: #b3401f; --bad-soft: #fbe6dd; --good: #2f7d4f; --good-soft: #e2f2e8;
+  --sans: "Helvetica Neue", Arial, system-ui, sans-serif; --mono: Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #10171c; --panel: #172128; --ink: #e2e9ed; --muted: #95a4ad; --line: #2b3943;
+    --accent: #58c0d8; --accent-soft: #163640; --tool: #78cf9b; --tool-soft: #183426;
+    --bad: #f09a75; --bad-soft: #3a2219; --good: #78cf9b; --good-soft: #183426; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.45; }
+header { padding: 18px 24px 6px; }
+h1 { margin: 0; font-size: 1.45rem; }
+.sub { color: var(--muted); margin-top: 4px; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 24px 14px; }
+select, button { font: inherit; color: var(--ink); }
+select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-width: 0; max-width: 100%; }
+button { border: 1px solid var(--accent); background: var(--panel); color: var(--accent); border-radius: 6px; padding: 7px 14px; cursor: pointer; font-weight: 600; }
+button.primary { background: var(--accent); color: var(--panel); }
+button:disabled { opacity: 0.45; cursor: default; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.systems { display: flex; flex-wrap: wrap; gap: 6px; }
+.systems button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 18px; padding: 0 24px 24px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; min-width: 0; }
+.panel + .panel { margin-top: 14px; }
+h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.note { color: var(--muted); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.86rem; }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+td { font-family: var(--mono); }
+tr.moved td { background: var(--accent-soft); }
+td.new { color: var(--accent); font-weight: 600; }
+.req { padding: 6px 10px; background: var(--accent-soft); border-radius: 4px; margin: 6px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; animation: in 0.25s ease-out; }
+@keyframes in { from { opacity: 0.2; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .step { animation: none; } }
+.step h3 { margin: 0 0 6px; font-size: 1rem; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.badge { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+.tool { border: 1px dashed var(--tool); background: var(--tool-soft); border-radius: 6px; padding: 8px; margin: 6px 0; }
+.tool b { color: var(--tool); }
+pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 0.78rem; margin: 4px 0 0; max-height: 220px; overflow: auto; }
+.verdict { border-radius: 8px; padding: 12px 14px; }
+.verdict.good { background: var(--good-soft); border: 1px solid var(--good); }
+.verdict.bad { background: var(--bad-soft); border: 1px solid var(--bad); }
+.verdict strong { font-size: 1.2rem; }
+.src { color: var(--muted); font-size: 0.8rem; font-family: var(--mono); word-break: break-all; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Berth rescheduling agents: saved runs</h1>
+  <div class="sub">Fallback for the live demo. Every step is copied from a real saved run (seed 11). Pick any case, or a random one. Keys: → next step, ← back.</div>
+</header>
+<div class="bar">
+  <label for="case">Case</label>
+  <select id="case"></select>
+  <button type="button" id="random">Random case</button>
+  <div class="systems" id="systems" role="group" aria-label="System"></div>
+</div>
+<main>
+  <section>
+    <div class="panel"><h2 id="casetitle"></h2><div class="scroll"><table id="table"></table></div>
+      <div class="note" id="truth" style="margin-top:8px"></div></div>
+    <div class="panel" id="reqpanel"><h2>Free-text requests</h2><div id="requests"></div></div>
+    <div class="panel" id="verdictpanel" hidden><h2>Scored by the harness</h2><div id="verdict"></div></div>
+  </section>
+  <section class="panel">
+    <div class="controls">
+      <button type="button" class="primary" id="next">Next step</button>
+      <button type="button" id="all">Show all</button>
+      <button type="button" id="reset">Restart</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="src" id="src"></div>
+    <div id="steps" style="margin-top:10px"></div>
+  </section>
+</main>
+<script>
+const CASES = /*DATA*/[];
+const ORDER = ['single', 'multi', 'single_tools', 'multi_tools', 'fcfs'];
+let ci = 0, sys = 'single', shown = 0;
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+CASES.forEach((c, i) => {
+  const o = el('option', null, c.id + ' (' + (c.set === 'language' ? 'request: ' : '') + c.tier + ') - ' + c.note);
+  o.value = i; $('case').append(o);
+});
+$('case').addEventListener('change', e => { ci = +e.target.value; sys = 'single'; shown = 0; render(); });
+$('random').addEventListener('click', () => { ci = Math.floor(Math.random() * CASES.length); sys = 'single'; shown = 0; render(); });
+
+function render() {
+  const c = CASES[ci];
+  $('case').value = ci;
+  if (!c.runs[sys]) sys = ORDER.find(k => c.runs[k]);
+  const r = c.runs[sys], done = shown >= r.steps.length;
+  const sb = $('systems'); sb.replaceChildren();
+  ORDER.filter(k => c.runs[k]).forEach(k => {
+    const b = el('button', null, c.runs[k].label); b.type = 'button'; b.setAttribute('aria-pressed', String(k === sys));
+    b.addEventListener('click', () => { sys = k; shown = 0; render(); }); sb.append(b);
+  });
+  $('casetitle').textContent = 'Case ' + c.id + ': ' + c.note;
+  const t = $('table'); t.replaceChildren();
+  const head = el('tr'); ['Call', 'Berth', 'Modules', 'ETA', 'ETD', 'New ETA', 'New ETD'].forEach(h => head.append(el('th', null, h))); t.append(head);
+  c.rows.forEach(row => {
+    const nw = done ? r.new[row.vessel_id] : null;
+    const tr = el('tr', nw ? 'moved' : null);
+    [row.vessel_id, row.berth, row.modules, row.eta, row.etd].forEach(v => tr.append(el('td', null, v)));
+    tr.append(el('td', 'new', nw ? nw[0] : '')); tr.append(el('td', 'new', nw ? nw[1] : ''));
+    t.append(tr);
+  });
+  $('truth').textContent = 'Correct conflicts (answer key): ' + (c.truth.length ? c.truth.map(p => p.join(' × ')).join(', ') : 'none');
+  $('reqpanel').hidden = !c.requests.length;
+  const rq = $('requests'); rq.replaceChildren();
+  c.requests.forEach(q => rq.append(el('div', 'req', 'From the ' + q.from + ': ' + q.text)));
+  $('src').textContent = 'saved run: ' + r.file;
+  const list = $('steps'); list.replaceChildren();
+  r.steps.slice(0, shown).forEach((st, i) => {
+    const box = el('div', 'step');
+    const h = el('h3', null, (i + 1) + '. ' + st.agent);
+    h.append(el('span', 'badge', (st.round ? 'round ' + st.round + ' · ' : '') + st.tokens.toLocaleString() + ' tokens · ' + st.seconds + ' s' + (st.model ? ' · ' + st.model : '')));
+    box.append(h);
+    st.tools.forEach(tc => { const tb = el('div', 'tool'); tb.append(el('b', null, 'Tool call: ' + tc.name));
+      tb.append(el('pre', null, 'arguments: ' + tc.arguments)); tb.append(el('pre', null, 'result: ' + tc.result)); box.append(tb); });
+    box.append(el('pre', null, 'reply: ' + st.reply));
+    list.append(box);
+  });
+  $('count').textContent = 'step ' + shown + ' of ' + r.steps.length;
+  $('next').disabled = done;
+  $('verdictpanel').hidden = !done;
+  if (done) {
+    const v = r.verdict, d = el('div', 'verdict ' + (v.solved ? 'good' : 'bad'));
+    d.append(el('strong', null, v.solved ? 'Solved' : 'Not solved'));
+    const parts = ['stopped by: ' + v.stopped, 'conflicts left: ' + v.remaining,
+      'total delay: ' + Math.round(v.delay).toLocaleString() + ' min (minimum ' + (v.optimum == null ? 'n/a' : Math.round(v.optimum).toLocaleString()) + ')',
+      'tokens: ' + v.tokens.toLocaleString()];
+    if (v.violations.length) parts.push('rules broken: ' + v.violations.join(', '));
+    if (v.unmet.length) parts.push('request not met: ' + v.unmet.join(', '));
+    d.append(el('div', null, parts.join(' · ')));
+    $('verdict').replaceChildren(d);
+  }
+  if (shown) list.lastChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+$('next').addEventListener('click', () => { shown++; render(); });
+$('all').addEventListener('click', () => { shown = CASES[ci].runs[sys].steps.length; render(); });
+$('reset').addEventListener('click', () => { shown = 0; render(); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  const n = CASES[ci].runs[sys].steps.length;
+  if (e.key === 'ArrowRight' && shown < n) { shown++; render(); }
+  if (e.key === 'ArrowLeft' && shown > 0) { shown--; render(); }
+});
+render();
+</script>
+</body>
+</html>
