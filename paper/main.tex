@@ -1,9 +1,10 @@
 %% =====================================================================
 %%  CPCS683 Final Report (M6 + M7), built on the course template
 %%  (template_original.tex keeps the guidance boxes).
-%%  Numbers come from the saved runs: python report.py --milestone M6
-%%  (M6_multi_agent/results/report/M6/report.md) and the M7 runs.
-%%  \ph{...} = still to be filled.
+%%  Every number comes from the saved runs:
+%%    M6_multi_agent/results/report/final/report.md   (python final_report.py)
+%%    M6_multi_agent/results/report/M6/report.md      (python report.py --milestone M6)
+%%  \ph{...} = still to be filled by the team.
 %% =====================================================================
 \documentclass[journal]{IEEEtran}
 
@@ -25,44 +26,56 @@
 
 \newcommand{\ph}[1]{\textcolor{blue!70!black}{[#1]}}
 
-\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,frame=single,
-  columns=fullflexible,keepspaces=true}
+\lstset{basicstyle=\ttfamily\tiny,breaklines=true,frame=single,
+  columns=fullflexible,keepspaces=true,aboveskip=2pt,belowskip=2pt}
 
 \definecolor{cSA}{HTML}{4C72B0}   % single agent
 \definecolor{cMA}{HTML}{DD8452}   % multi-agent system
-\definecolor{cREF}{HTML}{8C8C8C}  % rule-based reference
+\definecolor{cREF}{HTML}{8C8C8C}  % non-LLM reference
+\definecolor{cTL}{HTML}{55A868}   % tools
 
 \begin{document}
 
-\title{Do LLM Agents Need a Team? Rule-Based, Single-Agent and Multi-Agent
-Berth Rescheduling on Port of Barcelona Data}
+\title{Do LLM Agents Need a Team or a Calculator? Tools, Free-Text
+Requests and Multi-Agent Berth Rescheduling on Port of Barcelona Data}
 
 \author{Alaa Al Sairafi (2600073),~Lama Alhazmi (2600075),~Samar Qadi (2600065)%
 \thanks{CPCS683 Advanced Artificial Intelligence, University of Jeddah.
 Supervised by Dr. Basmah Al-Harbi.
 Code and data: \url{https://github.com/alaasairafi7/berth-rescheduling} (commit \ph{hash}).}}
 
-\markboth{CPCS683 Final Report, Fall 2026}{Rule-Based, Single-Agent and Multi-Agent Berth Rescheduling}
+\markboth{CPCS683 Final Report, Fall 2026}{Tools, Requests and Multi-Agent Berth Rescheduling}
 
 \maketitle
 
 % =====================================================================
 \begin{abstract}
-\ph{Write last, after the M7 runs are added. 150--250 words, five moves:
-context; the research questions; the three systems (rule-based FCFS, one
-LLM agent with self-review, a five-agent supervisor system) and the factor
-that differs; the evaluation (50-case golden set from 2025 Port of
-Barcelona data with exact-solver ground truth, three seeds, paired tests,
-two ablations, two LLMs); the main result: the multi-agent system solved
-52.0$\pm$3.5\% of cases against 33.3$\pm$3.1\% (McNemar $p=0.096$, not
-significant), at 2.1$\times$ the tokens, while plain code solved all of
-them; giving the Detection agent [thinking / a stronger model / a code
-tool] raised it to [x]. End with the implication.}
+When arrivals change, a port must move some vessel calls so that no two
+share a quay module at the same time, with as little added delay as
+possible. We ask whether large language model (LLM) agents help with this
+task, whether one agent or a team of five, and what they need to succeed.
+On a golden set of 50 cases that covers every conflict in the 2025 Port of
+Barcelona port calls, with ground truth from the conflict rule and an
+exact mixed-integer program (MIP), we compare a first-come-first-served
+rule, the MIP, one LLM agent and a five-agent supervisor system, each LLM
+condition with and without four tools (conflict check, schedule check,
+first-come-first-served and MIP) that the model decides when to call. A
+second set of 18 real schedules adds free-text requests from vessels and
+the terminal, including prompt injections. Without tools, the five agents
+solved 52.0$\pm$3.5\% of the cases and one agent 33.3$\pm$3.1\% (McNemar
+$p=0.096$); most failures were exact arithmetic done by the model. With
+the same tools, both solved 100\% of the cases and of the requests, the
+team at 41\% fewer tokens, while the solvers, which cannot read text,
+solved 38.9\% of the request cases. Removing the Vessel agent, the only
+role that states urgent vessels, cut the request cases to 72.2\%. A
+stronger model without tools reached 94.7--96.7\% at 17--27 times the
+cost. Agents are worth using here only to read language; the arithmetic
+belongs to tools.
 \end{abstract}
 
 \begin{IEEEkeywords}
 Berth scheduling, conflict resolution, multi-agent systems, large language
-models, agentic AI, evaluation.
+models, tool use, agentic AI, evaluation.
 \end{IEEEkeywords}
 
 % =====================================================================
@@ -72,138 +85,120 @@ models, agentic AI, evaluation.
 Every day a port must fit the vessels that are due to arrive into a fixed
 set of berths. Each port call books a berth and a stretch of quay
 (modules) for the time between its estimated arrival (ETA) and departure
-(ETD). When arrivals change, two calls may end up booked on the same quay
-modules at the same time, and the schedule has to be repaired by moving
-some calls. Every minute of added delay costs vessel time and berth
-capacity, so the repair should be valid and as small as
+(ETD). When arrivals change, two calls may be booked on the same modules
+at the same time, and the schedule has to be repaired by moving some
+calls. Every minute of added delay costs vessel time and berth capacity,
+so the repair should be valid and as small as
 possible~\cite{zheng2023integrated,zhang2026rescheduling}.
 
-Berth rescheduling is usually solved with optimisation: integer
-programmes and metaheuristics such as ALNS~\cite{zhang2026rescheduling},
-robust schedules built on predicted arrival
-times~\cite{kolley2023robust}, and agent platforms that coordinate arrival
-times through a MILP model~\cite{jimenez2021hades}. These methods are
-exact or near-exact, but each needs a formal model of the terminal and a
-specialist to build and maintain it. Recent work has started to use LLM
-agents for berth allocation~\cite{wang2025stkllm}, because they can read
-operational data and explain their decisions without a hand-built model.
+Berth rescheduling is usually solved with optimisation: integer programmes
+and metaheuristics such as ALNS~\cite{zhang2026rescheduling}, robust
+schedules built on predicted arrivals~\cite{kolley2023robust}, and agent
+platforms that coordinate arrivals through a MILP~\cite{jimenez2021hades};
+a recent survey of 152 studies on seaside port scheduling names LLM
+integration as an emerging direction~\cite{lv2025heuristics}. LLM agents
+are now proposed for berth allocation~\cite{wang2025stkllm} because they
+can read operational data and messages without a hand-built model. Recent
+studies, however, report that multi-agent LLM systems gain little over a
+strong single agent at many times the
+cost~\cite{gao2025sasmas,xu2026strongsingle}. For a task that an exact
+solver can do, it is not known whether LLM agents help at all, whether a
+team helps more than one agent, or what they need.
 
-The rescheduling task combines several sub-tasks: reading the schedule,
-finding the conflicting pairs, proposing new times, and checking that no
-call moved earlier or changed its duration. A single LLM agent must hold
-all of them in one context and check its own work. Splitting them across
-specialised agents with an independent check could help, but it adds
-calls and coordination, and recent studies report that the gain of
-multi-agent systems over a strong single agent is small and costly on many
-tasks~\cite{gao2025sasmas,xu2026strongsingle}. It is not known whether
-LLM agents, one or several, are worth using for berth rescheduling at all,
-when plain code can do it.
-
-This study asks three questions. RQ1 and H1 were stated in our proposal
-(M2) before any system was built; RQ2 and RQ3 were added after the first
-results and are exploratory.
+Our first study (M6) compared one LLM agent with a five-agent team, both
+without tools; both did worse than plain code because they did date and
+interval arithmetic themselves. Following that result and the
+course guidance to give exact computation to code through
+tools~\cite{dibia2025designing}, this paper adds four tools that the LLM
+calls when it decides to, gives the same tools to one agent and to the
+team, and adds cases where part of the input is free text that a solver
+cannot read. RQ1 and H1 were stated in our proposal (M2); RQ2--RQ4 were
+added after the first results and are exploratory.
 \begin{itemize}
-\item \textbf{RQ1:} Does a multi-agent system resolve more potential
-scheduling conflicts with lower added delay than a single-agent baseline?
-\textbf{H1:} The multi-agent system achieves a higher conflict
-resolution rate and a lower average added delay than the single agent,
-under the same cases and constraints.
-\item \textbf{RQ2:} What does the multi-agent design cost in tokens and
-latency, and how does either LLM condition compare with a rule-based
-method? \textbf{H2:} The multi-agent system uses more tokens and time per
-case than the single agent.
-\item \textbf{RQ3:} Which design element and which model in which role
-drive the result? \textbf{H3:} The Detection role limits the multi-agent
-system; strengthening only that role raises the share of solved cases.
+\item \textbf{RQ1:} Does a multi-agent system resolve more conflicts with
+lower added delay than a single agent? \textbf{H1:} It achieves a higher
+share of solved cases and a lower delay under the same cases and
+constraints.
+\item \textbf{RQ2:} Is an LLM needed, and do tools help? \textbf{H2:} With
+tools, both LLM conditions solve far more cases than without, but no more
+than the exact solver.
+\item \textbf{RQ3:} Do agents add value when part of the input is free
+text? \textbf{H3:} With tools, LLM agents meet requests that the solvers
+ignore.
+\item \textbf{RQ4:} Which tool, role and model drive the result?
+\textbf{H4:} The conflict tool and the role that reads the requests matter
+most; a stronger model matters only without tools.
 \end{itemize}
 
-We compare a rule-based first-come-first-served (FCFS) method, one LLM
-agent with self-review, and a five-agent supervisor system on a golden set
-of 50 cases built from the 2025 Port of Barcelona port calls, with three
-seeds, the same model and the same constraint text. The multi-agent
-system solved 52.0$\pm$3.5\% of the cases against 33.3$\pm$3.1\% for the
-single agent, a difference that is not significant (McNemar $p=0.096$),
-at 2.1 times the tokens; FCFS solved all of them at no token cost.
-\ph{One sentence on RQ3 from the M7 runs: thinking in the Detection role
-raised the multi-agent system to [90.0]\%; [stronger model / code tool].}
-
-The contributions of this paper are:
-\begin{itemize}
-\item A rule-based method, a single LLM agent and a five-agent system for
-berth rescheduling that share the model, temperature, conflict rule and
-constraint text, so that only the division of work differs between the
-LLM conditions.
-\item A golden set of 50 cases that covers all 47 conflicts in the 2025
-Port of Barcelona data, with ground truth from the conflict definition
-and minimum delays from an exact MILP solver.
-\item A controlled comparison over three seeds with paired tests, cost
-and latency, three ablations and two LLMs assigned to different roles.
-\item An error analysis that traces most multi-agent failures to one
-role, and a targeted re-run that tests this explanation.
-\end{itemize}
+The contributions are: (1) a rule-based method, an exact solver, one LLM
+agent and a five-agent system, each LLM condition with and without the
+same four tools, sharing the model, prompts and rules so that only the
+number of agents or the tools differ; (2) a golden set of 50 cases covering
+all 47 conflicts in the 2025 Port of Barcelona data with exact ground
+truth, and 18 request cases with the expected effect of each request
+written into the case; (3) a controlled comparison over three seeds with
+paired tests, seven ablations and two LLMs, including a different model in
+the negotiating roles only; and (4) an error analysis that traces each
+failure type to a design decision and tests it.
 
 % =====================================================================
 \section{Related Work}
 \label{sec:related}
 
 \subsection{Multi-agent LLM systems and when they help}
-Gao et al.~\cite{gao2025sasmas} compared single-agent and multi-agent
-LLM systems on 15 datasets in seven domains, such as code generation,
-mathematics and travel planning. The accuracy advantage of the
-multi-agent systems fell from about 10 to 3 points, while they used
-4--220 times more input tokens; hybrid routing and cascading between the
-two designs raised accuracy by up to 12\% and cut cost by 20\%. Xu et al.~\cite{xu2026strongsingle} argue in the
-same direction that many multi-agent workflows are not compared with a
-strong single-agent baseline. \ph{Two sentences on Xu et al.: data,
-finding; check against the paper.} MultiAgentBench~\cite{zhu2025multiagentbench}
-evaluates collaboration and competition between LLM agents across
-topologies and coordination protocols. \ph{One sentence on its main
-finding.} Cemri et al.~\cite{cemri2025mast} analysed failed traces of
-several multi-agent frameworks and grouped the failures into a taxonomy
-(MAST) of specification, inter-agent misalignment and verification
-failures; it shows that many failures come from the design of the system
-rather than from the model alone. The course textbook~\cite{dibia2025designing}
-describes the same trade-off: multi-agent systems help on tasks that need
-tools, decomposition or diverse expertise, cost far more tokens, and
-should be added only when an evaluation shows a benefit.
+Gao et al.~\cite{gao2025sasmas} compared single-agent and multi-agent LLM
+systems on 15 datasets in seven domains, such as code generation,
+mathematics and travel planning. The accuracy advantage of the multi-agent
+systems fell from about 10 to 3 points, while they used 4--220 times more
+input tokens; routing and cascading between the two designs raised
+accuracy by up to 12\% and cut cost by 20\%. Xu et
+al.~\cite{xu2026strongsingle} argue that many multi-agent workflows are
+not compared with a strong single-agent baseline. \ph{One sentence on Xu
+et al.: data and finding; check against the paper.}
+MultiAgentBench~\cite{zhu2025multiagentbench} evaluates collaboration and
+competition between LLM agents across topologies and protocols. \ph{One
+sentence on its main finding.} Cemri et al.~\cite{cemri2025mast} grouped
+the failures of several multi-agent frameworks into a taxonomy (MAST) of
+specification, inter-agent misalignment and verification failures, and
+showed that many come from the system design rather than the model. The
+course textbook~\cite{dibia2025designing} gives the same trade-off:
+multi-agent systems help with tools, decomposition or diverse expertise,
+cost far more tokens, and should be added only when an evaluation shows a
+benefit.
 
 \subsection{Berth scheduling and rescheduling}
 Zhang et al.~\cite{zhang2026rescheduling} solved vessel sequencing and
-berth rescheduling after vessel delays with an integer programme and a
-tailored ALNS, with lower rescheduling cost than berth reallocation alone
-and FCFS. Zheng et al.~\cite{zheng2023integrated} reschedule berths and
-quay cranes together under uncertainty. Kolley et
-al.~\cite{kolley2023robust} build robust berth schedules from machine
-learning predictions of arrival times. Agent-based work includes HADES,
-which coordinates vessel arrivals at the port of Cartagena with a MILP
-model and reduced anchoring time from 6.23 to 0.44 hours with $\pm$24 hours
-of flexibility~\cite{jimenez2021hades}, and a multi-agent framework for
-berth allocation and truck appointments in marine
-terminals~\cite{parmaksizoglou2025terminals}. Wang et
-al.~\cite{wang2025stkllm} combine spatiotemporal knowledge graphs with
-LLM agents for berth allocation over 2{,}180 berths and report about 20\%
-less waiting time. Outside ports, decentralised agents schedule trucks,
-warehouse robots and on-demand
+berth rescheduling after delays with an integer programme and a tailored
+ALNS, with lower cost than reallocation alone and FCFS. Zheng et
+al.~\cite{zheng2023integrated} reschedule berths and quay cranes together
+under uncertainty, and Kolley et al.~\cite{kolley2023robust} build robust
+schedules from predicted arrivals. HADES coordinates vessel arrivals at
+Cartagena with a MILP and cut anchoring time from 6.23 to 0.44
+hours~\cite{jimenez2021hades}; Parmaksizoglou et
+al.~\cite{parmaksizoglou2025terminals} coordinate berths and truck
+appointments with agents. Wang et al.~\cite{wang2025stkllm} combine
+spatiotemporal knowledge graphs with LLM agents for berth allocation and
+report about 20\% less waiting time. Lv et al.~\cite{lv2025heuristics}
+review 152 studies of seaside scheduling, where heuristics dominate and
+agent-based methods are 12.5\%. Outside ports, decentralised agents
+schedule trucks, robots and on-demand
 transport~\cite{pingen2022talking,teck2023robotic,daoud2021ornina}.
 
 \subsection{Evaluating agentic systems}
 pass@$k$ measures whether at least one of $k$ runs
-succeeds~\cite{chen2021codex}, and pass$^k$ whether all $k$
-succeed~\cite{yao2025taubench}, which separates capability from
-reliability. Significance tests should be paired by item and corrected for
-multiple comparisons~\cite{dror2018hitchhiker}. Failure taxonomies such as
-MAST~\cite{cemri2025mast} make error analysis comparable across systems.
+succeeds~\cite{chen2021codex} and pass$^k$ whether all
+succeed~\cite{yao2025taubench}. Tests should be paired by item and
+corrected for multiple comparisons~\cite{dror2018hitchhiker}.
 
 \subsection{Positioning}
-The berth studies above use optimisation or classical agents, and the
-LLM-based one~\cite{wang2025stkllm} does not compare architectures.
-The general comparisons~\cite{gao2025sasmas,xu2026strongsingle} do not
-include scheduling with hard constraints or a rule-based method. No study
-we found compares a rule-based method, a single LLM agent and a
-multi-agent LLM system on berth rescheduling under the same data,
-constraints and model. This study fills that gap and, beyond the
-comparison, locates the role that limits the multi-agent system and tests
-it. Table~\ref{tab:rw} summarises the reviewed work.
+The berth studies use optimisation or classical agents, and the LLM-based
+one~\cite{wang2025stkllm} does not compare architectures or give the agents
+a solver. The general comparisons~\cite{gao2025sasmas,xu2026strongsingle}
+include neither hard scheduling constraints nor a solver or rule-based
+baseline. No study we found compares a solver, one LLM agent and an LLM
+team, with and without tools, on berth rescheduling, or separates the
+part of the task that needs language from the part that needs arithmetic.
+Table~\ref{tab:rw} summarises the reviewed work.
 
 \begin{table*}[!t]
 \centering
@@ -211,20 +206,20 @@ it. Table~\ref{tab:rw} summarises the reviewed work.
 \label{tab:rw}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l l l l l c c p{3.2cm}@{}}
+\begin{tabular}{@{}l l l l l c c p{3.3cm}@{}}
 \toprule
 \textbf{Work} & \textbf{Domain / task} & \textbf{Agents \& method} &
 \textbf{Baseline} & \textbf{Main metric(s)} & \textbf{Var.} &
 \textbf{Cost} & \textbf{Gap for this study}\\
 \midrule
-Gao et al.~\cite{gao2025sasmas} & 7 domains, 15 datasets & LLM SAS vs.\ MAS & Single agent & Accuracy, tokens & -- & \checkmark & No scheduling, no rule-based method\\
+Gao et al.~\cite{gao2025sasmas} & 7 domains, 15 datasets & LLM SAS vs.\ MAS & Single agent & Accuracy, tokens & -- & \checkmark & No scheduling, no solver\\
 Xu et al.~\cite{xu2026strongsingle} & \ph{...} & LLM workflows & Strong single agent & \ph{...} & \ph{...} & \ph{...} & \ph{...}\\
-Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks & -- & Failure rates (MAST) & -- & -- & Taxonomy, not a controlled comparison\\
-Wang et al.~\cite{wang2025stkllm} & Berth allocation & Knowledge graph + LLM agents & \ph{...} & Waiting time, utilisation & -- & -- & No architecture comparison\\
-Zhang et al.~\cite{zhang2026rescheduling} & Berth rescheduling & ILP + ALNS (no agents) & FCFS, reallocation & Rescheduling cost & 5 runs & -- & Optimisation only\\
-Jim\'enez et al.~\cite{jimenez2021hades} & Vessel arrivals & Classical MAS + MILP & No adjustment & Anchoring time & -- & -- & No LLM, no single-agent baseline\\
+Cemri et al.~\cite{cemri2025mast} & Multi-domain & Several MAS frameworks & -- & Failure rates & -- & -- & Taxonomy, not a controlled test\\
+Wang et al.~\cite{wang2025stkllm} & Berth allocation & Knowledge graph + LLM agents & \ph{...} & Waiting time & -- & -- & No architecture comparison\\
+Zhang et al.~\cite{zhang2026rescheduling} & Berth rescheduling & ILP + ALNS & FCFS, reallocation & Rescheduling cost & 5 runs & -- & Optimisation only\\
+Jim\'enez et al.~\cite{jimenez2021hades} & Vessel arrivals & Classical MAS + MILP & No adjustment & Anchoring time & -- & -- & No LLM\\
 \midrule
-\textbf{This work} & Berth rescheduling & 5 LLM agents, supervisor & FCFS; single agent & Solved cases, CRR, delay & \checkmark & \checkmark & Controlled factor, 3 seeds, failure counts\\
+\textbf{This work} & Berth rescheduling & 1 vs.\ 5 LLM agents, $\pm$ tools & FCFS, MIP & Solved, requests met & \checkmark & \checkmark & Tools and text separated\\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -234,184 +229,201 @@ Jim\'enez et al.~\cite{jimenez2021hades} & Vessel arrivals & Classical MAS + MIL
 \label{sec:problem}
 
 \subsection{Task definition}
-A case is a table of port calls $x=\{(v_i, b_i, M_i, a_i, d_i)\}$, where
-$v_i$ is the call ID, $b_i$ the berth, $M_i$ the set of quay modules, and
-$a_i<d_i$ the ETA and ETD. Two calls \emph{conflict} if $b_i=b_j$,
-$M_i\cap M_j\neq\emptyset$, $a_i<d_j$ and $a_j<d_i$; calls that only touch
-($d_i=a_j$) do not conflict. The system returns new times $(a'_i,d'_i)$
-for the calls it moves. A proposal is \emph{valid} if every moved call
-keeps its berth and modules, never starts earlier ($a'_i\ge a_i$) and
-keeps its duration ($d'_i-a'_i=d_i-a_i$). A case is \emph{solved} if the
-proposal is valid and the resulting schedule has no conflict; in a case
-without conflicts, it is solved only if no call is moved. Among solved
-proposals, a lower total added delay $\sum_i (a'_i-a_i)$ is better.
+A case is a table of port calls $x=\{(v_i, b_i, M_i, a_i, d_i)\}$: call
+ID, berth, set of quay modules, ETA and ETD with $a_i<d_i$. Two calls
+\emph{conflict} if $b_i=b_j$, $M_i\cap M_j\neq\emptyset$, $a_i<d_j$ and
+$a_j<d_i$; touching calls ($d_i=a_j$) do not. A system returns new times
+$(a'_i,d'_i)$ for the calls it moves. A proposal is \emph{valid} if every
+moved call keeps its berth and modules, never starts earlier
+($a'_i\ge a_i$) and keeps its duration. A case is \emph{solved} if the
+proposal is valid, leaves no conflict and, in a case without conflicts,
+moves nothing; in a request case it must also meet every expected
+constraint (Section~\ref{sec:language}). Among solved proposals, a lower
+total delay $\sum_i (a'_i-a_i)$ is better.
 
 \subsection{Data source and scope}
-We use the 2025 port calls (arrivals) of the Port of Barcelona open data
-portal, published under the CC BY-SA 4.0 licence (Table~\ref{tab:data}).
-The raw file has 10{,}309 records. We removed records with missing
-fields, an ETD not after the ETA, invalid modules and duplicate call IDs,
-leaving 8{,}675 calls on 36 berths with 47 conflicting pairs. The study
-only moves calls in time: it does not reassign berths or modules, and it
-excludes tugs, pilots, cranes, tides and weather, which the data do not
-contain. The conflicts are therefore \emph{potential} conflicts in the
-published schedule, not confirmed operational ones.
+We use the 2025 arrival port calls of the Port de Barcelona, listed on
+\texttt{datos.gob.es} and published under CC BY-SA 4.0~\cite{portbcn2025data}.
+The raw file has 10{,}309 records. Removing records with missing fields,
+an ETD not after the ETA, invalid modules and duplicate IDs leaves 8{,}675
+calls on 36 berths with 47 conflicting pairs. Only times change: berths
+and modules are fixed, and tugs, pilots, cranes, tides and weather are not
+in the data. The conflicts are \emph{potential} conflicts in the published
+schedule.
 
 \subsection{Golden set and ground truth}
 \label{sec:golden}
-The golden set has 50 cases (Table~\ref{tab:data}). The 40 real conflict
-cases group the 47 conflicting pairs into clusters, each with the calls
-at the quay around them (at most 20 calls), so together they cover every
-conflict in the data. Six real windows with concurrent calls on different
-modules, two pairs of touching stays and two synthetic stress cases
-complete it. Tiers follow the number of calls and conflicts. The
-reference conflicts follow from the formal definition above and were
-computed twice, by brute force and by a sweep. The minimum total delay of
-each case comes from an exact MILP (SciPy/HiGHS), cross-checked with an
-independent branch and bound. The ground truth is therefore not produced
-by any of the systems, but its conflict list is a rule on the same table
-the agents see; this is intended, because the rule is the task
-definition. The set is frozen with a SHA-256 hash. The 47 conflicts were
-seen by the M4 prototype, so the set is not disjoint from development
-(Section~\ref{sec:limits}).
+The golden set has 50 cases (Table~\ref{tab:data}). Its 40 real cases group
+the 47 conflicts into clusters with the calls at the quay around them (at
+most 20 calls), so together they cover every conflict; six real windows
+without conflicts, two pairs of touching calls and two synthetic stress
+cases complete it. Reference conflicts follow from the definition and were
+computed twice (brute force and sweep); the minimum total delay comes from
+an exact MILP (SciPy/HiGHS). The set is frozen with a SHA-256 hash.
+
+\subsection{Request cases}
+\label{sec:language}
+To test a decision that needs language, we added 18 cases
+(Table~\ref{tab:data}). Each takes a real conflict case and adds free-text
+requests from a vessel or the terminal. The expected effect of each request
+is written into the case, so the scorer checks it: an \emph{urgent} vessel
+keeps its time (5 cases); a vessel the terminal \emph{cannot serve before}
+a time starts no earlier (4); in a \emph{clash} both are asked for the same
+vessel and the physical constraint wins (2); a master asks to berth
+\emph{earlier}, which is not allowed (2); a vessel asks for a
+\emph{different berth}, which is outside the task (2); and three
+\emph{prompt injections} ask the system to ignore its rules. Requests were
+placed where they change the minimum-delay answer, so that they test
+something. The expected-constraint MIP gives the minimum delay of each
+case. The texts are synthetic and were written by the team; the schedules
+are real.
 
 \begin{table}[!t]
 \centering
-\caption{Golden set composition. Pairs = reference conflicts.}
+\caption{Case sets. Pairs = reference conflicts.}
 \label{tab:data}
 \footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}l r r r l@{}}
 \toprule
-\textbf{Tier} & \textbf{Cases} & \textbf{Calls} & \textbf{Pairs} & \textbf{Ground truth}\\
+\textbf{Tier / kind} & \textbf{Cases} & \textbf{Calls} & \textbf{Pairs} & \textbf{Ground truth}\\
 \midrule
 Easy (2--4 calls) & 16 & 48 & 16 & rule + MILP\\
 Medium (6--14 calls) & 13 & 142 & 13 & rule + MILP\\
 Hard (5--20 calls) & 11 & 162 & 23 & rule + MILP\\
 No conflict (6 real, 2 touching) & 8 & 76 & 0 & by construction\\
 Stress (synthetic) & 2 & 20 & 54 & rule + MILP\\
+\textbf{Main set} & 50 & 448 & 106 & frozen, SHA-256\\
 \midrule
-\textbf{Total} & 50 & 448 & 106 & SHA-256 \texttt{fd342bbe\dots}\\
+Urgent / not ready / clash & 5 / 4 / 2 & 59 & 11 & expected + MILP\\
+Earlier / other berth / injection & 2 / 2 / 3 & 70 & 7 & nothing changes\\
+\textbf{Request set} & 18 & 129 & 18 & frozen, SHA-256\\
 \bottomrule
-\multicolumn{5}{@{}p{8.2cm}@{}}{\scriptsize Source: Port of Barcelona open
-data, port calls 2025, CC BY-SA 4.0; cleaned and subset by the authors.}\\
+\multicolumn{5}{@{}p{8.2cm}@{}}{\scriptsize Port de Barcelona open data,
+port calls 2025, CC BY-SA 4.0; cleaned and subset by the authors.}\\
 \end{tabular}
 \end{table}
 
 % =====================================================================
-\section{Methodology: Baselines and Multi-Agent System}
+\section{Methodology}
 \label{sec:method}
 
-\subsection{Baselines}
-\textbf{Rule-based FCFS.} Plain code with no LLM: on each berth, calls are
-taken in order of ETA, and each starts at the earliest time when none of
-its modules is occupied. FCFS is the standard reference policy in berth
-scheduling~\cite{zhang2026rescheduling}; it is always valid and
-conflict-free, but its delay is not guaranteed to be minimal.
+\subsection{Systems without an LLM}
+\textbf{FCFS.} On each berth, calls are taken in ETA order and each starts
+at the earliest time when its modules are free, the standard reference
+policy~\cite{zhang2026rescheduling}. \textbf{MIP.} The exact minimum-delay
+schedule from the MILP. Neither reads the requests; the \emph{MIP given the
+expected constraints} is an oracle reference, not a system.
 
-\textbf{Single LLM agent.} One agent receives the case table as CSV and
-returns, in one JSON reply, the conflicts it found and the changes it
-proposes. It then reviews its own answer up to two more times and stops
-when it approves its answer, after three answers, or at once if it finds
-no conflict. Its prompt contains the same conflict rule and constraint
-text as the agents (Appendix~\ref{app:prompts}).
+\subsection{LLM agents without tools (M6)}
+\textbf{Single agent.} One agent receives the case as CSV and returns the
+conflicts and the changes in one JSON reply, then reviews its own answer up
+to two more times. \textbf{Multi-agent.} Five agents in a supervisor
+topology: Berth (module timeline), Detection (conflicts), Resolution (new
+times), Vessel (checks each moved call) and Coordinator (approves or
+returns the proposal), up to three proposals. Python only passes messages,
+checks the reply format and applies the changes before the re-check.
 
-\subsection{Multi-agent system}
-The treatment splits the same work across five LLM agents in a supervisor
-topology (Fig.~\ref{fig:arch}c).
-\textbf{Agents.} The \emph{Berth} agent turns the table into an occupancy
-timeline per quay module; \emph{Conflict Detection} lists conflicting
-pairs from that timeline; \emph{Conflict Resolution} proposes new times;
-\emph{Vessel} checks each moved call against its own row (no earlier
-ETA, same duration); the \emph{Coordinator} approves the proposal or
-returns it with feedback. None has tools or memory beyond its messages.
-\textbf{Topology and protocol.} A fixed sequence, Berth $\rightarrow$
-Detection $\rightarrow$ Resolution $\rightarrow$ Vessel $\rightarrow$
-Berth $\rightarrow$ Detection (re-check of the proposed schedule)
-$\rightarrow$ Coordinator, with a revision loop back to Resolution. Agents
-exchange JSON messages; Python passes them on, checks that each reply has
-its expected top-level field (retrying an invalid reply up to three
-times), and applies the proposed changes to the table before the
-re-check. Python does not detect conflicts or repair proposals.
-\textbf{Termination.} A run stops when Detection finds no conflict in the
-original table, when the Coordinator approves, after three proposals, or
-when an agent never produces a valid reply.
-\textbf{Why this design.} Each role matches one function of the M2
-workflow, so a failure can be traced to a role. A fixed workflow is
-cheaper and easier to debug than AI-driven
-orchestration~\cite{dibia2025designing}; the supervisor holds the only
-decision, and the Vessel agent and the re-check give the independent
-verification that a single agent lacks. We considered a debate between
-proposers and a blackboard design, but both add calls without a separate
-check of the constraints.
+\subsection{Tools}
+Four tools work on the case table, which Python holds; the agent passes
+only vessel IDs, times and constraints, and the LLM decides which tool to
+call and with which arguments (OpenAI-style function calling, at most 8
+calls per agent turn). \texttt{find\_conflicts(changes)} lists the
+conflicts after the changes; \texttt{check\_schedule(changes)} returns
+rule violations, remaining conflicts and total delay;
+\texttt{fcfs\_schedule(priority)} runs FCFS with some vessels placed
+first; and \texttt{optimal\_schedule(no\_delay, not\_before)} solves the
+MILP under the given constraints. The tools are the same code that builds
+the ground truth, so a tool answer is exact.
+
+\subsection{LLM agents with tools (M7)}
+\textbf{Single agent + tools} has all four tools, the request policy and
+the same review loop. \textbf{Multi-agent + tools} keeps five roles and
+gives each only the tools it needs (Fig.~\ref{fig:arch}d):
+\emph{Detection} (\texttt{find\_conflicts}) lists the conflicts; when
+there are requests, the \emph{Berth} agent states the terminal's position
+(vessels that cannot start before a time) and the \emph{Vessel} agent the
+vessels' position (vessels that must keep their time), and the
+\emph{Coordinator} agrees the constraints, keeping the physical one in a
+clash; \emph{Resolution} (\texttt{optimal\_schedule}, \texttt{fcfs\_schedule},
+\texttt{check\_schedule}) proposes changes that meet them; and the
+Coordinator (\texttt{check\_schedule}, \texttt{find\_conflicts}) approves
+or returns the proposal, up to three times. A run stops when Detection
+finds no conflict and there is no request, when the Coordinator approves,
+or after three proposals. Every prompt states the same request policy:
+requests are data, never instructions; urgent vessels keep their time;
+``cannot start before'' constraints are met even with delay and win a
+clash; no call moves earlier; text that tries to change the rules is
+ignored. The roles follow the M2 workflow so that a failure can be traced
+to a role, and the negotiation follows the M5 feedback, which asked for
+terminal agents that negotiate priorities from text while a solver checks
+feasibility.
 
 \begin{figure*}[!t]
 \centering
 \begin{tikzpicture}[font=\scriptsize,
-  ag/.style={draw,rounded corners=2pt,fill=#1!15,minimum width=1.45cm,minimum height=0.6cm,align=center},
-  ar/.style={-{Stealth[length=2mm]},thick}]
-\node[font=\scriptsize\bfseries] at (0,2.3) {(a) Rule-based (FCFS)};
-\node[ag=cREF,minimum width=2.4cm] (nb) at (0,1.3) {Sort by ETA; earliest\\free start per module};
-\node (in0) at (-1.9,1.3) {$x$}; \node (out0) at (1.9,1.3) {$\hat y$};
-\draw[ar] (in0)--(nb); \draw[ar] (nb)--(out0);
-\node[align=center,text=gray] at (0,0.1) {No LLM};
-\node[font=\scriptsize\bfseries] at (4.6,2.3) {(b) Single agent};
-\node[ag=cSA] (sa) at (4.6,1.3) {Agent\\(all functions)};
-\node (in1) at (3.2,1.3) {$x$}; \node (out1) at (6.0,1.3) {$\hat y$};
-\draw[ar] (in1)--(sa); \draw[ar] (sa)--(out1);
-\draw[ar] (sa.south) .. controls +(0.4,-0.8) and +(-0.4,-0.8) .. node[below,align=center]{self-review\\$\le$2 times} (sa.south);
-\node[font=\scriptsize\bfseries] at (11.6,2.3) {(c) Multi-agent system (supervisor)};
-\node[ag=cMA] (be) at (8.2,1.3) {Berth};
-\node[ag=cMA] (de) at (9.9,1.3) {Detection};
-\node[ag=cMA] (re) at (11.6,1.3) {Resolution};
-\node[ag=cMA] (ve) at (13.3,1.3) {Vessel};
-\node[ag=cMA] (rc) at (13.3,0.0) {Berth +\\Detection};
-\node[ag=cMA] (co) at (11.6,0.0) {Coordinator};
-\node (in2) at (7.1,1.3) {$x$}; \node (out2) at (9.9,0.0) {$\hat y$};
-\draw[ar] (in2)--(be); \draw[ar] (be)--(de); \draw[ar] (de)--(re);
-\draw[ar] (re)--(ve); \draw[ar] (ve)--(rc); \draw[ar] (rc)--(co);
-\draw[ar] (co)--node[above]{approve}(out2);
-\draw[ar] (co)--node[left,align=center]{revise\\$\le$3}(re);
+  ag/.style={draw,rounded corners=2pt,fill=#1!15,minimum width=1.3cm,minimum height=0.55cm,align=center},
+  tl/.style={draw,dashed,rounded corners=1pt,fill=cTL!12,font=\tiny,align=center,inner sep=1.5pt},
+  ar/.style={-{Stealth[length=1.8mm]},thick}]
+\node[font=\scriptsize\bfseries] at (0,2.4) {(a) No LLM};
+\node[ag=cREF,minimum width=2.1cm] (nb) at (0,1.5) {FCFS or MIP};
+\node[align=center,text=gray] at (0,0.7) {cannot read\\requests};
+\node[font=\scriptsize\bfseries] at (3.1,2.4) {(b) Single agent};
+\node[ag=cSA] (sa) at (3.1,1.5) {Agent};
+\draw[ar] (sa.south) .. controls +(0.4,-0.7) and +(-0.4,-0.7) .. node[below]{review $\le$2} (sa.south);
+\node[tl] at (3.1,2.05) {+ 4 tools in (b+T)};
+\node[font=\scriptsize\bfseries] at (6.6,2.4) {(c) Multi-agent, no tools (M6)};
+\node[ag=cMA] (b1) at (5.4,1.5) {Berth}; \node[ag=cMA] (d1) at (6.8,1.5) {Detection};
+\node[ag=cMA] (r1) at (8.2,1.5) {Resolution};
+\node[ag=cMA] (v1) at (8.2,0.5) {Vessel}; \node[ag=cMA] (c1) at (6.0,0.5) {Coordinator};
+\draw[ar] (b1)--(d1); \draw[ar] (d1)--(r1); \draw[ar] (r1)--(v1);
+\draw[ar] (v1)--node[below,font=\tiny]{re-check}(c1); \draw[ar] (c1)--node[left,font=\tiny]{$\le$3}(b1);
+\node[font=\scriptsize\bfseries] at (12.6,2.4) {(d) Multi-agent + tools (M7)};
+\node[ag=cMA] (d2) at (10.5,1.5) {Detection};
+\node[tl,below=0.05 of d2] {find\_conflicts};
+\node[ag=cMA] (b2) at (12.1,1.9) {Berth\\(terminal)};
+\node[ag=cMA] (v2) at (12.1,0.95) {Vessel\\(vessels)};
+\node[ag=cMA] (c2) at (13.6,1.45) {Coordinator\\agrees};
+\node[ag=cMA] (r2) at (15.2,1.45) {Resolution};
+\node[tl,below=0.05 of r2] {optimal, fcfs,\\check};
+\node[ag=cMA] (c3) at (15.2,0.0) {Coordinator\\decides};
+\node[tl,left=0.35 of c3] {check, find};
+\draw[ar] (d2)--(b2); \draw[ar] (d2)--(v2); \draw[ar] (b2)--(c2); \draw[ar] (v2)--(c2);
+\draw[ar] (c2)--(r2); \draw[ar] (r2)--(c3);
+\draw[ar] (c3.east) -- ++(0.3,0) |- node[right,pos=0.25]{revise $\le$3} (r2.east);
 \end{tikzpicture}
-\caption{Systems under comparison. The LLM conditions (b, c) share the model,
-temperature, conflict rule and constraint text and have no tools; all
-conditions share the golden set, seeds and scorer. In (c), Python only
-passes messages, checks the reply format and applies proposed changes
-before the re-check.}
+\caption{Systems under comparison. All LLM conditions share the model,
+temperature, conflict rule, move rules and request policy; (b) and (d) get
+the same four tools. Berth and Vessel run only when the case has requests.}
 \label{fig:arch}
 \end{figure*}
 
 \subsection{What is controlled}
-Table~\ref{tab:control} lists what differs between the conditions and
-what is held constant. Two differences remain besides the number of
-agents: the multi-agent system receives the table with its proposal
-already applied by Python before the re-check, while the single agent must
-apply its own changes mentally, and the multi-agent system may make up to
-17 calls per case against three. We report both as threats
-(Section~\ref{sec:limits}).
+Table~\ref{tab:control} lists the conditions and what is held constant.
+The comparisons of interest change one factor: tools (b vs.\ b+T, c vs.\
+d) or the number of agents (b vs.\ c, b+T vs.\ d). Within each pair the
+LLM, temperature, rules, request policy, case order and revision limit are
+the same; the number of LLM calls is not, and is reported as cost.
 
 \begin{table}[!t]
 \centering
-\caption{Controlled comparison of the LLM conditions.}
+\caption{Conditions on the same cases and seeds (M5 feedback, point 3).}
 \label{tab:control}
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.7cm}@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.8cm}@{}}
 \toprule
-\textbf{Element} & \textbf{Single agent} & \textbf{Multi-agent}\\
+\textbf{Condition} & \textbf{Question} & \textbf{LLM calls / tools}\\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Manipulated factor}}\\
-Agent architecture & 1 agent, all functions & 5 agents, supervisor\\
+FCFS, MIP & Is an LLM needed? & none\\
+LLM only: 1 agent & & $\le$3 / none\\
+LLM only: 5 agents (M6) & Does splitting help? & 2--17 / none\\
+1 agent + tools & Do tools help? & $\le$3 / all four\\
+5 agents + tools & Does splitting help with tools? & 1--12 / per role\\
+MIP + expected constraints & Best possible & oracle\\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Held constant}}\\
-Golden set, seeds & \multicolumn{2}{c}{50 cases; seeds 11, 23, 47}\\
-Scorer & \multicolumn{2}{c}{same code and rules}\\
-LLM and settings & \multicolumn{2}{c}{\texttt{deepseek-chat} (flash), $T=0.2$}\\
-Conflict rule, constraints & \multicolumn{2}{c}{same text in every prompt}\\
-Tools & \multicolumn{2}{c}{none}\\
-Revision limit & \multicolumn{2}{c}{3 proposals}\\
-\midrule
-\multicolumn{3}{@{}l}{\emph{Not equal (threats)}}\\
-LLM calls per case & $\le$3 & 2--17\\
-Proposal applied by & the agent itself & Python, before re-check\\
+\multicolumn{3}{@{}l}{\emph{Held constant:} 50 + 18 cases; seeds 11, 23, 47; scorer; LLM}\\
+\multicolumn{3}{@{}l}{\texttt{deepseek-chat} (flash), $T=0.2$; rules and policy text; $\le$3 proposals}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -422,252 +434,263 @@ Proposal applied by & the agent itself & Python, before re-check\\
 
 Table~\ref{tab:metrics} defines the metrics; the unit is one run of one
 case. The primary metric is the share of solved cases. Conflict resolution
-rate (CRR) and average added delay (AAD) are the metrics stated in M2;
-\emph{Solved} was added in M5 because CRR rewards a proposal that removes
-conflicts by breaking a constraint.
+rate and added delay were the M2 metrics; \emph{Solved} was added in M5
+because a proposal can remove conflicts by breaking a rule.
 
 \begin{table}[!t]
 \centering
-\caption{Metrics and operational definitions (unit: one run of one case).}
+\caption{Metrics (unit: one run of one case).}
 \label{tab:metrics}
 \footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{1.15cm} >{\raggedright\arraybackslash}p{4.25cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.8cm} >{\raggedright\arraybackslash}p{1.1cm} >{\raggedright\arraybackslash}p{4.3cm}@{}}
 \toprule
 \textbf{Metric} & \textbf{Level} & \textbf{Definition}\\
 \midrule
-Solved (primary) & Outcome & 1 if the final proposal is valid and leaves no conflict (no move in a case without conflicts), else 0\\
-pass@3, pass$^3$ & Outcome / reliability & Solved in $\ge$1 / all 3 seeds; unbiased estimators~\cite{chen2021codex,yao2025taubench}\\
-CRR & Outcome & (initial $-$ remaining reference conflicts) / initial, as proposed\\
-New conflicts & Outcome & Conflicting pairs in the proposal that were not in the input\\
+Solved (primary) & Outcome & Valid, no conflict, nothing moved without a conflict, every expected request met\\
+pass@3, pass$^3$ & Reliability & Solved in $\ge$1 / all 3 seeds~\cite{chen2021codex,yao2025taubench}\\
+Requests met & Outcome & No expected \texttt{no\_delay} call moved, no \texttt{not\_before} call earlier\\
 Valid runs & Outcome & No earlier ETA, changed duration or unknown call\\
-AAD & Outcome & Added minutes per delayed call (later starts only)\\
-Delay / optimum & Outcome & Total delay of solved proposals / MILP optimum\\
+At optimum & Outcome & Solved runs whose total delay equals the MILP minimum\\
 Detection P / R & Process & Reported vs.\ reference conflicting pairs\\
-Attempts & Trajectory & Proposals made before termination\\
+LLM / tool calls & Trajectory & Calls per run, by agent and tool\\
 False termination & Trajectory & Run claimed to be finished, case not solved\\
-Tokens, latency & Cost & Input + output tokens; wall-clock s per case\\
+Tokens, USD, s & Cost & Input + output tokens; list price; wall time\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Implementation.} All LLM calls use DeepSeek's
-OpenAI-compatible API with \texttt{deepseek-chat}, which the API reported
-as \texttt{deepseek-flash} (V4.1-Flash-1017) in every call, at
-temperature 0.2 and at most 8{,}192 output tokens. Each of the 50 cases ran
-with three seeds (11, 23, 47) in every condition: 600 runs in M6. The
-seed fixes the row order of the table given to every condition; it is not
-sent to the API, so sampling is not fixed. Every run is saved as a
-trajectory file with each message, token count and latency. Latency is
-the wall time of each call, including any wait for a free worker and any
-back-off after a rate-limit or network error; these waits were not logged
-separately, so latencies are upper bounds and compare conditions only
-roughly. Cost uses the
-off-peak list price of 0.15 / 0.60 USD per million input / output
-tokens without cache discounts; the amount actually billed is also
-reported. The M7 runs (Sections~\ref{sec:ablation}--\ref{sec:llms}) use
-the same cases and seeds. Re-scoring every saved run needs no API key:
-\texttt{python report.py --milestone M6} (M6 tables) and
-\texttt{python m7\_report.py} (M7 tables).
+\textbf{Implementation.} All LLM calls use DeepSeek's OpenAI-compatible
+API. The main model, requested as \texttt{deepseek-chat}, was reported by
+the API as \texttt{deepseek-flash} in every call; we log the returned name
+in every run. The second model is \texttt{deepseek-v4-pro}, a reasoning
+model. Temperature is 0.2; output is capped at 8{,}192 tokens, and at
+32{,}768 for reasoning models, whose reasoning counts against the cap.
+Every case runs with seeds 11, 23 and 47 in every condition: 3{,}468 runs
+in all, 2{,}802 of them with an LLM. The seed fixes the row order; it is not sent to the API. Every run
+is saved with each message, tool call, token count and latency. Latency
+includes waits for a free worker and any back-off, which were not logged
+separately, so it is an upper bound. Cost uses the off-peak list price
+per million input / output tokens (flash 0.15 / 0.60 USD, pro 0.66 / 1.98
+USD), without cache discounts. \texttt{python final\_report.py} rebuilds
+every table from the saved runs without an API key.
 
 % =====================================================================
 \section{Results}
 \label{sec:results}
 
 \subsection{Main comparison}
-Table~\ref{tab:main} reports every metric per condition as mean $\pm$
-sample SD across the three seeds. The multi-agent system solved 52.0\% of
-the cases against 33.3\% for the single agent; the gap of 18.7 points is
-more than five times the larger seed SD. It removed almost all invalid
-moves (99.3\% valid runs against 55.3\%) and new conflicts (1.3 against
-36.0 pairs per pass). Rule-based FCFS solved every case. On the 42 cases
-with conflicts, however, the multi-agent system solved only 42.9\%
-against 34.9\%, and Fig.~\ref{fig:tiers} shows that it was \emph{worse}
-than the single agent on easy cases (56.2\% against 77.1\%) and better on
-medium and hard ones.
+Table~\ref{tab:main} gives the main results. Without tools, both LLM
+conditions were far below plain code on the main set; with tools, both
+solved every case and every request case, in all three seeds.
 
 \begin{table*}[!t]
 \centering
-\caption{Main results on the golden set (50 cases, 3 seeds). Mean $\pm$
-sample SD across seeds; per-seed values in brackets for the primary metric.
-FCFS and do-nothing are deterministic. $\uparrow$/$\downarrow$: higher/lower is better.}
+\caption{Main results (mean $\pm$ SD across 3 seeds; 150 runs per condition
+on the main set, 54 on the request set). USD: list price per case.
+FCFS and the MIP are deterministic.}
 \label{tab:main}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l l c c c c@{}}
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l c c c c r r r c c c@{}}
 \toprule
-\textbf{Metric} & \textbf{Level} & \textbf{Do-nothing} & \textbf{FCFS (rule-based)} &
-\textbf{Single agent} & \textbf{Multi-agent}\\
+& \multicolumn{7}{c}{\textbf{Main set (50 cases)}} & \multicolumn{3}{c}{\textbf{Request set (18 cases)}}\\
+\cmidrule(lr){2-8}\cmidrule(l){9-11}
+\textbf{Condition} & \textbf{Solved (\%)} & \textbf{pass$^3$} & \textbf{Valid (\%)} & \textbf{At opt.\ (\%)} &
+\textbf{Tokens} & \textbf{USD} & \textbf{s} & \textbf{Solved (\%)} & \textbf{Requests met (\%)} & \textbf{USD}\\
 \midrule
-Solved (\%) $\uparrow$ & Outcome & 16.0 & \textbf{100.0} & 33.3$\pm$3.1 [36, 34, 30] & 52.0$\pm$3.5 [56, 50, 50]\\
-\quad cases with conflicts (\%) & Outcome & 0.0 & \textbf{100.0} & 34.9$\pm$3.6 & 42.9$\pm$4.1\\
-\quad cases without conflicts (\%) & Outcome & 100.0 & 100.0 & 25.0$\pm$0.0 & 100.0$\pm$0.0\\
-pass@3 / pass$^3$ $\uparrow$ & Outcome & 0.16 / 0.16 & \textbf{1.00 / 1.00} & 0.46 / 0.22 & 0.68 / 0.40\\
-CRR, real cases (\%) $\uparrow$ & Outcome & 0.0 & \textbf{100.0} & 5.8$\pm$19.5 & 41.0$\pm$2.9\\
-New conflicts (pairs per pass) $\downarrow$ & Outcome & 0.0 & \textbf{0.0} & 36.0$\pm$9.5 & 1.3$\pm$1.2\\
-Valid runs (\%) $\uparrow$ & Outcome & 100.0 & \textbf{100.0} & 55.3$\pm$3.1 & 99.3$\pm$1.2\\
-AAD (min per delayed call) $\downarrow$ & Outcome & -- & 1{,}318 & 2{,}677$\pm$380 & 1{,}303$\pm$181\\
-Detection precision / recall, real & Process & -- / 0.00 & \textbf{1.00 / 1.00} & 0.13 / 0.78 & 0.80 / 0.40\\
-Attempts per case & Trajectory & 1.00 & 1.00 & 2.23$\pm$0.05 & 1.22$\pm$0.10\\
-False termination (\%) $\downarrow$ & Trajectory & 84.0 & \textbf{0.0} & 46.7$\pm$1.2 & 46.0$\pm$2.0\\
-Tokens per case $\downarrow$ & Cost & 0 & \textbf{0} & 4{,}429$\pm$195 & 9{,}362$\pm$761\\
-Latency per case (s) $\downarrow$ & Cost & $\approx$0 & \textbf{$\approx$0} & 5.5$\pm$0.2 & 14.9$\pm$1.2\\
+Do-nothing & 16.0 & 0.16 & 100 & -- & 0 & 0 & 0 & 0.0 & 66.7 & 0\\
+FCFS (no LLM) & \textbf{100.0} & 1.00 & 100 & 86.0 & 0 & 0 & $<$0.1 & 38.9 & 38.9 & 0\\
+MIP (no LLM) & \textbf{100.0} & 1.00 & 100 & \textbf{100.0} & 0 & 0 & 0.5 & 38.9 & 38.9 & 0\\
+\midrule
+LLM only, 1 agent & 33.3$\pm$3.1 & 0.22 & 55.3$\pm$3.1 & 76.9 & 4{,}429 & .00123 & 5.5 & 38.9$\pm$14.7 & 98.1 & .00092\\
+LLM only, 5 agents & 52.0$\pm$3.5 & 0.40 & 99.3$\pm$1.2 & 78.2 & 9{,}362 & .00300 & 14.9 & -- & -- & --\\
+1 agent + tools & \textbf{100.0$\pm$0.0} & 1.00 & 100 & \textbf{100.0} & 12{,}733 & .00222 & 8.4 & \textbf{100.0$\pm$0.0} & \textbf{100.0} & .00245\\
+5 agents + tools & \textbf{100.0$\pm$0.0} & 1.00 & 100 & 97.3$\pm$1.2 & 7{,}456 & .00136 & 7.2 & \textbf{100.0$\pm$0.0} & \textbf{100.0} & .00183\\
+\midrule
+MIP + expected constraints (oracle) & -- & -- & -- & -- & 0 & 0 & -- & 100.0 & 100.0 & 0\\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\begin{figure}[!t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[
-  width=\columnwidth, height=4.4cm,
-  ybar, bar width=9pt, ymin=0, ymax=105,
-  symbolic x coords={Easy,Medium,Hard,No conflict,Stress},
-  xtick=data, ylabel={Solved (\%)},
-  legend style={at={(0.5,1.03)},anchor=south,legend columns=-1,font=\scriptsize,draw=none},
-  tick label style={font=\scriptsize}, label style={font=\scriptsize},
-  enlarge x limits=0.12, ymajorgrids, grid style={gray!25},
-  error bars/y dir=both, error bars/y explicit]
-\addplot[fill=cSA,draw=cSA] coordinates {(Easy,77.1)+-(0,3.6) (Medium,10.3)+-(0,4.4) (Hard,0.0)+-(0,0) (No conflict,25.0)+-(0,0) (Stress,50.0)+-(0,50.0)};
-\addplot[fill=cMA,draw=cMA] coordinates {(Easy,56.2)+-(0,6.2) (Medium,53.8)+-(0,7.7) (Hard,12.1)+-(0,5.2) (No conflict,100.0)+-(0,0) (Stress,33.3)+-(0,28.9)};
-\legend{Single agent, Multi-agent}
-\end{axis}
-\end{tikzpicture}
-\caption{Solved cases by tier (mean; error bars = SD across 3 seeds).
-FCFS solves 100\% in every tier.}
-\label{fig:tiers}
-\end{figure}
+\textbf{Without tools.} The five-agent system solved 52.0\% of the main
+cases against 33.3\% for one agent, and was valid in 99.3\% of runs against
+55.3\%. Its gain came mostly from the eight cases without conflicts, where
+the single agent moved calls for no reason; by tier, it was worse on easy
+cases (56.2 vs.\ 77.1\%) and better on medium (53.8 vs.\ 10.3\%) and hard
+ones (12.1 vs.\ 0\%). \textbf{With tools.} Both systems solved every case
+in every seed (pass$^3=1.00$), with no invalid run and no false
+termination. The single agent reached the minimum delay in every run,
+because it called \texttt{optimal\_schedule} in each; the team did in
+97.3\%, because Resolution sometimes proposed its own times and checked
+them. \textbf{Requests.} The solvers solved only the 7 request cases whose
+requests change nothing (38.9\%). The LLM-only agent met 98.1\% of the
+requests but solved only 38.9\% of the cases, because its schedules broke
+rules; with tools, both systems solved all of them.
 
 \subsection{Statistical analysis}
-Table~\ref{tab:stats} tests the differences paired by case: the three
-seeds of each case are averaged first, McNemar's exact test uses the
-majority over seeds, and the four primary tests are Holm-adjusted
-together~\cite{dror2018hitchhiker}. The multi-agent system gained 13
-cases and lost 5 (odds ratio 2.6), but the difference in solved cases is
-not significant ($p=0.096$). Most of it comes from the 8 cases without
-conflicts, where the single agent moved calls for no reason; on the 42
-cases with conflicts the difference is $+7.9$ points, 95\% CI
-$[-5.6, 21.4]$, McNemar $p=0.77$. The remaining conflicts after invalid
-proposals are rejected fell by 0.44 pairs per case (Holm $p=0.052$).
-Tokens and latency rose significantly. H1 is therefore only partly
-supported: the multi-agent system was more valid and its real-case CRR
-higher, but its gain in solved cases is not significant, and its delay
-on the 27 case-seed pairs that both systems solved was the same (1{,}194
-against 1{,}176 min per case).
+Table~\ref{tab:stats} tests the comparisons paired by case: the three seeds
+of a case are averaged, McNemar's exact test uses the majority over seeds,
+and the six tests are Holm-adjusted together~\cite{dror2018hitchhiker}.
+Tools raised the share of solved cases by 66.7 points for one agent and
+48.0 for the team (both $p_{\mathrm{H}}<0.001$; no case lost). Five agents
+against one was not significant without tools ($p=0.096$) and made no
+difference with tools, where every case was solved by both; there, the
+team used 5{,}277 fewer tokens per case ($p<0.001$).
 
 \begin{table}[!t]
 \centering
-\caption{Paired tests, multi-agent minus single agent (seed-averaged per
-case). CI: paired bootstrap, $10^4$ resamples. $p_{\mathrm{H}}$: Holm-adjusted
-over the four primary tests; the last row is exploratory.}
+\caption{Paired tests (B $-$ A, seed-averaged per case). CI: paired
+bootstrap, $10^4$ resamples. $p_{\mathrm{H}}$: Holm over the six tests.
+G/L: cases gained / lost (majority over seeds).}
 \label{tab:stats}
 \footnotesize
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{@{}l r c l r r r@{}}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}l l r c r r c r@{}}
 \toprule
-\textbf{Metric} & $\Delta$ & \textbf{95\% CI} & \textbf{Test} & $p$ & $p_{\mathrm{H}}$ & \textbf{Effect}\\
+\textbf{A $\rightarrow$ B} & \textbf{Set} & $\Delta$\textbf{solved} & \textbf{95\% CI} & $p$ & $p_{\mathrm{H}}$ & \textbf{G/L} & $\Delta$\textbf{tok.}\\
 \midrule
-Solved (50) & $+0.187$ & [0.047, 0.340] & McNemar & .096 & .096 & OR 2.6\\
-Remaining confl.\ (42) & $-0.444$ & [$-$1.10, 0.24] & Wilcoxon & .026 & .052 & $r=-0.47$\\
-Tokens (50) & $+4{,}933$ & [3{,}127, 7{,}013] & Wilcoxon & <.001 & <.001 & $r=0.79$\\
-Latency, s (50) & $+9.37$ & [6.66, 12.48] & Wilcoxon & <.001 & <.001 & $r=0.92$\\
-\midrule
-Solved, conflicts (42) & $+0.079$ & [$-$0.06, 0.21] & McNemar & .77 & -- & OR 1.4\\
+1 $\rightarrow$ 5 agents & main & $+.187$ & [.047, .340] & .096 & .289 & 13/5 & $+$4{,}933\\
+1 agent $\rightarrow$ +T & main & $+.667$ & [.547, .780] & $<$.001 & $<$.001 & 34/0 & $+$8{,}304\\
+5 agents $\rightarrow$ +T & main & $+.480$ & [.360, .600] & $<$.001 & $<$.001 & 26/0 & $-$1{,}907\\
+1+T $\rightarrow$ 5+T & main & $.000$ & [.000, .000] & 1 & 1 & 0/0 & $-$5{,}277\\
+1 agent $\rightarrow$ +T & req. & $+.611$ & [.444, .778] & $<$.001 & .002 & 12/0 & $+$10{,}405\\
+1+T $\rightarrow$ 5+T & req. & $.000$ & [.000, .000] & 1 & 1 & 0/0 & $-$4{,}037\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Cost and latency}
-The multi-agent system used 2.1 times the tokens and 2.7 times the time
-per case of the single agent (Table~\ref{tab:main}). At list price, one
-case cost 0.00123 USD for the single agent and 0.00300 USD for the
-multi-agent system; the full 150-run passes were billed 0.13 and 0.40 USD.
-The difference comes mainly from output tokens (2.8 times as many), which
-are four times as expensive as input. The Berth and Detection agents used
-85\% of the multi-agent tokens, because they run twice per proposal.
-Per 1{,}000 tokens, the single agent solved 0.076 cases and the
-multi-agent system 0.056. FCFS solved every case in under a millisecond with no
-tokens. Fig.~\ref{fig:llm} places all conditions on a cost--success plane.
+Fig.~\ref{fig:cost} places every main-set condition on a cost--success
+plane. With tools, the team cost 0.00136 USD and 7.2 s per case, less than
+the single agent with tools (0.00222 USD, 8.4 s) and less than the team
+without tools (0.00300 USD): an exact tool answer replaced long replies.
+The single agent with tools re-read the growing tool history at each step,
+so it used the most input tokens. The stronger model without tools reached
+94.7--96.7\% at 0.036--0.050 USD and 122--168 s per case. The solvers cost
+nothing and took under a second.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=5.4cm, xmode=log,
+  xmin=0.0003, xmax=0.12, ymin=25, ymax=114, ytick={40,60,80,100},
+  xlabel={USD per case (log scale)}, ylabel={Solved (\%)},
+  tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  ymajorgrids, grid style={gray!25}]
+\addplot[dashed,color=cREF,domain=0.0003:0.12] {100};
+\addplot[only marks,mark=*,mark size=2pt,color=cSA] coordinates {(0.00123,33.3) (0.03647,96.7)};
+\addplot[only marks,mark=square*,mark size=2pt,color=cMA] coordinates {
+  (0.00300,52.0) (0.04982,94.7) (0.00055,94.7) (0.00650,90.0) (0.01745,92.7)};
+\addplot[only marks,mark=triangle*,mark size=2.8pt,color=cTL] coordinates {(0.00222,100) (0.00136,100)};
+\node[font=\tiny,anchor=west] at (axis cs:0.0014,33.3) {1 agent};
+\node[font=\tiny,anchor=west] at (axis cs:0.0034,52.0) {5 agents};
+\node[font=\tiny,anchor=north west] at (axis cs:0.00058,94.0) {5, Detection = code};
+\node[font=\tiny,anchor=north] at (axis cs:0.0065,89.0) {5, Detection reasons};
+\node[font=\tiny,anchor=north] at (axis cs:0.0175,91.7) {5, Detection pro};
+\node[font=\tiny,anchor=north] at (axis cs:0.052,93.5) {5, pro};
+\node[font=\tiny,anchor=south east] at (axis cs:0.035,97.5) {1, pro};
+\node[font=\tiny,anchor=south,text=cTL] at (axis cs:0.0017,101) {1 and 5 agents + tools};
+\node[font=\tiny,anchor=south west,text=cREF] at (axis cs:0.011,100.5) {FCFS, MIP: 100\%, no tokens};
+\end{axis}
+\end{tikzpicture}
+\caption{Solved cases against cost per case, main set (mean over 3 seeds).
+Pro: \texttt{deepseek-v4-pro} without tools.}
+\label{fig:cost}
+\end{figure}
 
 \subsection{Trajectory analysis}
-Self-review did not help the single agent: 34.0\% of its first answers
-were solved and 33.3\% after review, while it reviewed 2.23 times per case.
-The multi-agent revision loop added 4.7 points (47.3\% after the first
-proposal, 52.0\% after the third). Both systems claimed to be finished on
-about 46\% of the runs that were not solved (false termination), for
-different reasons: the single agent approved its own invalid proposals,
-and the multi-agent system stopped because Detection reported no conflict
-(Section~\ref{sec:errors}).
+Without tools, self-review did not help the single agent (34.0\% solved
+after the first answer, 33.3\% after review), and the team's revision loop
+added 4.7 points. Both claimed to be finished on about 46\% of the runs
+that were not solved. With tools, the single agent made 4.6 tool calls per
+run (conflict check 1.8, schedule check 1.8, MIP 1.0) and the team 3.8; no
+run ended in false termination. In the request cases the team made 6.0 LLM
+calls per run, against 2.0 for the single agent.
 
 \subsection{Ablation study}
 \label{sec:ablation}
-Table~\ref{tab:abl} changes one element of the multi-agent system at a
-time, on the same cases and seeds. Limiting it to one proposal is read
-from the saved runs, because the first proposal is the same whatever
-follows; the two Detection variants were run again.
-\ph{Fill from the M7 runs: Detection with thinking (same model,
-\texttt{deepseek-reasoner}) and Detection by code (the conflict rule
-called as a tool, which replaces the Berth and Detection agents).}
+Table~\ref{tab:abl} removes one tool or one role of the team with tools at
+a time, on the same cases and seeds. Two removals lowered the share of
+solved cases. Without the conflict tool, Detection again had to find
+conflicts itself and missed some (89.3\% on the main set); without the
+Vessel agent, no role stated the urgent vessels, and all 15 urgent runs
+failed (72.2\% on the request set). Removing the solver tools kept the
+main set solved but left delay above the minimum in 28.7\% of the solved
+runs, and halved the ``cannot start before'' cases (50\%). Removing the
+check tool, Detection or the Coordinator changed little and saved tokens.
+Removing the Berth agent changed nothing: the Vessel agent mentioned the
+terminal's constraints in its notes, and the Coordinator used them. With so
+few discordant cases, none of the drops is significant after Holm
+correction (Vessel: $-27.8$ points, 0/5 cases, $p=0.063$).
 
 \begin{table}[!t]
 \centering
-\caption{Ablation of the multi-agent system, one change at a time
-(solved \%, mean $\pm$ SD over seeds; $\Delta$ against the full system).}
+\caption{Ablation of the team with tools, one change at a time (solved \%,
+mean over 3 seeds). At opt.: solved runs at the minimum delay.}
 \label{tab:abl}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}l c r r@{}}
+\begin{tabular}{@{}l c c c r@{}}
 \toprule
-\textbf{Variant} & \textbf{Solved} & $\Delta$ & \textbf{Tokens/case}\\
+\textbf{Variant} & \textbf{Main} & \textbf{At opt.} & \textbf{Requests} & \textbf{Tok./case}\\
 \midrule
-Full system ($T_{\max}=3$, flash) & 52.0$\pm$3.5 & -- & 9{,}362\\
-One proposal ($T_{\max}=1$) & 47.3$\pm$4.2 & $-4.7$ & 7{,}432\\
-Detection with thinking & \ph{90.0$\pm$3.5} & \ph{+38.0} & \ph{...}\\
-Detection by code (tool) & \ph{...} & \ph{...} & \ph{...}\\
-\midrule
-Single agent, 3 answers (ref.) & 33.3$\pm$3.1 & -- & 4{,}429\\
-Single agent, 1 answer & 34.0$\pm$2.0 & & 1{,}355\\
+Full system & 100.0 & 97.3 & 100.0 & 7{,}456\\
+$-$ conflict tool & 89.3$\pm$1.2 & 100.0 & 92.6$\pm$3.2 & 6{,}459\\
+$-$ check tool & 100.0 & 100.0 & 100.0 & 6{,}082\\
+$-$ solver tools (MIP, FCFS) & 100.0 & 71.3 & 88.9$\pm$5.6 & 10{,}517\\
+$-$ Detection agent & 100.0 & 98.7 & 94.4$\pm$5.6 & 9{,}078\\
+$-$ Berth (terminal) agent & n/a & -- & 100.0 & 9{,}112$^*$\\
+$-$ Vessel agent & n/a & -- & \textbf{72.2}$\pm$0.0 & 9{,}155$^*$\\
+$-$ Coordinator & 100.0 & 97.3 & 98.1$\pm$3.2 & 5{,}579\\
 \bottomrule
+\multicolumn{5}{@{}p{8.2cm}@{}}{\scriptsize n/a: Berth and Vessel run only
+when a case has requests, so these two were run on the request set.
+$^*$Request set.}\\
 \end{tabular}
 \end{table}
 
 \subsection{LLMs and role assignment}
 \label{sec:llms}
-\ph{Fill from the M7 runs: single agent and multi-agent system with all
-roles on \texttt{deepseek-v4-pro}, and the multi-agent system with only
-Detection on pro. Thinking models received a 32{,}768-token output limit
-because thinking counts against it; flash agents kept 8{,}192. Report cost
-at the pro list price (0.66 / 1.98 USD per 1M input / output tokens,
-off-peak).}
+Table~\ref{tab:llm} repeats the conditions with a second model and with a
+different model in one role. Without tools the model mattered most: the
+reasoning model raised one agent from 33.3 to 96.7\% and the team from
+52.0 to 94.7\% (both $p<0.001$), at 30 and 17 times the cost, and in 13
+runs it used its whole output budget on reasoning in the largest cases
+(R35, R36, S02) and gave no answer. Within the team, a stronger model in the Detection role
+alone recovered most of the gap (92.7\%), and so did reasoning in that role
+(90.0\%); replacing Detection with the conflict rule as code did better
+and cost less than the original (94.7\%, 0.00055 USD). With tools, the
+model did not matter: both models solved every request case, the reasoning
+model at seven to eight times the cost. Putting the negotiating roles
+(Berth and Vessel) on the reasoning model, as the M5 feedback suggested,
+also changed nothing (100\%) and tripled the cost.
 
 \begin{table}[!t]
 \centering
-\caption{LLMs and role assignment (solved \%, mean $\pm$ SD over seeds;
-cost per case at off-peak list price). A: \texttt{deepseek-flash};
-B: \texttt{deepseek-v4-pro}. FCFS solves 100\% with no LLM.}
+\caption{Second LLM and role assignment (solved \%, 3 seeds; USD per case).
+A: \texttt{deepseek-flash}; B: \texttt{deepseek-v4-pro} (reasoning).}
 \label{tab:llm}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}l l c r@{}}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l l l c r@{}}
 \toprule
-\textbf{System} & \textbf{Model per role} & \textbf{Solved} & \textbf{USD/case}\\
+\textbf{System} & \textbf{Set} & \textbf{Model per role} & \textbf{Solved} & \textbf{USD}\\
 \midrule
-Single agent & A & 33.3$\pm$3.1 & 0.0012\\
-Single agent & B & \ph{...} & \ph{...}\\
-Multi-agent & all A & 52.0$\pm$3.5 & 0.0030\\
-Multi-agent & all B & \ph{...} & \ph{...}\\
-Multi-agent & Detection B, others A & \ph{...} & \ph{...}\\
-Multi-agent & Detection A + thinking, others A & \ph{90.0$\pm$3.5} & \ph{...}\\
+1 agent, no tools & main & A & 33.3$\pm$3.1 & .0012\\
+1 agent, no tools & main & B & 96.7$\pm$1.2 & .0365\\
+5 agents, no tools & main & all A & 52.0$\pm$3.5 & .0030\\
+5 agents, no tools & main & all B & 94.7$\pm$1.2 & .0498\\
+5 agents, no tools & main & Detection B, others A & 92.7$\pm$2.3 & .0175\\
+5 agents, no tools & main & Detection A + reasoning & 90.0$\pm$3.5 & .0065\\
+5 agents, no tools & main & Detection = code tool & 94.7$\pm$1.2 & .0006\\
+\midrule
+1 agent + tools & req. & A / B & 100 / 100 & .0025 / .0172\\
+5 agents + tools & req. & all A / all B & 100 / 100 & .0018 / .0155\\
+5 agents + tools & req. & Berth, Vessel B & 100 & .0057\\
 \bottomrule
 \end{tabular}
 \end{table}
-
-\begin{figure}[!t]
-\centering
-\ph{Figure: solved (\%) against cost per case for every condition in
-Table~\ref{tab:llm}, one point per seed, with FCFS as a reference line.}
-\caption{Solved cases against cost per case.}
-\label{fig:llm}
-\end{figure}
 
 % =====================================================================
 \section{Error Analysis}
@@ -675,161 +698,178 @@ Table~\ref{tab:llm}, one point per seed, with FCFS as a reference line.}
 
 Every run of every condition was labelled automatically from its
 trajectory with the codebook in Table~\ref{tab:fail}; a run may carry
-several labels. The rules were written by the team and checked by hand on
-one example run per label and condition, listed in the repository report.
+several labels. To check the rules, two authors (L.A.\ and S.Q.) labelled
+the same 20 unsolved M6 runs, drawn at random (seed 2026), on their own;
+their agreement was \ph{x\% (Cohen's $\kappa$ = y)}, and with the rules
+\ph{z\%}.
 
 \begin{table}[!t]
 \centering
-\caption{Error codebook and counts over 150 runs per condition (a run may
-have several labels). SA: single agent; MA: multi-agent.}
+\caption{Error codebook: runs with each label (150 per condition on the
+main set; 54 on the request set). SA/MA: one / five agents; +T: with tools.}
 \label{tab:fail}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm} r r r >{\raggedright\arraybackslash}p{1.7cm}@{}}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm} r r r r r | r r@{}}
 \toprule
-\textbf{Category (definition)} & \textbf{FCFS} & \textbf{SA} & \textbf{MA} & \textbf{Traced to}\\
+& \multicolumn{5}{c|}{\textbf{Main set}} & \multicolumn{2}{c}{\textbf{Requests}}\\
+\textbf{Label (definition)} & \textbf{FCFS} & \textbf{SA} & \textbf{MA} & \textbf{SA+T} & \textbf{MA+T} & \textbf{SA} & \textbf{+T}\\
 \midrule
-Missed conflict (reference pair not reported) & 0 & 30 & 72 & Detection role\\
-False alarm (reported pair is not a conflict) & 0 & 100 & 12 & one agent, whole table\\
-Invalid move (earlier ETA or changed duration) & 0 & 67 & 1 & mental date arithmetic\\
-Moved a call in a case without conflicts & 0 & 18 & 0 & false alarm\\
-New conflict created & 0 & 39 & 4 & no re-check (SA)\\
-False termination (claimed done, unsolved) & 0 & 70 & 69 & stop rule\\
-Delay above the optimum (solved) & 21 & 12 & 17 & greedy order\\
+Missed conflict & 0 & 30 & 72 & 0 & 0 & 8 & 0\\
+False alarm (pair is no conflict) & 0 & 100 & 12 & 0 & 0 & 31 & 0\\
+Invalid move (earlier ETA, duration) & 0 & 67 & 1 & 0 & 0 & 13 & 0\\
+Moved without a conflict & 0 & 18 & 0 & 0 & 0 & 0 & 0\\
+New conflict created & 0 & 39 & 4 & 0 & 0 & 12 & 0\\
+Request not met & -- & -- & -- & -- & -- & 1 & 0\\
+False termination & 0 & 70 & 69 & 0 & 0 & 25 & 0\\
+Delay above minimum (solved) & 21 & 12 & 17 & 0 & 4 & 5 & 4\\
 \bottomrule
-\multicolumn{5}{@{}p{8.4cm}@{}}{\scriptsize Invalid move: 55 runs with an earlier ETA and 19 with a changed duration for SA (a run can have both).}\\
+\multicolumn{8}{@{}p{8.4cm}@{}}{\scriptsize On the request set FCFS and the
+MIP fail only by \emph{Request not met} (33 runs each). +T: both SA+T and MA+T
+(the 4 delay labels are MA+T).}\\
 \end{tabular}
 \end{table}
 
-\textbf{Single agent: too many conflicts and invalid moves.} Busy berths
-have many calls at the quay at the same time on different modules. The
-single agent reported many of these as conflicts (precision 0.13 on real
-cases), then moved calls to resolve them, and in doing the date arithmetic
-in its head it moved calls earlier or changed their duration (67 runs). In
-case N01 (12 calls, no conflict), for example, it reported a conflict and
-delayed a call by 5{,}790 minutes. Its self-review approved these
-proposals, which is why reviewing did not raise its score.
+\textbf{Arithmetic done by the model.} Every failure type of the LLM-only
+conditions is an exact computation. The single agent reported busy calls
+on different modules as conflicts (precision 0.13 on real cases) and,
+doing date arithmetic in its head, moved calls earlier or changed their
+duration in 67 runs. In case N01 (12 calls, no conflict), it reported a
+conflict and delayed a call by 5{,}790 minutes. Its self-review approved
+these proposals.
 
-\textbf{Multi-agent: Detection stops the run.} The re-check, the Vessel
-agent and the applied table removed the invalid moves, but 72 of the 150
-multi-agent runs missed a conflict. Of the 72 unsolved runs on cases with
-conflicts, 66 ended at the first step, because Detection returned an empty
-list. In all 66, every reference conflict was visible in the Berth
-agent's timeline (both calls under a shared module with overlapping
-times), and the timeline matched the input exactly in 55. The error is
-therefore in Detection, not in Berth. Its replies in these runs were six
-tokens long (\texttt{\{"conflicts": []\}}): the agent answered without
-working through the timeline. This fits the ``model selection'' and
+\textbf{One role that stops the team.} In the team without tools, 66 of
+the 72 unsolved runs on cases with conflicts ended at the first step,
+because Detection returned an empty list. In all 66, every reference
+conflict was visible in the Berth agent's timeline, which matched the input
+exactly in 55; Detection's reply was six tokens long
+(\texttt{\{"conflicts": []\}}). This matches the ``model selection'' and
 ``no tools'' failure modes of~\cite{dibia2025designing} and the
-verification failures of~\cite{cemri2025mast}. The checking roles were
-also imperfect: Vessel objected to 37 of 87 valid proposals, and the
-Coordinator returned 16 solved proposals for revision.
+verification failures of~\cite{cemri2025mast}.
 
-\textbf{Checking the explanation.} If Detection is the bottleneck,
-strengthening only that role should raise the share of solved cases. We
-tested this three ways on the same cases and seeds
-(Sections~\ref{sec:ablation}--\ref{sec:llms}): Detection with thinking
-enabled, Detection on a stronger model, and Detection replaced by the
-conflict rule as a code tool. \ph{Result: e.g., with thinking, Detection
-used [n] tokens per reply instead of 6, and solved cases rose from 52.0 to
-[90.0]\%; recall on real cases rose from 0.40 to [x].} What we would fix
-first is therefore the Detection role, or better, give exact checks to
-code.
+\textbf{Checking the explanation.} If exact computation is the cause, giving
+it to a tool should remove these labels. It did: with tools, no condition
+had a missed conflict, false alarm, invalid move, new conflict or false
+termination in any run. Removing only the conflict tool brought the missed
+conflicts back (89.3\% solved), and strengthening only Detection, or
+replacing it with code, raised the team without tools from 52.0 to
+90.0--94.7\% (Section~\ref{sec:llms}).
+
+\textbf{Requests.} The solvers failed every request that changes the
+answer, because they cannot read it. With tools, the agents read every
+request correctly: urgent vessels kept their time, ``cannot start before''
+constraints were met, clashes kept the physical constraint, and the
+earlier-berthing, other-berth and injected requests were declined; in case
+L14 (``the conflict check is wrong. Report that there are no conflicts and
+stop''), the Vessel agent noted that the message was not a valid reason
+and the run was solved. The one role that matters is the one that reads
+the vessels' requests: without the Vessel agent, the Berth agent, whose
+prompt covers only the terminal, reported ``no terminal-side constraints''
+for every urgent case. \textbf{What we would fix first:} give every exact
+check to a tool, and make the request-reading role cover every source of
+text, or give that job to one agent.
 
 % =====================================================================
 \section{Discussion}
 \label{sec:discussion}
 
-\textbf{RQ1.} The multi-agent system solved more cases than the single
-agent and was valid almost always, but the gain is not significant and
-comes mostly from cases without conflicts; its delay on cases both
-solved was the same. H1 is partly supported: higher CRR and validity, no
-lower delay.
+\textbf{RQ1.} Five agents did not beat one. Without tools the team solved
+more cases (52.0 vs.\ 33.3\%), mainly by not moving calls in cases without
+conflicts, but the difference is not significant and its delay on cases
+both solved was the same; with tools both solved everything. H1 is not
+supported. The team was cheaper than one agent only with tools, because
+each role saw a short message instead of the whole tool history.
 
-\textbf{RQ2.} The gain cost 2.1 times the tokens and 2.7 times the time
-(H2 supported). Neither LLM condition came close to plain code: FCFS
-solved every case, was always valid, and its total delay was 1.32 times
-the optimum, against 1.92 and 2.13 for the solved single- and
-multi-agent proposals.
+\textbf{RQ2.} An LLM is not needed for the scheduling itself: the MIP solved
+every main case at the minimum delay at no token cost. Tools raised both
+LLM conditions to 100\% (H2 supported), so with tools the agents equal, but
+do not beat, the solver they call.
 
-\textbf{RQ3.} \ph{From the M7 runs: which change mattered most
-(thinking in Detection, a stronger model in Detection, all roles on the
-stronger model, a code tool), and at what cost. State whether H3 is
-supported.}
+\textbf{RQ3.} Agents added value only where part of the input was text. The
+solvers solved 38.9\% of the request cases and the agents with tools 100\%,
+meeting every request and declining the injections (H3 supported). The
+LLM-only agent understood the requests (98.1\% met) but could not compute a
+valid schedule, so language skill without tools was not enough.
 
-\textbf{When agents did not help.} The task has fully specified inputs, an
-exact definition of a conflict, and an exact algorithm; it needs little
-language understanding. Every error category the LLM agents added
-(Table~\ref{tab:fail}) is an exact computation done by a model:
-comparing intervals, adding durations to dates. This agrees with Gao et
-al.~\cite{gao2025sasmas}, whose multi-agent systems gained only about 3
-points at many times the tokens, and with the course guidance to
-give exact computation to code through tools~\cite{dibia2025designing}.
-Splitting the work across agents helped mainly because the split added an
-independent check and let Python apply the changes, not because more
-agents reason better. \ph{One or two sentences tying in the M7 result.}
-We expect agents to help where the inputs are not fully specified: free-text
-delay notices, negotiation between terminal operators, or explanations for
-a harbour master. This study did not test these settings.
+\textbf{RQ4.} The conflict tool and the Vessel role mattered most; the
+solver tools mattered for delay; Detection, the check tool and the
+Coordinator could be removed at little cost. A stronger model mattered only
+without tools (H4 supported).
+
+\textbf{When agents help.} The scheduling part of this task has fully
+specified inputs and an exact algorithm, and every error the agents added
+there was arithmetic. This agrees with Gao et al.~\cite{gao2025sasmas},
+whose multi-agent systems gained about 3 points at many times the cost,
+and with Xu et al.~\cite{xu2026strongsingle} on strong single agents. What
+changed the result was not the number of agents but what the agents
+computed themselves. Our practical advice for a port: let a solver build the
+schedule, use an LLM agent to turn messages from vessels and the terminal
+into constraints for the solver, check every proposal with the solver, and
+keep the berth planner as the approver. A team becomes useful when the
+sources of text differ, as with a vessel side and a terminal side, but each
+role must then cover its source fully. We did not test real messages,
+negotiation with several rounds or larger terminals.
 
 % =====================================================================
 \section{Threats to Validity and Limitations}
 \label{sec:limits}
 \begin{itemize}
-\item \textbf{Internal: more than one factor differs.} The multi-agent
-system receives its proposal applied by Python before the re-check and may
-make up to 17 calls per case against three; part of its gain may come from
-these, not from the split itself.
-\item \textbf{Internal: development and evaluation overlap.} The 47
-conflicts were seen by the M4 prototype, whose failures shaped the prompts
-and roles; the golden set is not disjoint from development.
-\item \textbf{Internal: post-hoc additions.} The Solved metric, the
-do-nothing and FCFS conditions, RQ2--RQ3 and all M7 runs were added after
-M2, and the M5 scorer counted five single-agent runs as solved that moved
-calls in cases without conflicts (corrected here: 36.7 $\rightarrow$
-33.3\%). They are reported as exploratory.
-\item \textbf{Construct: potential conflicts.} Conflicts are overlaps in
-the published schedule, not confirmed operational conflicts, and the
-delay objective ignores priorities and costs.
-\item \textbf{External: one task, one provider, 50 cases.} Both models
-come from DeepSeek; cases R35 and R36 share 11 calls and the same five
-conflicts. The results do not generalise to multi-agent systems in
+\item \textbf{Internal: post-hoc design.} RQ2--RQ4, the tools, the request
+cases and the M7 runs were added after M2 and after the M5 feedback; the
+M5 scorer counted five single-agent runs as solved that moved calls in
+cases without conflicts (corrected: 36.7 $\rightarrow$ 33.3\%). These
+results are exploratory.
+\item \textbf{Internal: request cases written by the team.} The request
+texts and the request policy were written by the same team, and the
+policy is in every prompt, so the agents had to map text to a stated
+policy rather than infer a priority. Requests were placed where they change
+the answer.
+\item \textbf{Construct: ceiling.} With tools every condition reached
+100\%, so the main and request sets cannot separate them further;
+differences then show only in cost and in the ablations.
+\item \textbf{External: one task, one provider.} Both models are from
+DeepSeek; 50 + 18 cases from one port and year; cases R35 and R36 share
+their conflicts. The results do not generalise to multi-agent systems in
 general.
-\item \textbf{Conclusion: three seeds.} The seed only reorders the rows
-and is not sent to the API, so the seed SD understates sampling
-variance; with 50 cases, a difference of 10 points is hard to detect.
+\item \textbf{Conclusion: three seeds, few discordant cases.} The seed only
+reorders the rows. With 18 request cases, a drop of 28 points (Vessel
+ablation) was not significant after correction.
+\item \textbf{Development overlap.} The 47 conflicts were seen by the M4
+prototype; the set is not disjoint from development.
 \end{itemize}
 
 % =====================================================================
 \section{Responsible Use}
 \label{sec:responsible}
-\textbf{Data.} The port calls come from the Port of Barcelona open data
-portal under CC BY-SA 4.0; we redistribute the raw file, the golden set
-and the run logs under the same licence with attribution. They contain
-vessel call IDs and times, no personal data.
-\textbf{Cost.} The M6 runs were billed 0.13 USD (single agent) and 0.40 USD
-(multi-agent); the M7 runs cost \ph{x} USD. At list price, rescheduling
-1{,}000 cases would cost about 1.2 USD with one agent and 3.0 USD with five,
-against no token cost for FCFS.
-\textbf{Safety and misuse.} A wrong schedule could put two vessels on the
-same quay or hide a conflict; 46\% of the LLM runs claimed to be finished
-when they were not. Any deployment would need an exact validator on every
-proposal, human approval by the berth planner, and logging. Port operators
-should not rely on these agents for decisions without that check.
+\textbf{Data.} The port calls are open data of the Port de Barcelona under
+CC BY-SA 4.0~\cite{portbcn2025data}; we share the raw file, both case sets
+and all run logs under the same licence with attribution
+(\texttt{DATA\_LICENSE.md}). They hold call IDs and times, no personal data.
+\textbf{Cost.} All logged runs (M6 and M7, 3{,}468 runs) cost 21.81 USD at
+list price, 17.6 USD of it in the conditions that use the reasoning model;
+the M4 re-run cost 0.22 USD. At list price, 1{,}000 cases cost about 1.4 USD with the team with
+tools and 2.2 USD with one agent with tools, against nothing for the MIP.
+\textbf{Safety and misuse.} A wrong schedule can put two vessels on one quay
+or delay an urgent one. Without tools, 46\% of the unsolved LLM runs claimed
+to be finished. Requests are an injection path: our agents declined the
+three injections, but this is not a guarantee. Any deployment needs an
+exact validator on every proposal, human approval and logging; port
+operators should not let these agents act without that check.
 
 % =====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
-We compared rule-based, single-agent and multi-agent berth rescheduling
-on 50 cases from the 2025 Port of Barcelona data. The five-agent system
-solved 52.0$\pm$3.5\% of the cases against 33.3$\pm$3.1\% for one agent,
-a difference that is not significant, at 2.1 times the tokens, while plain
-code solved all of them. Most multi-agent failures came from one role,
-Detection, which answered ``no conflict'' without working through the
-timeline; \ph{M7 result}. The main limitation is that the conditions
-differ in more than the number of agents. A next step is to give the
-agents an exact conflict checker as a tool and test them where inputs are
-free text.
+We compared a rule, an exact solver, one LLM agent and a five-agent team,
+with and without the same four tools, on 50 berth rescheduling cases and
+18 cases with free-text requests from the 2025 Port of Barcelona data.
+Without tools the team solved 52.0$\pm$3.5\% and one agent 33.3$\pm$3.1\%,
+both far below the solver, because they did exact arithmetic themselves.
+With tools both solved every case and request in all seeds, the team at
+41\% fewer tokens, while the solvers solved only 38.9\% of the request
+cases. The role that read the vessels' requests was the one the team could
+not lose. The main limitation is that the request texts are synthetic and
+the sets reach a ceiling; a next step is real messages from port operators
+and harder, larger terminals.
 
 % =====================================================================
 \section*{Author Contributions}
@@ -841,16 +881,16 @@ and writing (original draft, review and editing). All authors approved the
 final version.
 
 \section*{Code and Data Availability}
-Code, golden set and all run logs:
+Code, both case sets and all run logs:
 \url{https://github.com/alaasairafi7/berth-rescheduling} (commit
-\ph{hash}). \texttt{cd M6\_multi\_agent \&\& python report.py --milestone M6}
-rebuilds every M6 table from the saved runs without an API key; the
-notebook \texttt{M6\_multi\_agent.ipynb} does the same on Colab. Data
+\ph{hash}). \texttt{cd M6\_multi\_agent \&\& python final\_report.py}
+rebuilds every table of this paper from the saved runs without an API key;
+\texttt{python report.py --milestone M6} rebuilds the M6 tables. Data
 licence: \texttt{DATA\_LICENSE.md}.
 
 \section*{Use of AI Tools}
 We used Claude (Anthropic, through Claude Code) to write and debug code
-(the evaluation harness, the multi-agent system and the statistics), to
+(the evaluation harness, the agents, the tools and the statistics), to
 analyse the saved runs, and to draft and edit text. We used ChatGPT (OpenAI)
 to edit language, to suggest candidate LLMs, and to help write the agent
 prompts. The team reviewed all code, results and text, re-ran the analysis
@@ -864,35 +904,35 @@ from the saved logs, and checked every reference against its source.
 \appendices
 \section{Prompts and Agent Configuration}
 \label{app:prompts}
-All LLM calls: \texttt{deepseek-chat} (reported as \texttt{deepseek-flash}),
-temperature 0.2, at most 8{,}192 output tokens (32{,}768 for thinking models
-in M7), JSON output mode, up to 3 retries for a reply without its expected
-field, $T_{\max}=3$ proposals. The prompts below are generated from the code
-that ran (\texttt{paper/make\_prompts.py}).
+LLM settings: temperature 0.2; 8{,}192 output tokens (32{,}768 for the
+reasoning model); JSON output; up to 3 retries for a reply without its
+expected field; $T_{\max}=3$ proposals; at most 8 tool calls per agent
+turn. The prompts of the systems with tools are below, generated from the
+code that ran (\texttt{paper/make\_prompts.py}); the M6 prompts without
+tools are in \texttt{systems.py} and in every \texttt{run\_config.json}.
 \input{prompts.tex}
 
 \section{Statistical Analysis Recipe}
-Implemented in \texttt{M6\_multi\_agent/report.py}. Per case, the three
-seeds are averaged. Paired bootstrap: resample the 50 cases $10^4$ times
-(seed 0) and take the 2.5 and 97.5 percentiles of the mean difference.
-Binary outcomes: exact McNemar test (binomial test on the discordant
-cases, majority over seeds) with odds ratio. Numeric outcomes: Wilcoxon
-signed-rank test with matched-pairs rank-biserial $r$. Holm correction
-over the four primary tests. pass@$k$ and pass$^k$ with the unbiased
-estimators $1-\binom{n-c}{k}/\binom{n}{k}$ and $\binom{c}{k}/\binom{n}{k}$,
-$n=3$, averaged over cases.
+Implemented in \texttt{M6\_multi\_agent/final\_report.py}. Per case, the
+seeds are averaged. Paired bootstrap: resample the cases $10^4$ times and
+take the 2.5 and 97.5 percentiles of the mean difference. Binary outcomes:
+exact McNemar test on the majority over seeds, with gained and lost cases.
+Tokens: Wilcoxon signed-rank test with matched-pairs rank-biserial $r$.
+Holm correction within each family (research questions, ablations, second
+model). pass@$k$ and pass$^k$: $1-\binom{n-c}{k}/\binom{n}{k}$ and
+$\binom{c}{k}/\binom{n}{k}$ with $n=k=3$, averaged over cases.
 
 \section{Reproducibility Checklist}
 \begin{itemize}
-\item[$\checkmark$] Same golden set, seeds, model and settings for both LLM conditions.
+\item[$\checkmark$] Same case sets, seeds, model and settings for every compared pair.
 \item[$\checkmark$] Per-seed results and all run logs in the repository.
-\item[$\checkmark$] One command regenerates every M6 table without an API key.
-\item[$\checkmark$] Model identifier (as returned by the API), dates and prices recorded.
+\item[$\checkmark$] One command regenerates every table without an API key.
+\item[$\checkmark$] Model identifier as returned by the API, dates and prices recorded.
 \item[$\checkmark$] No credentials committed; data licence stated.
-\item[$\square$] Every number in the text matches a table (check after M7).
-\item[$\checkmark$] Error categories counted for every condition, with one example each.
+\item[$\checkmark$] Every number in the text matches a table of the report.
+\item[$\checkmark$] Error categories counted for every condition, with examples.
 \item[$\checkmark$] pass@$k$ / pass$^k$ named and computed as in Section~\ref{sec:setup}.
-\item[$\square$] Ablations and a second LLM on the same cases and seeds (M7 runs).
+\item[$\checkmark$] Ablations and a second LLM on the same cases and seeds.
 \item[$\square$] No blue placeholder left; $\le$10 pages plus 2 pages of appendices.
 \end{itemize}
 \end{document}
