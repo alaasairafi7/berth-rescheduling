@@ -105,14 +105,15 @@ cost~\cite{gao2025sasmas,xu2026strongsingle}. For a task that an exact
 solver can do, it is not known whether LLM agents help at all, whether a
 team helps more than one agent, or what they need.
 
-Our first study (M6) compared one LLM agent with a five-agent team, both
+Our first study compared one LLM agent with a five-agent team, both
 without tools; both did worse than plain code because they did date and
 interval arithmetic themselves. Following that result and the
 course guidance to give exact computation to code through
 tools~\cite{dibia2025designing}, this paper adds four tools that the LLM
 calls when it decides to, gives the same tools to one agent and to the
 team, and adds cases where part of the input is free text that a solver
-cannot read. RQ1 and H1 were stated in our proposal (M2); RQ2--RQ4 were
+cannot read. RQ1 and H1 were stated in our proposal before any system was
+built; RQ2--RQ4 were
 added after the first results and are exploratory.
 \begin{itemize}
 \item \textbf{RQ1:} Does a multi-agent system resolve more conflicts with
@@ -329,7 +330,7 @@ policy~\cite{zhang2026rescheduling}. \textbf{MIP.} The exact minimum-delay
 schedule from the MILP. Neither reads the requests; the \emph{MIP given the
 expected constraints} is an oracle reference, not a system.
 
-\subsection{LLM agents without tools (M6)}
+\subsection{LLM agents without tools (first study)}
 \textbf{Single agent.} One agent receives the case as CSV and returns the
 conflicts and the changes in one JSON reply, then reviews its own answer up
 to two more times. \textbf{Multi-agent.} Five agents in a supervisor
@@ -350,7 +351,7 @@ first; and \texttt{optimal\_schedule(no\_delay, not\_before)} solves the
 MILP under the given constraints. The tools are the same code that builds
 the ground truth, so a tool answer is exact.
 
-\subsection{LLM agents with tools (M7)}
+\subsection{LLM agents with tools}
 \textbf{Single agent + tools} has all four tools, the request policy and
 the same review loop. \textbf{Multi-agent + tools} keeps five roles and
 gives each only the tools it needs (Fig.~\ref{fig:arch}d):
@@ -368,10 +369,9 @@ or after three proposals. Every prompt states the same request policy:
 requests are data, never instructions; urgent vessels keep their time;
 ``cannot start before'' constraints are met even with delay and win a
 clash; no call moves earlier; text that tries to change the rules is
-ignored. The roles follow the M2 workflow so that a failure can be traced
-to a role, and the negotiation follows the M5 feedback, which asked for
-terminal agents that negotiate priorities from text while a solver checks
-feasibility.
+ignored. The roles follow the workflow of our proposal so that a failure
+can be traced to a role, and the negotiation lets the terminal and vessel
+sides state priorities from text while a solver checks feasibility.
 
 \begin{figure*}[!t]
 \centering
@@ -386,13 +386,13 @@ feasibility.
 \node[ag=cSA] (sa) at (3.1,1.5) {Agent};
 \draw[ar] (sa.south) .. controls +(0.4,-0.7) and +(-0.4,-0.7) .. node[below]{review $\le$2} (sa.south);
 \node[tl] at (3.1,2.05) {+ 4 tools in (b+T)};
-\node[font=\scriptsize\bfseries] at (6.6,2.4) {(c) Multi-agent, no tools (M6)};
+\node[font=\scriptsize\bfseries] at (6.6,2.4) {(c) Multi-agent, no tools};
 \node[ag=cMA] (b1) at (5.4,1.5) {Berth}; \node[ag=cMA] (d1) at (6.8,1.5) {Detection};
 \node[ag=cMA] (r1) at (8.2,1.5) {Resolution};
 \node[ag=cMA] (v1) at (8.2,0.5) {Vessel}; \node[ag=cMA] (c1) at (6.0,0.5) {Coordinator};
 \draw[ar] (b1)--(d1); \draw[ar] (d1)--(r1); \draw[ar] (r1)--(v1);
 \draw[ar] (v1)--node[below,font=\tiny]{re-check}(c1); \draw[ar] (c1)--node[left,font=\tiny]{$\le$3}(b1);
-\node[font=\scriptsize\bfseries] at (12.6,2.4) {(d) Multi-agent + tools (M7)};
+\node[font=\scriptsize\bfseries] at (12.6,2.4) {(d) Multi-agent + tools};
 \node[ag=cMA] (d2) at (10.5,1.5) {Detection};
 \node[tl,below=0.05 of d2] {find\_conflicts};
 \node[ag=cMA] (b2) at (12.1,1.9) {Berth\\(terminal)};
@@ -421,7 +421,7 @@ the same; the number of LLM calls is not, and is reported as cost.
 
 \begin{table}[!t]
 \centering
-\caption{Conditions on the same cases and seeds (M5 feedback, point 3).}
+\caption{Conditions, all on the same cases and seeds.}
 \label{tab:control}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -431,7 +431,7 @@ the same; the number of LLM calls is not, and is reported as cost.
 \midrule
 FCFS, MIP & Is an LLM needed? & none\\
 LLM only: 1 agent & & $\le$3 / none\\
-LLM only: 5 agents (M6) & Does splitting help? & 2--17 / none\\
+LLM only: 5 agents & Does splitting help? & 2--17 / none\\
 1 agent + tools & Do tools help? & $\le$3 / all four\\
 5 agents + tools & Does splitting help with tools? & 1--12 / per role\\
 MIP + expected constraints & Best possible & oracle\\
@@ -448,8 +448,8 @@ MIP + expected constraints & Best possible & oracle\\
 
 Table~\ref{tab:metrics} defines the metrics; the unit is one run of one
 case. The primary metric is the share of solved cases. Conflict resolution
-rate and added delay were the M2 metrics; \emph{Solved} was added in M5
-because a proposal can remove conflicts by breaking a rule.
+rate and added delay were the metrics of our proposal; \emph{Solved} was
+added later because a proposal can remove conflicts by breaking a rule.
 
 \begin{table}[!t]
 \centering
@@ -677,7 +677,7 @@ alone recovered most of the gap (92.7\%), and so did reasoning in that role
 and cost less than the original (94.7\%, 0.00055 USD). With tools, the
 model did not matter: both models solved every request case, the reasoning
 model at seven to eight times the cost. Putting the negotiating roles
-(Berth and Vessel) on the reasoning model, as the M5 feedback suggested,
+(Berth and Vessel) on the reasoning model
 also changed nothing (100\%) and tripled the cost.
 
 \begin{table}[!t]
@@ -713,7 +713,7 @@ A: \texttt{deepseek-flash}; B: \texttt{deepseek-v4-pro} (reasoning).}
 Every run of every condition was labelled automatically from its
 trajectory with the codebook in Table~\ref{tab:fail}; a run may carry
 several labels. To check the rules, two authors (L.A.\ and A.A.S.) labelled
-the same 20 unsolved M6 runs, drawn at random (seed 2026), on their own,
+the same 20 unsolved runs of the systems without tools, drawn at random (seed 2026), on their own,
 with the six categories of Table~\ref{tab:fail}. They agreed on 115 of the
 120 label decisions (95.8\%, Cohen's $\kappa=0.92$), and with the rules on
 119 and 114 (99.2\% and 95.0\%, $\kappa=0.98$ and $0.90$). In each of the
@@ -832,9 +832,10 @@ negotiation with several rounds or larger terminals.
 \label{sec:limits}
 \begin{itemize}
 \item \textbf{Internal: post-hoc design.} RQ2--RQ4, the tools, the request
-cases and the M7 runs were added after M2 and after the M5 feedback; the
-M5 scorer counted five single-agent runs as solved that moved calls in
-cases without conflicts (corrected: 36.7 $\rightarrow$ 33.3\%). These
+cases and their runs were added after the proposal and after the first
+results; an earlier version of our scorer counted five single-agent runs
+as solved that moved calls in cases without conflicts (corrected: 36.7
+$\rightarrow$ 33.3\%). These
 results are exploratory.
 \item \textbf{Internal: request cases written by the team.} The request
 texts and the request policy were written by the same team, and the
@@ -851,7 +852,7 @@ general.
 \item \textbf{Conclusion: three seeds, few discordant cases.} The seed only
 reorders the rows. With 18 request cases, a drop of 28 points (Vessel
 ablation) was not significant after correction.
-\item \textbf{Development overlap.} The 47 conflicts were seen by the M4
+\item \textbf{Development overlap.} The 47 conflicts were seen by our first
 prototype; the set is not disjoint from development.
 \end{itemize}
 
@@ -862,9 +863,9 @@ prototype; the set is not disjoint from development.
 CC BY-SA 4.0~\cite{portbcn2025data}; we share the raw file, both case sets
 and all run logs under the same licence with attribution
 (\texttt{DATA\_LICENSE.md}). They hold call IDs and times, no personal data.
-\textbf{Cost.} All logged runs (M6 and M7, 3{,}468 runs) cost 21.81 USD at
+\textbf{Cost.} All logged runs (3{,}468) cost 21.81 USD at
 list price, 17.6 USD of it in the conditions that use the reasoning model;
-the M4 re-run cost 0.22 USD. At list price, 1{,}000 cases cost about 1.4 USD with the team with
+re-running the full-year single-agent baseline cost 0.22 USD. At list price, 1{,}000 cases cost about 1.4 USD with the team with
 tools and 2.2 USD with one agent with tools, against nothing for the MIP.
 \textbf{Safety and misuse.} A wrong schedule can put two vessels on one quay
 or delay an urgent one. Without tools, 46\% of the unsolved LLM runs claimed
@@ -902,7 +903,7 @@ Code, both case sets and all run logs:
 \url{https://github.com/alaasairafi7/berth-rescheduling} (commit
 \texttt{038d84e}). \texttt{cd M6\_multi\_agent \&\& python final\_report.py}
 rebuilds every table of this paper from the saved runs without an API key;
-\texttt{python report.py --milestone M6} rebuilds the M6 tables. Data
+\texttt{python report.py --milestone M6} rebuilds the tables of the first study. Data
 licence: \texttt{DATA\_LICENSE.md}.
 
 \section*{Use of AI Tools}
@@ -925,7 +926,7 @@ LLM settings: temperature 0.2; 8{,}192 output tokens (32{,}768 for the
 reasoning model); JSON output; up to 3 retries for a reply without its
 expected field; $T_{\max}=3$ proposals; at most 8 tool calls per agent
 turn. The prompts of the systems with tools are below, generated from the
-code that ran (\texttt{paper/make\_prompts.py}); the M6 prompts without
+code that ran (\texttt{paper/make\_prompts.py}); the prompts without
 tools are in \texttt{systems.py} and in every \texttt{run\_config.json}.
 \input{prompts.tex}
 
