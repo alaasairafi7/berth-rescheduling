@@ -122,7 +122,7 @@ set_runs(shape(s3, 'Text 4'), ['Value of agents for this task',
 set_runs(shape(s3, 'Text 6'), ['Next step',
          'Real messages from port operators and larger terminals, where 100% is no longer a ceiling.'])
 set_runs(shape(s3, 'Team and links'), ['Team ', '2', ' · ', 'Alaa Al Sairafi · Lama Alhazmi · Samar Qadi',
-         'Code: ', 'github.com/alaasairafi7/berth-rescheduling @ COMMIT', '   Report: ', 'paper/main.pdf'])
+         'Code: ', 'github.com/alaasairafi7/berth-rescheduling @ 038d84e', '   Report: ', 'paper/main.pdf'])
 drop(s3, 'Template note box'); drop(s3, 'Template note text')
 set_notes(s3, 'ABOUT 1 MINUTE.\n'
           'Lesson 1: the difference came from tools, not from the number of agents.\n'
