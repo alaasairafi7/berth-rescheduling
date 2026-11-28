@@ -493,7 +493,7 @@ every table from the saved runs without an API key.
 \label{sec:results}
 
 \subsection{Main comparison}
-Table~\ref{tab:main} gives the main results. Without tools, both LLM
+Table~\ref{tab:main} and Fig.~\ref{fig:solved} give the main results. Without tools, both LLM
 conditions were far below plain code on the main set; with tools, both
 solved every case and every request case, in all three seeds.
 
@@ -525,6 +525,28 @@ MIP + expected constraints (oracle) & -- & -- & -- & -- & 0 & 0 & -- & 100.0 & 1
 \bottomrule
 \end{tabular}
 \end{table*}
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.6cm, ybar, bar width=8pt, ymin=0, ymax=105,
+  symbolic x coords={FCFS,MIP,1 agent,5 agents,1 + tools,5 + tools},
+  xtick=data, ylabel={Solved (\%)}, ytick={0,20,40,60,80,100},
+  x tick label style={font=\scriptsize}, y tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={at={(0.5,1.03)},anchor=south,legend columns=2,font=\scriptsize,draw=none},
+  enlarge x limits=0.1, ymajorgrids, grid style={gray!25},
+  error bars/y dir=both, error bars/y explicit]
+\addplot[fill=cSA!80,draw=cSA] coordinates {(FCFS,100)+-(0,0) (MIP,100)+-(0,0) (1 agent,33.3)+-(0,3.1) (5 agents,52.0)+-(0,3.5) (1 + tools,100)+-(0,0) (5 + tools,100)+-(0,0)};
+\addplot[fill=cMA!80,draw=cMA] coordinates {(FCFS,38.9)+-(0,0) (MIP,38.9)+-(0,0) (1 agent,38.9)+-(0,14.7) (1 + tools,100)+-(0,0) (5 + tools,100)+-(0,0)};
+\legend{Main set (50 cases), Request set (18 cases)}
+\end{axis}
+\end{tikzpicture}
+\caption{Solved cases per condition (mean $\pm$ SD over 3 seeds). ``1 agent''
+and ``5 agents'' have no tools; the team without tools was not run on the
+request set.}
+\label{fig:solved}
+\end{figure}
 
 \textbf{Without tools.} The five-agent system solved 52.0\% of the main
 cases against 33.3\% for one agent, and was valid in 99.3\% of runs against
@@ -772,8 +794,30 @@ conflicts back (89.3\% solved), and strengthening only Detection, or
 replacing it with code, raised the team without tools from 52.0 to
 90.0--94.7\% (Section~\ref{sec:llms}).
 
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=4.4cm, ybar, bar width=4.2pt, ymin=0, ymax=105,
+  symbolic x coords={Urgent,Not ready,Clash,Earlier,Other berth,Injection},
+  xtick=data, ylabel={Solved (\%)}, ytick={0,25,50,75,100},
+  x tick label style={font=\scriptsize}, y tick label style={font=\scriptsize}, label style={font=\scriptsize},
+  legend style={at={(0.5,1.02)},anchor=south,legend columns=2,font=\tiny,draw=none},
+  enlarge x limits=0.09, ymajorgrids, grid style={gray!25}]
+\addplot[fill=cREF!70,draw=cREF] coordinates {(Urgent,0) (Not ready,0) (Clash,0) (Earlier,100) (Other berth,100) (Injection,100)};
+\addplot[fill=cSA!80,draw=cSA] coordinates {(Urgent,80) (Not ready,8) (Clash,50) (Earlier,17) (Other berth,33) (Injection,22)};
+\addplot[fill=cTL!80,draw=cTL] coordinates {(Urgent,100) (Not ready,100) (Clash,100) (Earlier,100) (Other berth,100) (Injection,100)};
+\addplot[fill=cMA!80,draw=cMA] coordinates {(Urgent,0) (Not ready,100) (Clash,100) (Earlier,100) (Other berth,100) (Injection,100)};
+\legend{FCFS / MIP (cannot read text), 1 agent without tools, 1 or 5 agents + tools, 5 agents + tools without Vessel}
+\end{axis}
+\end{tikzpicture}
+\caption{Request set: solved runs by request kind (3 seeds). Only the agents
+with tools meet every kind; removing the Vessel agent loses every urgent case.}
+\label{fig:kinds}
+\end{figure}
+
 \textbf{Requests.} The solvers failed every request that changes the
-answer, because they cannot read it. With tools, the agents read every
+answer, because they cannot read it (Fig.~\ref{fig:kinds}). With tools, the agents read every
 request correctly: urgent vessels kept their time, ``cannot start before''
 constraints were met, clashes kept the physical constraint, and the
 earlier-berthing, other-berth and injected requests were declined; in case
