@@ -25,7 +25,8 @@ sys.path[:0] = [str(CODE), str(HERE)]
 from berth_core import find_conflicts, format_time, parse_time, rows_from_case  # noqa: E402
 from build_demo import CONDITIONS, GOLDEN, SEED, run_view, short  # noqa: E402
 
-SYSTEMS = [('single', 'Baseline: one LLM agent, no tools'), ('multi_tools', 'Five agents with tools')]
+SYSTEMS = [('single', 'Baseline: one LLM agent, no tools'), ('multi_tools', 'Five agents with tools'),
+           ('fcfs', 'Plain code: FCFS rule, no LLM')]
 app = Flask(__name__)
 JOBS = {}
 LIVE = {'on': False}
@@ -88,10 +89,11 @@ def run_system(job, key, case):
     import systems
     import tool_systems
     state = job['systems'][key]
-    runner = {'single': systems.run_single, 'multi_tools': tool_systems.run_multi_tools}[key]
+    runner = {'single': systems.run_single, 'multi_tools': tool_systems.run_multi_tools, 'fcfs': systems.run_fcfs}[key]
     start = time.perf_counter()
     try:
-        run = runner(rows_from_case(case), live_llm(state['steps']), case['case_id'], SEED, requests=case.get('requests'))
+        model = None if key == 'fcfs' else live_llm(state['steps'])  # FCFS is plain code: no model call, no cost
+        run = runner(rows_from_case(case), model, case['case_id'], SEED, requests=case.get('requests'))
         run.update(condition=key, seed=SEED, case_id=case['case_id'], demo_case=case)
         stamp = time.strftime('%Y%m%d_%H%M%S')
         out = HERE / 'live_runs'

@@ -30,8 +30,8 @@ button { border: 1px solid var(--accent); background: var(--panel); color: var(-
 button.primary { background: var(--accent); color: var(--panel); }
 button:disabled { opacity: 0.45; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); gap: 14px; padding: 0 22px 22px; }
-@media (max-width: 1200px) { main { grid-template-columns: 1fr 1fr; } main > section:first-child { grid-column: 1 / -1; } }
+main { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr); gap: 14px; padding: 0 22px 22px; }
+@media (max-width: 1300px) { main { grid-template-columns: 1fr 1fr 1fr; } main > section:first-child { grid-column: 1 / -1; } }
 @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
 .panel + .panel { margin-top: 12px; }
@@ -114,9 +114,10 @@ svg text { font-family: var(--sans); font-size: 10px; fill: var(--muted); }
   </section>
   <section class="panel sys" id="sys-single"></section>
   <section class="panel sys" id="sys-multi_tools"></section>
+  <section class="panel sys" id="sys-fcfs"></section>
 </main>
 <script>
-const SYSTEMS = [['single', 'Baseline: one LLM agent, no tools'], ['multi_tools', 'Five agents with tools']];
+const SYSTEMS = [['single', 'Baseline: one LLM agent, no tools'], ['multi_tools', 'Five agents with tools'], ['fcfs', 'Plain code: FCFS rule, no LLM']];
 let CASES = [], LIVE = false, ci = 0, edits = {}, truth = [], optimum = null, results = {}, tlKey = null, poll = null, t0 = 0;
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -223,7 +224,7 @@ function renderSys(k) {
   const label = SYSTEMS.find(s => s[0] === k)[1], s = results[k], box = $('sys-' + k); box.replaceChildren();
   const h = el('h2', null, label), st = el('span', 'status'); h.append(st); box.append(h);
   if (!s) { st.textContent = 'press Solve live or Saved run'; return; }
-  const steps = s.view && s.saved ? s.view.steps : (s.steps || []);
+  const steps = s.view ? s.view.steps : (s.steps || []);
   if (!s.done) { st.append(el('span', 'spin')); st.append(document.createTextNode(' running · ' + Math.round((Date.now() - t0) / 1000) + ' s · step ' + steps.length)); }
   else st.textContent = s.saved ? 'saved run (seed 11)' : 'live run · ' + (s.seconds ?? '') + ' s';
   const list = el('div', 'steps'); steps.forEach((x, i) => list.append(stepBox(x, i))); box.append(list);
