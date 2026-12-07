@@ -17,7 +17,7 @@ The project is built in phases, one per milestone. Each phase has its own folder
 | `M5_evaluation_harness/` | M5: evaluation harness | Golden set of 50 cases, automated scoring, and baseline scores with variance across three seeds |
 | `M6_multi_agent/` | M6 and M7: experiments and results | The five-agent system (M6); tools, request cases, ablations and a second LLM (M7); all saved runs and reports |
 | `paper/` | M7: final paper | LaTeX source of the final report (IEEE), `references.bib`, generated prompt appendix |
-| `demo/` | M8: demo | Live web demo (`python demo/web_demo.py`, then http://localhost:8765: pick or edit a case, add a request, watch both systems solve it) and a step-by-step replay of saved runs |
+| `demo/` | M8: demo | Web demo (`python demo/web_demo.py`, then http://localhost:8765): pick a case and see how the single agent, the five agents with tools and FCFS solve it, with a plain explanation of each, live or from the saved runs; `demo/adapter.py` scores runs with the M6 harness (tests: `python -m unittest discover -s demo/tests`); `demo/replay.html` is the offline replay |
 | `docs/` | | The project's success criteria, test cases and metric definitions |
 
 ---

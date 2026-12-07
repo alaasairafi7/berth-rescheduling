@@ -3,270 +3,409 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Berth Agents Live Demo</title>
+<title>BerthAgents Demo</title>
 <style>
-/* Left: the case (editable times, requests, timeline). Right: the two systems side by side, steps arriving live, then the harness score. */
+/*
+VOICE: an operations tool, calm and exact; the numbers are the story.
+IDEA: a port's berth line-up board: each call is a hull on its quay lane, and the plan is re-drawn as agents work.
+PICTURE: the quay timeline, large; hulls slide to their new times; red hatching where two hulls share a module.
+COLOUR and TYPE: harbour navy band, white board, teal for our system, signal red for conflicts, green for approved; system sans, mono for times.
+LAYOUT: band header, one control strip, board and requests left, score cards and a plain explanation of each system right.
+*/
 :root {
-  --bg: #f2f5f7; --panel: #ffffff; --ink: #14212b; --muted: #5b6a75; --line: #d6dee3;
-  --accent: #0a6c84; --accent-soft: #d9edf2; --tool: #2f7d4f; --tool-soft: #e2f2e8;
-  --bad: #b3401f; --bad-soft: #fbe6dd; --good: #2f7d4f; --good-soft: #e2f2e8; --bar: #9aa8b1;
-  --sans: "Helvetica Neue", Arial, system-ui, sans-serif; --mono: Menlo, Consolas, monospace;
+  --navy: #0b2545; --navy2: #13315c; --ocean: #1d5c8f; --teal: #0f8b8d; --teal-soft: #e3f3f2; --sea: #eef3f7;
+  --ink: #0e1b2a; --muted: #5b6b7a; --line: #d9e1e8; --red: #c8402c; --red-soft: #fbe9e5; --green: #1e8449;
+  --green-soft: #e4f3e9; --white: #ffffff;
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Helvetica, Arial, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #10171c; --panel: #172128; --ink: #e2e9ed; --muted: #95a4ad; --line: #2b3943;
-    --accent: #58c0d8; --accent-soft: #163640; --tool: #78cf9b; --tool-soft: #183426;
-    --bad: #f09a75; --bad-soft: #3a2219; --good: #78cf9b; --good-soft: #183426; --bar: #5d6d77; color-scheme: dark; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
-header { padding: 16px 22px 4px; display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; }
-h1 { margin: 0; font-size: 1.4rem; }
-.pill { font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
-.pill.on { border-color: var(--good); color: var(--good); background: var(--good-soft); }
-.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 22px 14px; }
-select, button, input, textarea { font: inherit; color: var(--ink); }
-select, input, textarea { padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); max-width: 100%; }
-button { border: 1px solid var(--accent); background: var(--panel); color: var(--accent); border-radius: 6px; padding: 7px 14px; cursor: pointer; font-weight: 600; }
-button.primary { background: var(--accent); color: var(--panel); }
-button:disabled { opacity: 0.45; cursor: default; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-main { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr); gap: 14px; padding: 0 22px 22px; }
-@media (max-width: 1300px) { main { grid-template-columns: 1fr 1fr 1fr; } main > section:first-child { grid-column: 1 / -1; } }
-@media (max-width: 760px) { main { grid-template-columns: 1fr; } }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
-.panel + .panel { margin-top: 12px; }
-h2 { font-size: 1.02rem; margin: 0 0 8px; }
-.note { color: var(--muted); font-size: 0.88rem; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--sea); color: var(--ink); font: 15px/1.45 var(--sans); }
+button, select, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+header { background: var(--navy); color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand b { font-size: 1.28rem; letter-spacing: 0.01em; }
+.brand span { display: block; font-size: 0.8rem; color: #aac4dc; }
+.pill { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600;
+  padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: #8aa1b9; }
+.pill.live i { background: #4fd1a5; box-shadow: 0 0 0 4px rgba(79,209,165,0.18); }
+
+.strip { background: var(--white); border-bottom: 1px solid var(--line); padding: 12px 28px; display: flex; gap: 10px;
+  align-items: center; flex-wrap: wrap; }
+.strip label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); min-width: 220px; max-width: 100%; }
+.btn { border: 1px solid var(--line); background: var(--white); border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+.btn:hover { border-color: var(--ocean); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn.primary:hover { background: #0c7577; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.spacer { flex: 1; }
+.hint { font-size: 0.85rem; color: var(--muted); }
+.hint.err { color: var(--red); }
+
+main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; padding: 20px 28px 28px; max-width: 1600px; margin: 0 auto; }
+@media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.card + .card { margin-top: 16px; }
+h2 { font-size: 1.02rem; margin: 0; color: var(--navy); }
+.sub { color: var(--muted); font-size: 0.86rem; }
+
+.facts { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 12px; }
+.fact b { display: block; font-size: 1.35rem; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.fact span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.fact.bad b { color: var(--red); }
+.views { display: flex; gap: 6px; flex-wrap: wrap; margin: 16px 0 6px; }
+.view { border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; cursor: pointer; display: flex; gap: 7px; align-items: center; }
+.view[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.view:disabled { opacity: 0.45; cursor: default; }
+.view i { width: 8px; height: 8px; border-radius: 50%; background: #c3ced8; }
+.view i.ok { background: var(--green); } .view i.bad { background: var(--red); } .view i.run { background: var(--ocean); animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.3; } }
+.board { position: relative; width: 100%; min-height: 160px; }
+.board svg { display: block; width: 100%; }
+.hull { transition: transform 0.9s cubic-bezier(.4,.1,.2,1); }
+.overlap { animation: fadein 0.5s ease-out 0.6s both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .hull { transition: none; } .overlap { animation: none; } .view i.run, .spin { animation: none; } }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+.legend em { display: inline-block; width: 22px; height: 9px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+
+.req { background: var(--teal-soft); border-left: 3px solid var(--teal); border-radius: 6px; padding: 8px 12px; margin-top: 8px; font-size: 0.92rem; }
+.req small { display: block; color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.addreq { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+textarea { width: 100%; min-height: 54px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.addreq select { min-width: 0; align-self: start; }
+details.times summary { cursor: pointer; font-weight: 600; color: var(--navy); }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin-top: 10px; }
+th { text-align: left; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 6px; }
+td { padding: 3px 6px; border-top: 1px solid var(--line); font-family: var(--mono); white-space: nowrap; }
+td input { font-family: var(--mono); font-size: 0.82rem; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; width: 11.6em; }
+td input.changed { border-color: var(--teal); background: var(--teal-soft); }
 .scroll { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.84rem; }
-th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-td { font-family: var(--mono); }
-td input { font-family: var(--mono); font-size: 0.82rem; padding: 2px 5px; width: 11.5em; }
-td input.changed { border-color: var(--accent); background: var(--accent-soft); }
-tr.conf td:first-child { color: var(--bad); font-weight: 700; }
-.key { margin-top: 8px; }
-.key b.bad { color: var(--bad); }
-.req { padding: 6px 10px; background: var(--accent-soft); border-radius: 4px; margin: 6px 0; }
-.addreq { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.addreq textarea { flex: 1 1 100%; min-height: 56px; resize: vertical; }
-.sys h2 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.status { font-size: 0.82rem; color: var(--muted); font-weight: 400; }
-.steps { max-height: 62vh; overflow: auto; }
-.step { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; animation: in 0.3s ease-out; }
-@keyframes in { from { opacity: 0.2; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .step { animation: none; } }
-.step h3 { margin: 0 0 4px; font-size: 0.95rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
-.badge { font-size: 0.72rem; color: var(--muted); font-weight: 400; }
-.tool { border: 1px dashed var(--tool); background: var(--tool-soft); border-radius: 6px; padding: 6px 8px; margin: 5px 0; }
-.tool b { color: var(--tool); }
-details summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
-pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 0.74rem; margin: 4px 0 0; max-height: 200px; overflow: auto; }
-.verdict { border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
-.verdict.good { background: var(--good-soft); border: 1px solid var(--good); }
-.verdict.bad { background: var(--bad-soft); border: 1px solid var(--bad); }
-.verdict strong { font-size: 1.2rem; display: block; }
-.src { color: var(--muted); font-size: 0.74rem; font-family: var(--mono); word-break: break-all; margin-top: 6px; }
-.spin { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; vertical-align: -1px; }
+
+.scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.score { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--white); cursor: pointer; text-align: left; }
+.score[aria-pressed="true"] { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy) inset; }
+.score .name { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+.score .verdict { font-size: 1.05rem; font-weight: 800; margin: 4px 0 2px; }
+.score .verdict.ok { color: var(--green); } .score .verdict.bad { color: var(--red); } .score .verdict.wait { color: var(--muted); } .score .verdict.run { color: var(--ocean); }
+.score .num { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.score.ours .name { color: var(--teal); }
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.metric { background: var(--sea); border-radius: 8px; padding: 8px 10px; }
+.metric b { display: block; font-size: 1.05rem; color: var(--navy); font-variant-numeric: tabular-nums; }
+.metric span { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.metric.bad b { color: var(--red); } .metric.ok b { color: var(--green); }
+@media (max-width: 600px) { .scores, .metrics { grid-template-columns: 1fr 1fr; } }
+
+.story { margin-top: 6px; }
+.part { border-top: 1px solid var(--line); padding: 12px 0 10px; }
+.part:first-child { border-top: 0; }
+.part h3 { margin: 0 0 6px; font-size: 0.95rem; color: var(--navy); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.part.ours h3 { color: var(--teal); }
+.part ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
+.part li { margin: 3px 0; }
+.part li.bad { color: var(--red); }
+.part code { font-family: var(--mono); font-size: 0.8rem; background: var(--teal-soft); border-radius: 4px; padding: 0 4px; }
+details.msgs summary { cursor: pointer; color: var(--ocean); font-size: 0.82rem; font-weight: 600; margin-top: 8px; }
+details.msgs .list { max-height: 46vh; overflow: auto; padding-right: 4px; }
+.step { display: grid; grid-template-columns: 38px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); animation: fadein 0.35s ease-out; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.85rem; }
+.step h3 { margin: 0; font-size: 0.95rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.step h3 small { font-weight: 400; color: var(--muted); font-size: 0.78rem; }
+.tag { font-size: 0.7rem; font-weight: 700; padding: 1px 7px; border-radius: 4px; }
+.tag.run { background: #e3eef8; color: var(--ocean); } .tag.done { background: var(--green-soft); color: var(--green); } .tag.failed { background: var(--red-soft); color: var(--red); }
+.tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+.tool { font-family: var(--mono); font-size: 0.76rem; background: var(--teal-soft); color: #0b6466; border: 1px solid #b8e0de; border-radius: 6px; padding: 2px 8px; cursor: pointer; }
+.say { font-size: 0.88rem; color: var(--ink); margin-top: 4px; }
+details.raw summary { cursor: pointer; color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 0.74rem; background: var(--sea); border-radius: 6px; padding: 8px; margin: 6px 0 0; max-height: 220px; overflow: auto; }
+.empty { color: var(--muted); font-size: 0.9rem; padding: 18px 0 6px; }
+.spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #c9d6e2; border-top-color: var(--ocean); border-radius: 50%; animation: r 0.8s linear infinite; vertical-align: -1px; }
 @keyframes r { to { transform: rotate(360deg); } }
-svg text { font-family: var(--sans); font-size: 10px; fill: var(--muted); }
-.legend { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-.legend i { display: inline-block; width: 18px; height: 8px; border-radius: 2px; vertical-align: 0; margin: 0 4px 0 10px; }
-.err { color: var(--bad); }
+.src { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); word-break: break-all; margin-top: 10px; white-space: pre-line; }
+.note { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 0 28px 24px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Berth rescheduling agents: live demo</h1>
-  <span class="pill" id="mode">loading…</span>
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="9" fill="#13315c" stroke="#2c5282"/>
+      <path d="M7 12 h18 l5 4 l-5 4 h-18 z" fill="#0f8b8d"/>
+      <path d="M11 23 h14 l4 3.5 l-4 3.5 h-14 z" fill="#5aa7c7"/>
+      <rect x="7" y="33" width="26" height="2" rx="1" fill="#aac4dc"/>
+    </svg>
+    <div><b>BerthAgents</b><span>Berth rescheduling with LLM agents</span></div>
+  </div>
+  <div class="pill" id="mode"><i></i><span>connecting…</span></div>
 </header>
-<div class="bar">
+
+<div class="strip">
   <label for="case">Case</label>
   <select id="case"></select>
-  <button type="button" id="random">Random case</button>
-  <button type="button" class="primary" id="solve">Solve live</button>
-  <button type="button" id="saved">Saved run</button>
-  <span class="note" id="hint"></span>
+  <span class="spacer"></span>
+  <span class="hint" id="hint"></span>
+  <button class="btn primary" id="solve" type="button">Solve live</button>
 </div>
+
 <main>
   <section>
-    <div class="panel">
-      <h2 id="casetitle"></h2>
-      <div class="note">You can change any ETA or ETD (format YYYY-MM-DD HH:MM). The answer key is recomputed by exact code.</div>
-      <div class="scroll" style="margin-top:6px"><table id="table"></table></div>
-      <div class="key" id="key"></div>
-    </div>
-    <div class="panel">
-      <h2>Free-text requests</h2>
-      <div id="requests"></div>
-      <div class="addreq">
-        <label for="reqtext" class="note">Add your own request (optional):</label>
-        <textarea id="reqtext" placeholder="e.g. Vessel 74340-1 carries medicine and must not be delayed."></textarea>
-        <select id="reqfrom" aria-label="Request from"><option value="vessel">from the vessel</option><option value="terminal">from the terminal</option></select>
-      </div>
-    </div>
-    <div class="panel">
-      <h2>Schedule</h2>
-      <div id="timeline"></div>
-      <div class="legend"><i style="background:var(--bar)"></i>planned<i style="background:var(--bad)"></i>in conflict<i style="background:var(--accent)"></i>new time (choose a system below)</div>
-      <div class="addreq" id="tlsys"></div>
+    <div class="card">
+      <h2 id="title"></h2>
+      <div class="facts" id="facts"></div>
+      <div class="views" id="views" role="group" aria-label="Schedule shown"></div>
+      <div class="board" id="board"></div>
     </div>
   </section>
-  <section class="panel sys" id="sys-single"></section>
-  <section class="panel sys" id="sys-multi_tools"></section>
-  <section class="panel sys" id="sys-fcfs"></section>
+
+  <section>
+    <div class="card">
+      <h2>Result</h2>
+      <div class="scores" id="scores"></div>
+    </div>
+    <div class="card">
+      <h2>What happened</h2>
+      <div class="story" id="story"></div>
+    </div>
+  </section>
 </main>
 <script>
-const SYSTEMS = [['single', 'Baseline: one LLM agent, no tools'], ['multi_tools', 'Five agents with tools'], ['fcfs', 'Plain code: FCFS rule, no LLM']];
-let CASES = [], LIVE = false, ci = 0, edits = {}, truth = [], optimum = null, results = {}, tlKey = null, poll = null, t0 = 0;
-const $ = (id) => document.getElementById(id);
-function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+{
+const ORDER = ['single', 'multi_tools', 'fcfs'];
+const LABEL = { single: 'One agent, no tools', multi_tools: 'Five agents + tools', fcfs: 'FCFS rule (no LLM)' };
+const ROLE = {
+  detection: ['D', 'Detection', '#1d5c8f'], berth: ['B', 'Berth (terminal)', '#6b4fa0'], vessel: ['V', 'Vessel (ships)', '#a86a12'],
+  resolution: ['R', 'Resolution', '#0f8b8d'], coordinator: ['C', 'Coordinator', '#0b2545'], single: ['A', 'Single agent', '#5b6b7a'],
+};
+const HULL = ['#1d5c8f', '#0f8b8d', '#3d6b99', '#2f8fb0', '#26547c', '#2b7a78', '#4a76a8', '#1f6f8b', '#365e7e', '#3f9a95',
+  '#2c4f7c', '#5487b5', '#18697a', '#41729f', '#2a8c85', '#4d6f91', '#1e7c9c', '#36618a', '#2e7d6f', '#557fa8'];
+let CASES = [], LIVE = false, ci = 0, kase = null, results = {}, pick = 'multi_tools', show = 'before', poll = null, t0 = 0, custom = false;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+const fmt = n => n == null ? 'N/A' : Math.round(n).toLocaleString('en-US');
 async function api(path, body) {
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
   if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
   return j;
 }
-const C = () => CASES[ci];
-function rows() { return C().rows.map(r => ({ ...r, ...(edits[r.vessel_id] || {}) })); }
+function hint(msg, err) { $('hint').textContent = msg || ''; $('hint').className = 'hint' + (err ? ' err' : ''); }
 
 async function init() {
   const j = await api('/api/cases');
   CASES = j.cases; LIVE = j.live;
-  $('mode').textContent = LIVE ? 'Live: DeepSeek API connected' : 'Saved runs only (no API key)';
-  $('mode').className = 'pill' + (LIVE ? ' on' : '');
+  $('mode').className = 'pill' + (LIVE ? ' live' : '');
+  $('mode').lastChild.textContent = LIVE ? 'Live · DeepSeek connected' : 'Saved runs only';
   $('solve').disabled = !LIVE;
-  CASES.forEach((c, i) => { const o = el('option', null, c.id + ' (' + (c.set === 'language' ? 'request: ' : '') + c.tier + ') - ' + c.note); o.value = i; $('case').append(o); });
-  pick(CASES.findIndex(c => c.id === 'R17'));
-}
-function pick(i) {
-  stop(); ci = Math.max(0, i); edits = {}; results = {}; tlKey = null;
-  truth = C().truth; optimum = C().optimum; $('reqtext').value = ''; $('hint').textContent = '';
-  renderCase(); SYSTEMS.forEach(([k]) => renderSys(k));
-}
-$('case').addEventListener('change', e => pick(+e.target.value));
-$('random').addEventListener('click', () => pick(Math.floor(Math.random() * CASES.length)));
-
-function renderCase() {
-  const c = C(); $('case').value = ci;
-  $('casetitle').textContent = 'Case ' + c.id + ': ' + (Object.keys(edits).length ? 'edited by the examiner' : c.note);
-  const inConf = new Set(truth.flat());
-  const t = $('table'); t.replaceChildren();
-  const head = el('tr'); ['Call', 'Berth', 'Modules', 'ETA', 'ETD'].forEach(h => head.append(el('th', null, h))); t.append(head);
-  rows().forEach(r => {
-    const tr = el('tr', inConf.has(r.vessel_id) ? 'conf' : null);
-    [r.vessel_id, r.berth, r.modules].forEach(v => tr.append(el('td', null, v)));
-    ['eta', 'etd'].forEach(f => {
-      const td = el('td'), inp = el('input'); inp.value = r[f]; inp.setAttribute('aria-label', f.toUpperCase() + ' of ' + r.vessel_id);
-      const orig = c.rows.find(x => x.vessel_id === r.vessel_id)[f];
-      if (inp.value !== orig) inp.classList.add('changed');
-      inp.addEventListener('change', () => edit(r.vessel_id, f, inp.value.trim(), orig));
-      td.append(inp); tr.append(td);
-    });
-    t.append(tr);
+  const groups = [['Conflict cases (real)', c => c.id[0] === 'R'], ['No conflict / touching', c => 'NT'.includes(c.id[0])],
+                  ['Stress (synthetic)', c => c.id[0] === 'S'], ['Free-text requests', c => c.id[0] === 'L']];
+  groups.forEach(([name, f]) => {
+    const g = el('optgroup'); g.label = name;
+    CASES.forEach((c, i) => { if (f(c)) { const o = el('option', null, c.id + ' · ' + (c.kind ? c.kind + ' request' : c.tier)); o.value = i; g.append(o); } });
+    $('case').append(g);
   });
-  const k = $('key'); k.replaceChildren();
-  k.append(el('span', 'note', 'Answer key (exact code): conflicts '));
-  k.append(el('b', truth.length ? 'bad' : null, truth.length ? truth.map(p => p.join(' × ')).join(', ') : 'none'));
-  k.append(el('span', 'note', ' · minimum total delay ' + (optimum == null ? 'n/a' : Math.round(optimum).toLocaleString() + ' min')));
-  const rq = $('requests'); rq.replaceChildren();
-  if (!c.requests.length) rq.append(el('div', 'note', 'This case has no request.'));
-  c.requests.forEach(q => rq.append(el('div', 'req', 'From the ' + q.from + ': ' + q.text)));
-  renderTimeline();
+  choose(CASES.findIndex(c => c.id === 'L01'));
 }
-async function edit(id, f, value, orig) {
-  edits[id] = { ...(edits[id] || {}), [f]: value };
-  if (value === orig) delete edits[id][f];
-  if (!Object.keys(edits[id]).length) delete edits[id];
-  results = {}; SYSTEMS.forEach(([k]) => renderSys(k));
-  try { const j = await api('/api/check', { case_id: C().id, rows: rows() }); truth = j.truth; optimum = j.optimum; $('hint').textContent = ''; }
-  catch (e) { $('hint').textContent = e.message; $('hint').className = 'note err'; }
-  renderCase();
+function choose(i) {
+  stop(); ci = i; kase = structuredClone(CASES[i]); results = {}; show = 'before'; custom = false; hulls = {};
+  $('case').value = i; hint('');
+  renderAll(); loadSaved(true);
 }
+$('case').addEventListener('change', e => choose(+e.target.value));
 
-function renderTimeline() {
-  const rs = rows(), moved = (tlKey && results[tlKey] && results[tlKey].view) ? results[tlKey].view.new : {};
-  const toMs = s => Date.parse(s.replace(' ', 'T'));
-  const all = rs.flatMap(r => [r.eta, r.etd]).concat(Object.values(moved).flat()).map(toMs).filter(x => !isNaN(x));
-  const lo = Math.min(...all), hi = Math.max(...all), W = 560, L = 150, rowH = 18, H = rs.length * rowH + 22;
-  const x = v => L + (toMs(v) - lo) / Math.max(hi - lo, 1) * (W - L - 8);
-  const inConf = new Set(truth.flat()), NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
-  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Timeline of the case');
-  const add = (tag, at, text) => { const n = document.createElementNS(NS, tag); Object.entries(at).forEach(([a, b]) => n.setAttribute(a, b)); if (text) n.textContent = text; svg.append(n); return n; };
-  rs.forEach((r, i) => {
-    const y = 4 + i * rowH;
-    add('text', { x: 2, y: y + 11 }, r.vessel_id + '  ' + r.berth + ' m' + r.modules);
-    add('rect', { x: x(r.eta), y: y + 2, width: Math.max(x(r.etd) - x(r.eta), 2), height: 10, rx: 2, fill: inConf.has(r.vessel_id) ? 'var(--bad)' : 'var(--bar)', opacity: moved[r.vessel_id] ? 0.35 : 1 });
-    if (moved[r.vessel_id]) { const [a, b] = moved[r.vessel_id]; add('rect', { x: x(a), y: y + 5, width: Math.max(x(b) - x(a), 2), height: 10, rx: 2, fill: 'var(--accent)' }); }
-  });
-  const fmt = ms => new Date(ms).toISOString().slice(5, 16).replace('T', ' ');
-  add('text', { x: L, y: H - 4 }, fmt(lo)); add('text', { x: W - 8, y: H - 4, 'text-anchor': 'end' }, fmt(hi));
-  $('timeline').replaceChildren(svg);
-  const sb = $('tlsys'); sb.replaceChildren();
-  SYSTEMS.filter(([k]) => results[k] && results[k].view).forEach(([k, label]) => {
-    const b = el('button', null, (tlKey === k ? '✓ ' : '') + label); b.type = 'button';
-    b.addEventListener('click', () => { tlKey = tlKey === k ? null : k; renderTimeline(); }); sb.append(b);
+function renderAll() { renderHead(); renderBoard(); renderScores(); renderStory(); }
+
+function renderHead() {
+  const berths = [...new Set(kase.rows.map(r => r.berth))];
+  $('title').textContent = 'Case ' + kase.id + (kase.edited ? ' · times edited' : '');
+  const f = $('facts'); f.replaceChildren();
+  [[kase.rows.length, 'port calls'], [berths.join(', '), berths.length > 1 ? 'berths' : 'berth'],
+   [kase.truth.length, kase.truth.length === 1 ? 'conflict' : 'conflicts', kase.truth.length > 0], [fmt(kase.optimum) + ' min', 'minimum total delay']]
+    .forEach(([v, k, bad]) => { const d = el('div', 'fact' + (bad ? ' bad' : '')); d.append(el('b', null, v), el('span', null, k)); f.append(d); });
+  const vb = $('views'); vb.replaceChildren();
+  [['before', 'Before'], ...ORDER.map(k => [k, LABEL[k]])].forEach(([k, name]) => {
+    const r = results[k], b = el('button', 'view'); b.type = 'button';
+    if (k !== 'before') b.append(el('i', r ? (r.metrics ? (r.metrics.solved ? 'ok' : 'bad') : (r.error ? 'bad' : 'run')) : ''));
+    b.append(document.createTextNode(k === 'before' ? 'Before' : 'After: ' + name));
+    b.disabled = k !== 'before' && !(r && r.after);
+    b.setAttribute('aria-pressed', String(show === k));
+    b.addEventListener('click', () => { show = k; if (k !== 'before') pick = k; renderHead(); renderBoard(); renderScores(); renderStory(); });
+    vb.append(b);
   });
 }
 
-function stepBox(st, i) {
-  const box = el('div', 'step');
-  const h = el('h3', null, (i + 1) + '. ' + st.agent);
-  h.append(el('span', 'badge', (st.round ? 'round ' + st.round + ' · ' : '') + st.tokens.toLocaleString() + ' tokens · ' + st.seconds + ' s'));
-  box.append(h);
-  st.tools.forEach(tc => { const tb = el('div', 'tool'); tb.append(el('b', null, 'Tool: ' + tc.name));
-    const d = el('details'); d.append(el('summary', null, 'arguments and result')); d.append(el('pre', null, 'arguments: ' + tc.arguments)); d.append(el('pre', null, 'result: ' + tc.result)); tb.append(d); box.append(tb); });
-  box.append(el('pre', null, st.reply));
-  return box;
-}
-function renderSys(k) {
-  const label = SYSTEMS.find(s => s[0] === k)[1], s = results[k], box = $('sys-' + k); box.replaceChildren();
-  const h = el('h2', null, label), st = el('span', 'status'); h.append(st); box.append(h);
-  if (!s) { st.textContent = 'press Solve live or Saved run'; return; }
-  const steps = s.view ? s.view.steps : (s.steps || []);
-  if (!s.done) { st.append(el('span', 'spin')); st.append(document.createTextNode(' running · ' + Math.round((Date.now() - t0) / 1000) + ' s · step ' + steps.length)); }
-  else st.textContent = s.saved ? 'saved run (seed 11)' : 'live run · ' + (s.seconds ?? '') + ' s';
-  const list = el('div', 'steps'); steps.forEach((x, i) => list.append(stepBox(x, i))); box.append(list);
-  if (s.error) box.append(el('div', 'verdict bad', 'Error: ' + s.error + ' — use "Saved run".'));
-  if (s.view) {
-    const v = s.view.verdict, d = el('div', 'verdict ' + (v.solved ? 'good' : 'bad'));
-    d.append(el('strong', null, v.solved ? 'Solved' : 'Not solved'));
-    const parts = ['conflicts left: ' + v.remaining,
-      'total delay: ' + Math.round(v.delay).toLocaleString() + ' min (minimum ' + (v.optimum == null ? 'n/a' : Math.round(v.optimum).toLocaleString()) + ')',
-      'vessels moved: ' + Object.keys(s.view.new).length, 'tokens: ' + v.tokens.toLocaleString(), 'stopped by: ' + v.stopped];
-    if (v.violations.length) parts.push('rules broken: ' + v.violations.join(', '));
-    if (v.unmet.length) parts.push('request not met: ' + v.unmet.join(', '));
-    d.append(el('div', null, parts.join(' · ')));
-    if (s.custom) d.append(el('div', 'note', 'Your own request is not in the answer key: check it by eye on the timeline.'));
-    box.append(d); box.append(el('div', 'src', (s.saved ? 'saved run: ' : 'saved to: ') + s.view.file));
+// ---- the berth board -------------------------------------------------------------------------------------------
+const NS = 'http://www.w3.org/2000/svg';
+const T = s => Date.parse(s.replace(' ', 'T') + ':00Z');
+function svg(tag, at, parent) { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); if (parent) parent.append(n); return n; }
+let hulls = {};
+function renderBoard() {
+  const before = kase.before, view = show === 'before' ? before : (results[show] && results[show].after) || before;
+  const order = [...before.rows].sort((a, b) => a.berth.localeCompare(b.berth) || T(a.start) - T(b.start) || a.id.localeCompare(b.id));
+  const colors = {}; [...before.rows].map(r => r.id).sort().forEach((id, i) => colors[id] = HULL[i % HULL.length]);
+  const all = [...before.rows, ...ORDER.flatMap(k => (results[k] && results[k].after ? results[k].after.rows : []))];
+  let lo = Math.min(...all.map(r => T(r.start))), hi = Math.max(...all.map(r => T(r.end)));
+  const pad = (hi - lo) * 0.04 || 3.6e6; lo -= pad; hi += pad * 2.2;
+  const W = Math.max($('board').clientWidth, 320), L = W < 520 ? 92 : 156, rowH = 30, top = 28, H = top + order.length * rowH + 6;
+  const x = t => L + (t - lo) / (hi - lo) * (W - L - 8);
+  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': 'Berth timeline' });
+  const p = svg('pattern', { id: 'hatch', width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, svg('defs', {}, s));
+  svg('rect', { width: 6, height: 6, fill: '#f4c7bf' }, p); svg('rect', { width: 3, height: 6, fill: '#c8402c' }, p);
+  order.forEach((r, i) => { if (i % 2 === 0) svg('rect', { x: 0, y: top + i * rowH, width: W, height: rowH, fill: '#f7f9fb' }, s); });
+  const day = 864e5, span = (hi - lo) / day, stepD = span > 40 ? 7 : span > 14 ? 2 : 1;
+  for (let d = Math.ceil(lo / day) * day; d <= hi; d += day * stepD) {
+    const xx = x(d); svg('line', { x1: xx, x2: xx, y1: top - 4, y2: H, stroke: '#e1e8ee' }, s);
+    const t = svg('text', { x: xx + 4, y: 14, fill: '#5b6b7a', 'font-size': 11 }, s);
+    t.textContent = new Date(d).toISOString().slice(5, 10).replace('-', '/');
   }
-  list.scrollTop = list.scrollHeight;
+  let lastBerth = null;
+  order.forEach((r, i) => {
+    const y = top + i * rowH;
+    if (r.berth !== lastBerth) { if (lastBerth !== null) svg('line', { x1: 0, x2: W, y1: y, y2: y, stroke: '#9fb3c6' }, s); lastBerth = r.berth; }
+    const lab = svg('text', { x: 6, y: y + 19, 'font-size': 12, 'font-family': 'SF Mono, Menlo, monospace', fill: '#0e1b2a' }, s);
+    lab.textContent = W < 520 ? r.id : `${r.berth}  ${r.id}`;
+    if (W >= 520) { const m = svg('text', { x: L - 8, y: y + 19, 'font-size': 10, 'text-anchor': 'end', fill: '#5b6b7a' }, s); m.textContent = 'm' + r.modules; }
+  });
+  const byId = Object.fromEntries(view.rows.map(r => [r.id, r]));
+  const yOf = Object.fromEntries(order.map((r, i) => [r.id, top + i * rowH]));
+  if (show !== 'before') order.forEach(r => {
+    if (byId[r.id].start === r.start) return;
+    svg('rect', { x: x(T(r.start)), y: yOf[r.id] + 6, width: Math.max(x(T(r.end)) - x(T(r.start)), 3), height: 18, rx: 3,
+      fill: 'none', stroke: '#8aa1b9', 'stroke-dasharray': '4 3', 'stroke-width': 1.5 }, s);
+  });
+  const next = {};
+  order.forEach(r => {
+    const now = byId[r.id], w = Math.max(x(T(now.end)) - x(T(now.start)), 6), bow = Math.min(9, w / 3), to = x(T(now.start));
+    const g = svg('g', { class: 'hull' }, s);
+    g.style.transform = `translate(${hulls[r.id] != null ? hulls[r.id] : to}px, ${yOf[r.id] + 6}px)`;
+    svg('path', { d: `M0,2 Q0,0 2,0 H${w - bow} L${w},9 L${w - bow},18 H2 Q0,18 0,16 Z`, fill: colors[r.id],
+      stroke: now.conflict ? '#c8402c' : 'none', 'stroke-width': now.conflict ? 2 : 0 }, g);
+    const tip = svg('title', {}, g);
+    tip.textContent = `${r.id} · berth ${r.berth} · modules ${r.modules}\n${now.start} → ${now.end}` + (now.delay ? `\ndelay ${fmt(now.delay)} min` : '');
+    if (now.delay > 0 && show !== 'before') {
+      const t = svg('text', { x: w + 6, y: 13, 'font-size': 11, 'font-weight': 700, fill: '#0f8b8d' }, g);
+      t.textContent = '+' + (now.delay >= 120 ? (now.delay / 60).toFixed(1) + ' h' : fmt(now.delay) + ' min');
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => { g.style.transform = `translate(${to}px, ${yOf[r.id] + 6}px)`; }));
+    next[r.id] = to;
+  });
+  hulls = next;
+  view.pairs.forEach(([a, b]) => {
+    const ra = byId[a], rb = byId[b], s0 = Math.max(T(ra.start), T(rb.start)), s1 = Math.min(T(ra.end), T(rb.end));
+    [a, b].forEach(id => svg('rect', { class: 'overlap', x: x(s0), y: yOf[id] + 6, width: Math.max(x(s1) - x(s0), 2), height: 18, fill: 'url(#hatch)' }, s));
+  });
+  $('board').replaceChildren(s);
+}
+let lastW = 0;
+new ResizeObserver(() => { const w = $('board').clientWidth; if (kase && Math.abs(w - lastW) > 4) { lastW = w; hulls = {}; renderBoard(); } }).observe($('board'));
+
+// ---- systems ---------------------------------------------------------------------------------------------------
+function renderScores() {
+  const box = $('scores'); box.replaceChildren();
+  ORDER.forEach(k => {
+    const r = results[k], b = el('button', 'score' + (k === 'multi_tools' ? ' ours' : '')); b.type = 'button';
+    b.setAttribute('aria-pressed', String(pick === k));
+    b.append(el('div', 'name', LABEL[k]));
+    let v, cls, num = '';
+    if (!r) { v = '—'; cls = 'wait'; num = ''; }
+    else if (r.metrics) { v = r.metrics.solved ? 'Solved' : 'Not solved'; cls = r.metrics.solved ? 'ok' : 'bad';
+      num = r.metrics.solved ? dur(r.metrics.total_delay_min) + ' delay' : ''; }
+    else if (r.error) { v = 'Error'; cls = 'bad'; num = ''; }
+    else { v = 'Running'; cls = 'run'; num = Math.round((Date.now() - t0) / 1000) + ' s'; }
+    const vd = el('div', 'verdict ' + cls); if (cls === 'run') vd.append(el('span', 'spin'), document.createTextNode(' '));
+    vd.append(document.createTextNode(v));
+    b.append(vd, el('div', 'num', num));
+    b.addEventListener('click', () => { pick = k; if (results[k] && results[k].after) show = k; renderHead(); renderBoard(); renderScores(); renderStory(); });
+    box.append(b);
+  });
+
 }
 
-function stop() { if (poll) clearInterval(poll); poll = null; $('solve').disabled = !LIVE; $('saved').disabled = false; }
-$('saved').addEventListener('click', async () => {
-  if (Object.keys(edits).length || $('reqtext').value.trim()) { $('hint').className = 'note'; $('hint').textContent = 'Saved runs are for the original case: your edits and request are ignored.'; }
-  stop(); const j = await api('/api/saved/' + C().id);
-  results = {}; SYSTEMS.forEach(([k]) => { results[k] = j[k] ? { done: true, saved: true, view: j[k] } : { done: true, error: 'no saved run' }; renderSys(k); });
-  tlKey = 'multi_tools'; renderTimeline();
-});
-$('solve').addEventListener('click', async () => {
-  stop(); $('hint').textContent = ''; $('solve').disabled = true; $('saved').disabled = true;
-  const text = $('reqtext').value.trim();
+const dur = m => { m = Math.round(m); const sg = m < 0 ? '-' : ''; m = Math.abs(m); if (m < 60) return sg + m + ' min';
+  const h = Math.floor(m / 60), r = m % 60; return sg + h + ' h' + (r ? ' ' + r + ' min' : ''); };
+const span = mods => { const [a, b] = String(mods).split('-').map(Number); return [a, b == null ? a : b]; };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function li(ul, html, bad) { const n = el('li', bad ? 'bad' : null); n.innerHTML = html; ul.append(n); }
+const RULE = { earlier_eta: 'a call was moved earlier than its arrival (not allowed)',
+  duration_changed: 'a call’s stay was made shorter or longer (not allowed)',
+  berth_changed: 'a call was moved to another berth (not allowed)', modules_changed: 'a call was moved to other modules (not allowed)' };
+function part(title, cls, tag) {
+  const d = el('div', 'part' + (cls ? ' ' + cls : '')), h = el('h3', null, title);
+  if (tag) h.append(el('span', 'tag ' + tag[1], tag[0]));
+  const ul = el('ul'); d.append(h, ul); return [d, ul];
+}
+function renderStory() {
+  const box = $('story'); box.replaceChildren();
+  const b = kase.before, byId = Object.fromEntries(b.rows.map(r => [r.id, r])), n = b.pairs.length;
+  const [d0, u0] = part('Before', '', n ? [n + (n === 1 ? ' conflict' : ' conflicts'), 'failed'] : ['no conflict', 'done']);
+  b.pairs.forEach(([x, y]) => {
+    const p = byId[x], q = byId[y];
+    const ov = (Math.min(T(p.end), T(q.end)) - Math.max(T(p.start), T(q.start))) / 6e4;
+    li(u0, `<b>${esc(x)}</b> and <b>${esc(y)}</b> overlap for ${dur(ov)} on the same modules.`, true);
+  });
+  li(u0, n ? `Minimum total delay to fix it: <b>${dur(kase.optimum)}</b>.` : 'Right answer: move nothing.');
+  kase.requests.forEach(q => li(u0, `Request: \u201c${esc(q.text)}\u201d`));
+  box.append(d0);
+  ORDER.forEach(k => {
+    const r = results[k], m = r && r.metrics;
+    const tag = !r ? null : m ? (m.solved ? ['solved', 'done'] : ['not solved', 'failed']) : r.error ? ['error', 'failed'] : ['working…', 'run'];
+    const [d, u] = part(LABEL[k], k === 'multi_tools' ? 'ours' : '', tag);
+    box.append(d);
+    if (!r) { li(u, '—'); return; }
+    if (r.error && !m) { li(u, 'Error: ' + esc(r.error), true); return; }
+    if (!m) { li(u, 'Working…'); return; }
+    const moved = r.after.rows.filter(x => x.start !== byId[x.id].start);
+    if (!moved.length) li(u, 'Moved nothing.', n > 0);
+    moved.forEach(x => {
+      const shift = (T(x.start) - T(byId[x.id].start)) / 6e4;
+      li(u, shift > 0 ? `Delayed <b>${esc(x.id)}</b> by ${dur(shift)}.` : `Moved <b>${esc(x.id)}</b> ${dur(-shift)} earlier (not allowed).`, shift < 0);
+    });
+    if (m.conflicts_after) li(u, `${m.conflicts_after} conflict${m.conflicts_after === 1 ? '' : 's'} left.`, true);
+    if (m.violations.some(v => v !== 'earlier_eta')) li(u, 'Changed a call’s length of stay (not allowed).', true);
+    if (m.requests_met === false) li(u, 'Ignored the request.', true);
+    if (m.solved && n) li(u, m.optimality.startsWith('optimal') ? 'Reached the minimum delay.'
+      : `${dur(m.total_delay_min - m.optimum_min)} above the minimum.`);
+  });
+}
+
+// ---- actions ---------------------------------------------------------------------------------------------------
+function stop() { if (poll) clearInterval(poll); poll = null; $('solve').disabled = !LIVE; $('case').disabled = false; }
+async function loadSaved(quiet) {
+  stop();
   try {
-    const j = await api('/api/solve', { case_id: C().id, rows: rows(), request: text ? { from: $('reqfrom').value, text } : null });
-    truth = j.case.truth; optimum = j.case.optimum; t0 = Date.now(); results = {}; renderCase();
-    const custom = j.case.custom_request;
+    const j = await api('/api/saved/' + CASES[ci].id);
+    custom = false; results = {};
+    ORDER.forEach(k => results[k] = j[k].error ? { error: j[k].error } : { ...j[k], live: false });
+    show = results[pick].after ? pick : 'before';
+    renderHead(); renderBoard(); renderScores(); renderStory();
+  } catch (e) { hint(e.message, true); }
+}
+$('solve').addEventListener('click', async () => {
+  stop(); hint('');
+  ['solve', 'case'].forEach(id => $(id).disabled = true);
+  try {
+    const j = await api('/api/solve', { case_id: CASES[ci].id, rows: kase.edited ? kase.rows : null,
+      request: null });
+    custom = j.custom_request; kase = { ...j.case, edited: kase.edited }; results = {}; show = 'before'; t0 = Date.now();
+    ORDER.forEach(k => results[k] = { steps: [], live: true }); renderAll();
     const tick = async () => {
       const s = await api('/api/job/' + j.job).catch(() => null); if (!s) return;
-      SYSTEMS.forEach(([k]) => { results[k] = { ...s.systems[k], custom }; renderSys(k); });
-      if (SYSTEMS.every(([k]) => s.systems[k].done)) { stop(); tlKey = 'multi_tools'; renderTimeline(); }
+      let landed = false;
+      ORDER.forEach(k => { const was = results[k] && results[k].metrics; results[k] = { ...s[k], live: true }; if (!was && s[k].metrics && k === pick) landed = true; });
+      if (landed) show = pick;
+      renderHead(); renderScores(); renderStory(); if (landed) renderBoard();
+      if (ORDER.every(k => s[k].done)) stop();
     };
-    poll = setInterval(tick, 1000); tick();
-  } catch (e) { stop(); $('hint').className = 'note err'; $('hint').textContent = e.message; }
+    poll = setInterval(tick, 900); tick();
+  } catch (e) { stop(); hint(e.message, true); }
 });
-init();
+init().catch(e => hint('Cannot reach the demo server: ' + e.message, true));
+}
 </script>
 </body>
 </html>
