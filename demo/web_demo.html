@@ -189,6 +189,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const fmt = n => n == null ? 'N/A' : Math.round(n).toLocaleString('en-US');
 async function api(path, body) {
+  if (window.DEMO_DATA) { const d = path === '/api/cases' ? DEMO_DATA.cases : DEMO_DATA.saved[path.split('/').pop()]; if (d) return d; throw new Error('Not available in the saved copy.'); }
   const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
   const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
   if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
@@ -201,7 +202,7 @@ async function init() {
   CASES = j.cases; LIVE = j.live;
   $('mode').className = 'pill' + (LIVE ? ' live' : '');
   $('mode').lastChild.textContent = LIVE ? 'Live · DeepSeek connected' : 'Saved runs only';
-  $('solve').disabled = !LIVE;
+  $('solve').disabled = !LIVE; if (window.DEMO_DATA) $('solve').hidden = true;
   const groups = [['Conflict cases (real)', c => c.id[0] === 'R'], ['No conflict / touching', c => 'NT'.includes(c.id[0])],
                   ['Stress (synthetic)', c => c.id[0] === 'S'], ['Free-text requests', c => c.id[0] === 'L']];
   groups.forEach(([name, f]) => {
