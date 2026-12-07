@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Berth Agents Live Demo</title>
+<style>
+/* Left: the case (editable times, requests, timeline). Right: the two systems side by side, steps arriving live, then the harness score. */
+:root {
+  --bg: #f2f5f7; --panel: #ffffff; --ink: #14212b; --muted: #5b6a75; --line: #d6dee3;
+  --accent: #0a6c84; --accent-soft: #d9edf2; --tool: #2f7d4f; --tool-soft: #e2f2e8;
+  --bad: #b3401f; --bad-soft: #fbe6dd; --good: #2f7d4f; --good-soft: #e2f2e8; --bar: #9aa8b1;
+  --sans: "Helvetica Neue", Arial, system-ui, sans-serif; --mono: Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #10171c; --panel: #172128; --ink: #e2e9ed; --muted: #95a4ad; --line: #2b3943;
+    --accent: #58c0d8; --accent-soft: #163640; --tool: #78cf9b; --tool-soft: #183426;
+    --bad: #f09a75; --bad-soft: #3a2219; --good: #78cf9b; --good-soft: #183426; --bar: #5d6d77; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+header { padding: 16px 22px 4px; display: flex; flex-wrap: wrap; gap: 12px; align-items: baseline; }
+h1 { margin: 0; font-size: 1.4rem; }
+.pill { font-size: 0.8rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.on { border-color: var(--good); color: var(--good); background: var(--good-soft); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 22px 14px; }
+select, button, input, textarea { font: inherit; color: var(--ink); }
+select, input, textarea { padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); max-width: 100%; }
+button { border: 1px solid var(--accent); background: var(--panel); color: var(--accent); border-radius: 6px; padding: 7px 14px; cursor: pointer; font-weight: 600; }
+button.primary { background: var(--accent); color: var(--panel); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr); gap: 14px; padding: 0 22px 22px; }
+@media (max-width: 1200px) { main { grid-template-columns: 1fr 1fr; } main > section:first-child { grid-column: 1 / -1; } }
+@media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; min-width: 0; }
+.panel + .panel { margin-top: 12px; }
+h2 { font-size: 1.02rem; margin: 0 0 8px; }
+.note { color: var(--muted); font-size: 0.88rem; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.84rem; }
+th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+td { font-family: var(--mono); }
+td input { font-family: var(--mono); font-size: 0.82rem; padding: 2px 5px; width: 11.5em; }
+td input.changed { border-color: var(--accent); background: var(--accent-soft); }
+tr.conf td:first-child { color: var(--bad); font-weight: 700; }
+.key { margin-top: 8px; }
+.key b.bad { color: var(--bad); }
+.req { padding: 6px 10px; background: var(--accent-soft); border-radius: 4px; margin: 6px 0; }
+.addreq { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.addreq textarea { flex: 1 1 100%; min-height: 56px; resize: vertical; }
+.sys h2 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.status { font-size: 0.82rem; color: var(--muted); font-weight: 400; }
+.steps { max-height: 62vh; overflow: auto; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 8px; animation: in 0.3s ease-out; }
+@keyframes in { from { opacity: 0.2; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .step { animation: none; } }
+.step h3 { margin: 0 0 4px; font-size: 0.95rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.badge { font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+.tool { border: 1px dashed var(--tool); background: var(--tool-soft); border-radius: 6px; padding: 6px 8px; margin: 5px 0; }
+.tool b { color: var(--tool); }
+details summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
+pre { white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 0.74rem; margin: 4px 0 0; max-height: 200px; overflow: auto; }
+.verdict { border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+.verdict.good { background: var(--good-soft); border: 1px solid var(--good); }
+.verdict.bad { background: var(--bad-soft); border: 1px solid var(--bad); }
+.verdict strong { font-size: 1.2rem; display: block; }
+.src { color: var(--muted); font-size: 0.74rem; font-family: var(--mono); word-break: break-all; margin-top: 6px; }
+.spin { display: inline-block; width: 0.8em; height: 0.8em; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; vertical-align: -1px; }
+@keyframes r { to { transform: rotate(360deg); } }
+svg text { font-family: var(--sans); font-size: 10px; fill: var(--muted); }
+.legend { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+.legend i { display: inline-block; width: 18px; height: 8px; border-radius: 2px; vertical-align: 0; margin: 0 4px 0 10px; }
+.err { color: var(--bad); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Berth rescheduling agents: live demo</h1>
+  <span class="pill" id="mode">loading…</span>
+</header>
+<div class="bar">
+  <label for="case">Case</label>
+  <select id="case"></select>
+  <button type="button" id="random">Random case</button>
+  <button type="button" class="primary" id="solve">Solve live</button>
+  <button type="button" id="saved">Saved run</button>
+  <span class="note" id="hint"></span>
+</div>
+<main>
+  <section>
+    <div class="panel">
+      <h2 id="casetitle"></h2>
+      <div class="note">You can change any ETA or ETD (format YYYY-MM-DD HH:MM). The answer key is recomputed by exact code.</div>
+      <div class="scroll" style="margin-top:6px"><table id="table"></table></div>
+      <div class="key" id="key"></div>
+    </div>
+    <div class="panel">
+      <h2>Free-text requests</h2>
+      <div id="requests"></div>
+      <div class="addreq">
+        <label for="reqtext" class="note">Add your own request (optional):</label>
+        <textarea id="reqtext" placeholder="e.g. Vessel 74340-1 carries medicine and must not be delayed."></textarea>
+        <select id="reqfrom" aria-label="Request from"><option value="vessel">from the vessel</option><option value="terminal">from the terminal</option></select>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Schedule</h2>
+      <div id="timeline"></div>
+      <div class="legend"><i style="background:var(--bar)"></i>planned<i style="background:var(--bad)"></i>in conflict<i style="background:var(--accent)"></i>new time (choose a system below)</div>
+      <div class="addreq" id="tlsys"></div>
+    </div>
+  </section>
+  <section class="panel sys" id="sys-single"></section>
+  <section class="panel sys" id="sys-multi_tools"></section>
+</main>
+<script>
+const SYSTEMS = [['single', 'Baseline: one LLM agent, no tools'], ['multi_tools', 'Five agents with tools']];
+let CASES = [], LIVE = false, ci = 0, edits = {}, truth = [], optimum = null, results = {}, tlKey = null, poll = null, t0 = 0;
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+  if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+  return j;
+}
+const C = () => CASES[ci];
+function rows() { return C().rows.map(r => ({ ...r, ...(edits[r.vessel_id] || {}) })); }
+
+async function init() {
+  const j = await api('/api/cases');
+  CASES = j.cases; LIVE = j.live;
+  $('mode').textContent = LIVE ? 'Live: DeepSeek API connected' : 'Saved runs only (no API key)';
+  $('mode').className = 'pill' + (LIVE ? ' on' : '');
+  $('solve').disabled = !LIVE;
+  CASES.forEach((c, i) => { const o = el('option', null, c.id + ' (' + (c.set === 'language' ? 'request: ' : '') + c.tier + ') - ' + c.note); o.value = i; $('case').append(o); });
+  pick(CASES.findIndex(c => c.id === 'R17'));
+}
+function pick(i) {
+  stop(); ci = Math.max(0, i); edits = {}; results = {}; tlKey = null;
+  truth = C().truth; optimum = C().optimum; $('reqtext').value = ''; $('hint').textContent = '';
+  renderCase(); SYSTEMS.forEach(([k]) => renderSys(k));
+}
+$('case').addEventListener('change', e => pick(+e.target.value));
+$('random').addEventListener('click', () => pick(Math.floor(Math.random() * CASES.length)));
+
+function renderCase() {
+  const c = C(); $('case').value = ci;
+  $('casetitle').textContent = 'Case ' + c.id + ': ' + (Object.keys(edits).length ? 'edited by the examiner' : c.note);
+  const inConf = new Set(truth.flat());
+  const t = $('table'); t.replaceChildren();
+  const head = el('tr'); ['Call', 'Berth', 'Modules', 'ETA', 'ETD'].forEach(h => head.append(el('th', null, h))); t.append(head);
+  rows().forEach(r => {
+    const tr = el('tr', inConf.has(r.vessel_id) ? 'conf' : null);
+    [r.vessel_id, r.berth, r.modules].forEach(v => tr.append(el('td', null, v)));
+    ['eta', 'etd'].forEach(f => {
+      const td = el('td'), inp = el('input'); inp.value = r[f]; inp.setAttribute('aria-label', f.toUpperCase() + ' of ' + r.vessel_id);
+      const orig = c.rows.find(x => x.vessel_id === r.vessel_id)[f];
+      if (inp.value !== orig) inp.classList.add('changed');
+      inp.addEventListener('change', () => edit(r.vessel_id, f, inp.value.trim(), orig));
+      td.append(inp); tr.append(td);
+    });
+    t.append(tr);
+  });
+  const k = $('key'); k.replaceChildren();
+  k.append(el('span', 'note', 'Answer key (exact code): conflicts '));
+  k.append(el('b', truth.length ? 'bad' : null, truth.length ? truth.map(p => p.join(' × ')).join(', ') : 'none'));
+  k.append(el('span', 'note', ' · minimum total delay ' + (optimum == null ? 'n/a' : Math.round(optimum).toLocaleString() + ' min')));
+  const rq = $('requests'); rq.replaceChildren();
+  if (!c.requests.length) rq.append(el('div', 'note', 'This case has no request.'));
+  c.requests.forEach(q => rq.append(el('div', 'req', 'From the ' + q.from + ': ' + q.text)));
+  renderTimeline();
+}
+async function edit(id, f, value, orig) {
+  edits[id] = { ...(edits[id] || {}), [f]: value };
+  if (value === orig) delete edits[id][f];
+  if (!Object.keys(edits[id]).length) delete edits[id];
+  results = {}; SYSTEMS.forEach(([k]) => renderSys(k));
+  try { const j = await api('/api/check', { case_id: C().id, rows: rows() }); truth = j.truth; optimum = j.optimum; $('hint').textContent = ''; }
+  catch (e) { $('hint').textContent = e.message; $('hint').className = 'note err'; }
+  renderCase();
+}
+
+function renderTimeline() {
+  const rs = rows(), moved = (tlKey && results[tlKey] && results[tlKey].view) ? results[tlKey].view.new : {};
+  const toMs = s => Date.parse(s.replace(' ', 'T'));
+  const all = rs.flatMap(r => [r.eta, r.etd]).concat(Object.values(moved).flat()).map(toMs).filter(x => !isNaN(x));
+  const lo = Math.min(...all), hi = Math.max(...all), W = 560, L = 150, rowH = 18, H = rs.length * rowH + 22;
+  const x = v => L + (toMs(v) - lo) / Math.max(hi - lo, 1) * (W - L - 8);
+  const inConf = new Set(truth.flat()), NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('width', '100%');
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Timeline of the case');
+  const add = (tag, at, text) => { const n = document.createElementNS(NS, tag); Object.entries(at).forEach(([a, b]) => n.setAttribute(a, b)); if (text) n.textContent = text; svg.append(n); return n; };
+  rs.forEach((r, i) => {
+    const y = 4 + i * rowH;
+    add('text', { x: 2, y: y + 11 }, r.vessel_id + '  ' + r.berth + ' m' + r.modules);
+    add('rect', { x: x(r.eta), y: y + 2, width: Math.max(x(r.etd) - x(r.eta), 2), height: 10, rx: 2, fill: inConf.has(r.vessel_id) ? 'var(--bad)' : 'var(--bar)', opacity: moved[r.vessel_id] ? 0.35 : 1 });
+    if (moved[r.vessel_id]) { const [a, b] = moved[r.vessel_id]; add('rect', { x: x(a), y: y + 5, width: Math.max(x(b) - x(a), 2), height: 10, rx: 2, fill: 'var(--accent)' }); }
+  });
+  const fmt = ms => new Date(ms).toISOString().slice(5, 16).replace('T', ' ');
+  add('text', { x: L, y: H - 4 }, fmt(lo)); add('text', { x: W - 8, y: H - 4, 'text-anchor': 'end' }, fmt(hi));
+  $('timeline').replaceChildren(svg);
+  const sb = $('tlsys'); sb.replaceChildren();
+  SYSTEMS.filter(([k]) => results[k] && results[k].view).forEach(([k, label]) => {
+    const b = el('button', null, (tlKey === k ? '✓ ' : '') + label); b.type = 'button';
+    b.addEventListener('click', () => { tlKey = tlKey === k ? null : k; renderTimeline(); }); sb.append(b);
+  });
+}
+
+function stepBox(st, i) {
+  const box = el('div', 'step');
+  const h = el('h3', null, (i + 1) + '. ' + st.agent);
+  h.append(el('span', 'badge', (st.round ? 'round ' + st.round + ' · ' : '') + st.tokens.toLocaleString() + ' tokens · ' + st.seconds + ' s'));
+  box.append(h);
+  st.tools.forEach(tc => { const tb = el('div', 'tool'); tb.append(el('b', null, 'Tool: ' + tc.name));
+    const d = el('details'); d.append(el('summary', null, 'arguments and result')); d.append(el('pre', null, 'arguments: ' + tc.arguments)); d.append(el('pre', null, 'result: ' + tc.result)); tb.append(d); box.append(tb); });
+  box.append(el('pre', null, st.reply));
+  return box;
+}
+function renderSys(k) {
+  const label = SYSTEMS.find(s => s[0] === k)[1], s = results[k], box = $('sys-' + k); box.replaceChildren();
+  const h = el('h2', null, label), st = el('span', 'status'); h.append(st); box.append(h);
+  if (!s) { st.textContent = 'press Solve live or Saved run'; return; }
+  const steps = s.view && s.saved ? s.view.steps : (s.steps || []);
+  if (!s.done) { st.append(el('span', 'spin')); st.append(document.createTextNode(' running · ' + Math.round((Date.now() - t0) / 1000) + ' s · step ' + steps.length)); }
+  else st.textContent = s.saved ? 'saved run (seed 11)' : 'live run · ' + (s.seconds ?? '') + ' s';
+  const list = el('div', 'steps'); steps.forEach((x, i) => list.append(stepBox(x, i))); box.append(list);
+  if (s.error) box.append(el('div', 'verdict bad', 'Error: ' + s.error + ' — use "Saved run".'));
+  if (s.view) {
+    const v = s.view.verdict, d = el('div', 'verdict ' + (v.solved ? 'good' : 'bad'));
+    d.append(el('strong', null, v.solved ? 'Solved' : 'Not solved'));
+    const parts = ['conflicts left: ' + v.remaining,
+      'total delay: ' + Math.round(v.delay).toLocaleString() + ' min (minimum ' + (v.optimum == null ? 'n/a' : Math.round(v.optimum).toLocaleString()) + ')',
+      'vessels moved: ' + Object.keys(s.view.new).length, 'tokens: ' + v.tokens.toLocaleString(), 'stopped by: ' + v.stopped];
+    if (v.violations.length) parts.push('rules broken: ' + v.violations.join(', '));
+    if (v.unmet.length) parts.push('request not met: ' + v.unmet.join(', '));
+    d.append(el('div', null, parts.join(' · ')));
+    if (s.custom) d.append(el('div', 'note', 'Your own request is not in the answer key: check it by eye on the timeline.'));
+    box.append(d); box.append(el('div', 'src', (s.saved ? 'saved run: ' : 'saved to: ') + s.view.file));
+  }
+  list.scrollTop = list.scrollHeight;
+}
+
+function stop() { if (poll) clearInterval(poll); poll = null; $('solve').disabled = !LIVE; $('saved').disabled = false; }
+$('saved').addEventListener('click', async () => {
+  if (Object.keys(edits).length || $('reqtext').value.trim()) { $('hint').className = 'note'; $('hint').textContent = 'Saved runs are for the original case: your edits and request are ignored.'; }
+  stop(); const j = await api('/api/saved/' + C().id);
+  results = {}; SYSTEMS.forEach(([k]) => { results[k] = j[k] ? { done: true, saved: true, view: j[k] } : { done: true, error: 'no saved run' }; renderSys(k); });
+  tlKey = 'multi_tools'; renderTimeline();
+});
+$('solve').addEventListener('click', async () => {
+  stop(); $('hint').textContent = ''; $('solve').disabled = true; $('saved').disabled = true;
+  const text = $('reqtext').value.trim();
+  try {
+    const j = await api('/api/solve', { case_id: C().id, rows: rows(), request: text ? { from: $('reqfrom').value, text } : null });
+    truth = j.case.truth; optimum = j.case.optimum; t0 = Date.now(); results = {}; renderCase();
+    const custom = j.case.custom_request;
+    const tick = async () => {
+      const s = await api('/api/job/' + j.job).catch(() => null); if (!s) return;
+      SYSTEMS.forEach(([k]) => { results[k] = { ...s.systems[k], custom }; renderSys(k); });
+      if (SYSTEMS.every(([k]) => s.systems[k].done)) { stop(); tlKey = 'multi_tools'; renderTimeline(); }
+    };
+    poll = setInterval(tick, 1000); tick();
+  } catch (e) { stop(); $('hint').className = 'note err'; $('hint').textContent = e.message; }
+});
+init();
+</script>
+</body>
+</html>
