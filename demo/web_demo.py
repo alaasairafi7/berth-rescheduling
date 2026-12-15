@@ -59,7 +59,9 @@ def schedule(case, changes=None):
 def view(case, run, path):
     m = A.metrics(case, run)
     m['violations'] = list(m['violations'])
-    return {'steps': [step(r, False) for r in run.get('calls') or []], 'metrics': m,
+    tools_used = [{'agent': c.get('agent'), 'name': tc['name'], 'args': text(tc.get('arguments'), 160)}
+                  for c in run.get('calls') or [] for tc in c.get('tool_calls') or []]
+    return {'steps': [step(r, False) for r in run.get('calls') or []], 'metrics': m, 'tools_used': tools_used,
             'after': schedule(case, A.final_changes(run)), 'file': path}
 
 

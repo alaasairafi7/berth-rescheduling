@@ -121,6 +121,11 @@ td input.changed { border-color: var(--teal); background: var(--teal-soft); }
 .part ul { margin: 0; padding-left: 18px; font-size: 0.9rem; }
 .part li { margin: 3px 0; }
 .part li.bad { color: var(--red); }
+.toolbox { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: #f7f9fb; border: 1px solid var(--line); font-size: 0.84rem; }
+.toolbox .tt { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 4px; }
+.toolbox .row { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; align-items: baseline; margin: 3px 0; }
+.toolbox code { font-family: var(--mono); font-size: 0.76rem; background: var(--teal-soft); color: #0b6466; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+.toolbox .why { color: var(--ink); } .toolbox .who { color: var(--muted); font-size: 0.78rem; }
 .part code { font-family: var(--mono); font-size: 0.8rem; background: var(--teal-soft); border-radius: 4px; padding: 0 4px; }
 details.msgs summary { cursor: pointer; color: var(--ocean); font-size: 0.82rem; font-weight: 600; margin-top: 8px; }
 details.msgs .list { max-height: 46vh; overflow: auto; padding-right: 4px; }
@@ -439,6 +444,41 @@ function part(title, cls, tag) {
   if (tag) h.append(el('span', 'tag ' + tag[1], tag[0]));
   const ul = el('ul'); d.append(h, ul); return [d, ul];
 }
+// What each tool does, in plain words, and how each system uses tools.
+const TOOL_INFO = {
+  find_conflicts: 'finds every pair of ships that share a quay module at the same time (exact, by code)',
+  check_schedule: 'checks a proposed timetable: no ship moved earlier, no stay changed, no conflict left; adds up the delay',
+  fcfs_schedule: 'builds the first-come-first-served timetable (optionally putting chosen ships first)',
+  optimal_schedule: 'the exact solver (MIP): the timetable with the least total delay, keeping any ship on time or not before a time',
+};
+const NO_TOOL = {
+  fcfs: 'No tool and no LLM: a fixed rule in code. Ships are taken in arrival order; each starts when its modules are free.',
+  mip: 'No LLM. The code runs the solver tool optimal_schedule once on the table. It cannot read the messages.',
+  single: 'No tools: the model found the conflicts and worked out the new times itself.',
+  multi: 'No tools: the five models found the conflicts and worked out the new times themselves.',
+};
+const ROLE_NAME = { detection: 'Detection', berth: 'Berth', vessel: 'Vessel', resolution: 'Resolution', coordinator: 'Coordinator', single: 'Single agent' };
+function toolBox(k, r) {
+  const box = el('div', 'toolbox');
+  box.append(el('div', 'tt', 'Tools used'));
+  const used = r.tools_used || [];
+  if (NO_TOOL[k] && !used.length) { box.append(el('div', 'why', k === 'mip' ? '' : NO_TOOL[k]));
+    if (k === 'mip') { const row = el('div', 'row'); row.append(el('code', null, 'optimal_schedule'), el('span', 'why', TOOL_INFO.optimal_schedule));
+      box.append(row, el('div', 'who', NO_TOOL.mip)); }
+    return box; }
+  if (!used.length) { box.append(el('div', 'why', 'No tool calls were saved for this run.')); return box; }
+  const by = {};
+  used.forEach(u => { (by[u.name] = by[u.name] || { n: 0, who: new Set() }).n++; by[u.name].who.add(ROLE_NAME[u.agent] || u.agent); });
+  Object.keys(TOOL_INFO).filter(n => by[n]).concat(Object.keys(by).filter(n => !TOOL_INFO[n])).forEach(n => {
+    const row = el('div', 'row');
+    row.append(el('code', null, n + (by[n].n > 1 ? ' ×' + by[n].n : '')));
+    const txt = el('span'); txt.append(el('span', 'why', TOOL_INFO[n] || ''), el('span', 'who', ' · called by ' + [...by[n].who].join(', ')));
+    row.append(txt); box.append(row);
+  });
+  box.append(el('div', 'who', 'The model decides which tool to call and with what; the tool does the exact arithmetic.'));
+  return box;
+}
+
 function renderStory() {
   const box = $('story'); box.replaceChildren();
   const b = kase.before, byId = Object.fromEntries(b.rows.map(r => [r.id, r])), n = b.pairs.length;
@@ -471,6 +511,7 @@ function renderStory() {
     if (m.requests_met === false) li(u, 'Ignored the request.', true);
     if (m.solved && n) li(u, m.optimality.startsWith('optimal') ? 'Reached the minimum delay.'
       : `${dur(m.total_delay_min - m.optimum_min)} above the minimum.`);
+    d.append(toolBox(k, r));
   });
 }
 
