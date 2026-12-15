@@ -535,7 +535,7 @@ function renderStory() {
     if (m.requests_met === false) li(u, 'Ignored the request.', true);
     if (m.solved && n) li(u, m.optimality.startsWith('optimal') ? 'Reached the minimum delay.'
       : `${dur(m.total_delay_min - m.optimum_min)} above the minimum.`);
-    const fb = flowBox(r); if (fb) d.append(fb);
+    const fb = k.startsWith('multi') ? flowBox(r) : null; if (fb) d.append(fb);   // the message flow: five-agent systems only
     d.append(toolBox(k, r));
   });
 }
