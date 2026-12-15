@@ -87,6 +87,7 @@ h2 { font-size: 1.02rem; margin: 0; color: var(--navy); }
 .addreq { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
 textarea { width: 100%; min-height: 54px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .addreq select { min-width: 0; align-self: start; }
+details.times { margin-top: 12px; }
 details.times summary { cursor: pointer; font-weight: 600; color: var(--navy); }
 table { border-collapse: collapse; width: 100%; font-size: 0.85rem; margin-top: 10px; }
 th { text-align: left; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 6px; }
@@ -173,6 +174,7 @@ footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 0
       <div class="best" id="best" aria-live="polite"></div>
       <div class="views" id="views" role="group" aria-label="Schedule shown"></div>
       <div class="board" id="board"></div>
+      <details class="times" id="tablebox"><summary>Show the case table (what every system receives)</summary><div id="casetable" style="overflow-x:auto"></div></details>
     </div>
   </section>
 
@@ -289,8 +291,33 @@ function renderAbout() {
   $('about').innerHTML = s;
 }
 
+// The case as a table: the input each system gets, and, for the schedule shown, the new times.
+function renderTable() {
+  const b = kase.before, view = show === 'before' ? null : (results[show] && results[show].after);
+  const now = view ? Object.fromEntries(view.rows.map(r => [r.id, r])) : {};
+  const conf = new Set(b.pairs.flat());
+  const t = el('table'), h = el('tr');
+  ['Ship', 'Berth', 'Modules', 'Arrival (ETA)', 'Departure (ETD)', ...(view ? ['New arrival', 'New departure', 'Delay'] : [])]
+    .forEach(x => h.append(el('th', null, x)));
+  t.append(h);
+  [...b.rows].sort((a, c) => a.berth.localeCompare(c.berth) || T(a.start) - T(c.start)).forEach(r => {
+    const tr = el('tr'), n = now[r.id];
+    const id = el('td', null, r.id); if (conf.has(r.id)) { id.style.color = 'var(--red)'; id.style.fontWeight = '700'; }
+    tr.append(id, el('td', null, r.berth), el('td', null, r.modules), el('td', null, r.start), el('td', null, r.end));
+    if (view) {
+      const moved = n && n.start !== r.start;
+      [n ? n.start : '', n ? n.end : '', moved ? '+' + dur((T(n.start) - T(r.start)) / 6e4) : '—'].forEach(v => {
+        const td = el('td', null, v); if (moved) { td.style.color = 'var(--teal)'; td.style.fontWeight = '700'; } tr.append(td); });
+    }
+    t.append(tr);
+  });
+  const note = el('div', 'note', 'Red ship ids are in a conflict.' + (view ? ' Showing the schedule after: ' + LABEL[show] + '.' : ''));
+  $('casetable').replaceChildren(t, note);
+}
+
 function renderHead() {
   renderAbout();
+  renderTable();
   renderBest();
   const berths = [...new Set(kase.rows.map(r => r.berth))];
   $('title').textContent = 'Case ' + kase.id + (kase.edited ? ' · times edited' : '');
