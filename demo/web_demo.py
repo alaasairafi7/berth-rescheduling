@@ -156,13 +156,42 @@ def _recipient(rec, raw, last, tools_system):
     return ''
 
 
+def _inputs(rec, raw, tools_system, negotiated, pending):
+    """What this agent reads, and from whom (as Python builds its message, tool_systems.py / systems.py)."""
+    agent = rec.get('agent')
+    if agent == 'detection':
+        if not tools_system:
+            return 'the module timeline from Berth'
+        return 'the case table' if rec.get('round') == 0 else 'the schedule after the proposal'
+    if agent in ('berth', 'vessel'):
+        return 'the case table and the messages' if tools_system else (
+            'the case table (or the proposed schedule, to re-check)' if agent == 'berth' else 'the proposal from Resolution')
+    if agent == 'coordinator':
+        if '"constraints"' in raw:
+            return 'the positions of Berth and Vessel'
+        return 'the proposal from Resolution' + ('' if tools_system else ', objections from Vessel, re-check from Detection')
+    if agent == 'resolution':
+        s = 'the case table + the conflicts from Detection' + (' + the agreed constraints from Coordinator' if negotiated else '')
+        return s + (' + feedback from Coordinator' if pending else '')
+    return 'the case table'
+
+
 def flow(case, run):
     calls = run.get('calls') or []
     tools_system = any(c.get('tool_calls') for c in calls) or str(run.get('condition', '')).endswith('tools')
-    return [{'agent': ROLE.get(rec.get('agent'), rec.get('agent')), 'round': rec.get('round'),
-             'to': _recipient(rec, rec.get('raw') or '', i == len(calls) - 1, tools_system),
-             'tools': [t['name'] for t in rec.get('tool_calls') or []], 'says': _summary(case, rec)}
-            for i, rec in enumerate(calls)]
+    negotiated = any(c.get('agent') in ('berth', 'vessel') for c in calls) and tools_system
+    out, revised = [], False
+    for i, rec in enumerate(calls):
+        raw = rec.get('raw') or ''
+        to = _recipient(rec, raw, i == len(calls) - 1, tools_system)
+        if rec.get('agent') == 'detection' and tools_system and negotiated and to == 'Resolution':
+            to = 'Resolution (kept until the constraints are agreed)'
+        out.append({'agent': ROLE.get(rec.get('agent'), rec.get('agent')), 'round': rec.get('round'), 'to': to,
+                    'reads': _inputs(rec, raw, tools_system, negotiated, revised),
+                    'tools': [t['name'] for t in rec.get('tool_calls') or []], 'says': _summary(case, rec)})
+        if rec.get('agent') == 'coordinator' and '"revise"' in raw:
+            revised = True
+    return out
 
 
 def case_info(c):

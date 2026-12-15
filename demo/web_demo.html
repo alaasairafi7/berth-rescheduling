@@ -126,6 +126,7 @@ td input.changed { border-color: var(--teal); background: var(--teal-soft); }
 .flow .msg { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: start; margin: 5px 0; font-size: 0.84rem; }
 .flow .chip { color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 .flow .to { color: var(--muted); font-size: 0.78rem; }
+.flow .reads { display: block; color: var(--muted); font-size: 0.76rem; }
 .flow .says { color: var(--ink); }
 .flow code { font-family: var(--mono); font-size: 0.72rem; background: var(--teal-soft); color: #0b6466; border-radius: 4px; padding: 0 5px; margin-left: 4px; }
 .toolbox { margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: #f7f9fb; border: 1px solid var(--line); font-size: 0.84rem; }
@@ -475,7 +476,8 @@ function flowBox(r) {
   f.forEach((m, i) => {
     const row = el('div', 'msg'), chip = el('span', 'chip', m.agent); chip.style.background = CHIP[m.agent] || '#5b6b7a';
     const right = el('div');
-    right.append(el('span', 'to', '→ ' + m.to + ': '), el('span', 'says', m.says));
+    if (m.reads) right.append(el('span', 'reads', 'reads: ' + m.reads));
+    right.append(el('span', 'to', (m.to.startsWith('final answer') ? 'gives the ' : 'sends to ') + m.to + ': '), el('span', 'says', m.says));
     m.tools.forEach(n => right.append(el('code', null, n)));
     row.append(chip, right); box.append(row);
   });
