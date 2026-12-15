@@ -62,7 +62,107 @@ def view(case, run, path):
     tools_used = [{'agent': c.get('agent'), 'name': tc['name'], 'args': text(tc.get('arguments'), 160)}
                   for c in run.get('calls') or [] for tc in c.get('tool_calls') or []]
     return {'steps': [step(r, False) for r in run.get('calls') or []], 'metrics': m, 'tools_used': tools_used,
+            'flow': flow(case, run),
             'after': schedule(case, A.final_changes(run)), 'file': path}
+
+
+ROLE = {'detection': 'Detection', 'berth': 'Berth', 'vessel': 'Vessel', 'resolution': 'Resolution',
+        'coordinator': 'Coordinator', 'single': 'Single agent'}
+
+
+def _mins(a, b):
+    from berth_core import minutes_between, parse_time
+    return minutes_between(parse_time(a), parse_time(b))
+
+
+def _h(m):
+    m = round(m)
+    return f'{m} min' if abs(m) < 60 else f'{m // 60} h' + (f' {m % 60} min' if m % 60 else '')
+
+
+def _changes(case, changes):
+    eta = {r['vessel_id']: r['eta'] for r in case['rows']}
+    parts = []
+    for c in changes if isinstance(changes, list) else []:
+        if not isinstance(c, dict) or c.get('vessel_id') not in eta or not c.get('new_eta'):
+            continue
+        d = _mins(c['new_eta'], eta[c['vessel_id']])
+        parts.append(f"delay {c['vessel_id']} by {_h(d)}" if d >= 0 else f"move {c['vessel_id']} {_h(-d)} earlier")
+    return ', '.join(parts[:4]) + (f' (+{len(parts) - 4} more)' if len(parts) > 4 else '') if parts else 'move nothing'
+
+
+def _pairs(conflicts):
+    ps = [f"{c.get('a')} × {c.get('b')}" for c in conflicts if isinstance(c, dict)]
+    return 'no conflict' if not ps else f"{len(ps)} conflict{'s' if len(ps) > 1 else ''}: " + ', '.join(ps[:3]) + (' …' if len(ps) > 3 else '')
+
+
+def _summary(case, rec):
+    """One short line for what an agent sent on, read from its own JSON reply."""
+    from llm import parse_json
+    try:
+        a = parse_json(rec.get('raw'))
+    except Exception:
+        return 'no usable reply' if rec.get('raw') is None else 'reply could not be read'
+    agent = rec.get('agent')
+    if agent == 'detection' or (agent == 'single' and 'conflicts' in a and 'changes' in a):
+        s = _pairs(a.get('conflicts') or [])
+        if agent == 'single':
+            s += '; proposal: ' + _changes(case, a.get('changes')) + ('; says it is correct' if a.get('approved') else '')
+        return s
+    if 'timeline' in a:
+        return f"module timeline for {len(a.get('timeline') or [])} quay modules"
+    if 'not_before' in a and agent == 'berth':
+        nb = a.get('not_before') or {}
+        return 'terminal: ' + (', '.join(f'{v} not before {t}' for v, t in nb.items()) if nb else 'no constraint')
+    if 'no_delay' in a and agent == 'vessel':
+        nd = a.get('no_delay') or []
+        return 'ships: ' + (', '.join(f'keep {v} on time' for v in nd) if nd else 'no ship must keep its time')
+    if 'objections' in a:
+        ob = a.get('objections') or []
+        return 'no objection' if not ob else f"{len(ob)} objection{'s' if len(ob) > 1 else ''}: " + \
+            ', '.join(f"{o.get('vessel_id')} ({o.get('rule')})" for o in ob[:3] if isinstance(o, dict))
+    if 'constraints' in a:
+        c = a.get('constraints') or {}
+        bits = [f'keep {v} on time' for v in c.get('no_delay') or []] + \
+               [f'{v} not before {t}' for v, t in (c.get('not_before') or {}).items()]
+        return 'agreed: ' + (', '.join(bits) if bits else 'no constraint')
+    if 'changes' in a:
+        return 'proposal: ' + _changes(case, a.get('changes'))
+    if 'decision' in a:
+        fb = (a.get('feedback') or '').strip()
+        return 'approve' if a.get('decision') == 'approve' else 'revise: ' + (fb[:140] + ('…' if len(fb) > 140 else ''))
+    return 'reply'
+
+
+def _recipient(rec, raw, last, tools_system):
+    """Who receives this agent's message, by the design of each system (paper, Fig. 1)."""
+    agent = rec.get('agent')
+    if agent == 'single':
+        return 'final answer' if last else 'itself (self-review)'
+    if agent == 'detection':
+        if last:
+            return 'final answer (stops: no conflict)'
+        return 'Resolution' if tools_system or rec.get('round') == 0 else 'Coordinator'
+    if agent == 'berth':
+        return 'Coordinator' if tools_system else 'Detection'
+    if agent == 'vessel':
+        return 'Coordinator'
+    if agent == 'resolution':
+        return 'Coordinator' if tools_system else 'Vessel'
+    if agent == 'coordinator':
+        if '"constraints"' in raw:
+            return 'Resolution'
+        return 'final answer' if '"approve"' in raw else 'Resolution (revise)'
+    return ''
+
+
+def flow(case, run):
+    calls = run.get('calls') or []
+    tools_system = any(c.get('tool_calls') for c in calls) or str(run.get('condition', '')).endswith('tools')
+    return [{'agent': ROLE.get(rec.get('agent'), rec.get('agent')), 'round': rec.get('round'),
+             'to': _recipient(rec, rec.get('raw') or '', i == len(calls) - 1, tools_system),
+             'tools': [t['name'] for t in rec.get('tool_calls') or []], 'says': _summary(case, rec)}
+            for i, rec in enumerate(calls)]
 
 
 def case_info(c):
