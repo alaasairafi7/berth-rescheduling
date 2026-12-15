@@ -54,6 +54,13 @@ h2 { font-size: 1.02rem; margin: 0; color: var(--navy); }
 .sub { color: var(--muted); font-size: 0.86rem; }
 
 .facts { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 12px; }
+.best { margin-top: 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: #f7f9fb; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.best.ok { background: var(--green-soft); border-color: var(--green); }
+.best.none { background: var(--red-soft); border-color: var(--red); }
+.best .lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.best .who { font-weight: 700; color: var(--navy); }
+.best .why { font-size: 0.85rem; color: var(--muted); }
+.best button { background: none; border: 0; padding: 0; color: var(--navy); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 .fact b { display: block; font-size: 1.35rem; color: var(--navy); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .fact span { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .fact.bad b { color: var(--red); }
@@ -160,6 +167,7 @@ footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 0
     <div class="card">
       <h2 id="title"></h2>
       <div class="facts" id="facts"></div>
+      <div class="best" id="best" aria-live="polite"></div>
       <div class="views" id="views" role="group" aria-label="Schedule shown"></div>
       <div class="board" id="board"></div>
     </div>
@@ -226,7 +234,32 @@ $('case').addEventListener('change', e => choose(+e.target.value));
 
 function renderAll() { renderHead(); renderBoard(); renderScores(); renderStory(); }
 
+// The best of the six solutions for this case: solved (valid, no conflict, requests met) with the least delay.
+function renderBest() {
+  const box = $('best'); box.replaceChildren(); box.className = 'best';
+  const have = ORDER.filter(k => results[k] && !results[k].na);
+  const done = have.filter(k => results[k].metrics);
+  box.append(el('span', 'lbl', 'Best solution of the six'));
+  if (!done.length) { box.append(el('span', 'why', have.length ? 'waiting for the results…' : '—')); return; }
+  const solved = done.filter(k => results[k].metrics.solved);
+  if (!solved.length) { box.className = 'best none'; box.append(el('span', 'who', 'No system solved this case.')); return; }
+  const low = Math.min(...solved.map(k => results[k].metrics.total_delay_min));
+  const best = solved.filter(k => Math.abs(results[k].metrics.total_delay_min - low) < 1e-6);
+  const opt = kase.optimum != null && Math.abs(low - kase.optimum) < 1e-6;
+  box.className = 'best' + (opt ? ' ok' : '');
+  const who = el('span', 'who');
+  best.forEach((k, i) => {
+    const b = el('button', null, LABEL[k]); b.type = 'button';
+    b.addEventListener('click', () => { pick = k; show = k; renderHead(); renderBoard(); renderScores(); renderStory(); });
+    who.append(b); if (i < best.length - 1) who.append(document.createTextNode(i === best.length - 2 ? ' and ' : ', '));
+  });
+  box.append(who, el('span', 'why', '· ' + dur(low) + ' total delay' +
+    (opt ? ' · equals the optimum (MIP minimum)' : kase.optimum != null ? ' · ' + dur(low - kase.optimum) + ' above the optimum' : '') +
+    (done.length < have.length ? ' · so far' : '')));
+}
+
 function renderHead() {
+  renderBest();
   const berths = [...new Set(kase.rows.map(r => r.berth))];
   $('title').textContent = 'Case ' + kase.id + (kase.edited ? ' · times edited' : '');
   const f = $('facts'); f.replaceChildren();
