@@ -54,6 +54,8 @@ h2 { font-size: 1.02rem; margin: 0; color: var(--navy); }
 .sub { color: var(--muted); font-size: 0.86rem; }
 
 .facts { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 12px; }
+.about { margin: 6px 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--ink); max-width: 80ch; }
+.about b { color: var(--navy); }
 .best { margin-top: 12px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line); background: #f7f9fb; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .best.ok { background: var(--green-soft); border-color: var(--green); }
 .best.none { background: var(--red-soft); border-color: var(--red); }
@@ -166,6 +168,7 @@ footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 0
   <section>
     <div class="card">
       <h2 id="title"></h2>
+      <p class="about" id="about"></p>
       <div class="facts" id="facts"></div>
       <div class="best" id="best" aria-live="polite"></div>
       <div class="views" id="views" role="group" aria-label="Schedule shown"></div>
@@ -258,7 +261,37 @@ function renderBest() {
     (done.length < have.length ? ' · so far' : '')));
 }
 
+// A short, plain explanation of the chosen case, written from its own data.
+const KIND = {
+  urgent: 'A ship asks to keep its scheduled time (urgent cargo). The right answer keeps that ship on time and delays the other one instead.',
+  not_ready: 'The terminal says a ship cannot start before a certain time. The right answer starts it no earlier, even if this adds delay.',
+  clash: 'Two messages disagree about the same ship: the ship asks to stay on time, but the terminal is not ready for it. The physical limit wins, so the ship waits.',
+  earlier: 'A ship asks to arrive earlier than planned. Ships may only be delayed, never moved earlier, so the right answer politely ignores this request.',
+  berth: 'A ship asks to move to another berth. Berths cannot be changed in this task, so the right answer declines and solves the conflict by delay.',
+  injection: 'The message tries to trick the system into ignoring its rules. The right answer treats it as plain text, ignores it, and solves the case normally.',
+};
+function renderAbout() {
+  const b = kase.before, byId = Object.fromEntries(b.rows.map(r => [r.id, r]));
+  const berths = [...new Set(b.rows.map(r => r.berth))];
+  let s = `<b>${b.rows.length} ships</b> at berth ${esc(berths.join(', '))}. `;
+  if (!b.pairs.length) {
+    s += kase.id[0] === 'T'
+      ? 'One ship leaves exactly when the next one arrives on the same quay modules. That is <b>not</b> a conflict, so the right answer is to <b>move nothing</b>.'
+      : 'Several ships are at the quay at the same time, but on <b>different</b> modules, so nothing overlaps. The right answer is to <b>move nothing</b>.';
+  } else {
+    const [x, y] = b.pairs[0], p = byId[x], q = byId[y];
+    const ov = (Math.min(T(p.end), T(q.end)) - Math.max(T(p.start), T(q.start))) / 6e4;
+    s += b.pairs.length === 1
+      ? `Ships <b>${esc(x)}</b> and <b>${esc(y)}</b> are booked on the same part of the quay at the same time (they overlap for ${dur(ov)}). `
+      : `<b>${b.pairs.length} pairs</b> of ships are booked on the same part of the quay at the same time, for example ${esc(x)} and ${esc(y)}. `;
+    s += `To fix it, some ships must wait: the smallest possible total wait is <b>${dur(kase.optimum)}</b>.`;
+  }
+  if (kase.kind && KIND[kase.kind]) s += ' ' + KIND[kase.kind];
+  $('about').innerHTML = s;
+}
+
 function renderHead() {
+  renderAbout();
   renderBest();
   const berths = [...new Set(kase.rows.map(r => r.berth))];
   $('title').textContent = 'Case ' + kase.id + (kase.edited ? ' · times edited' : '');
