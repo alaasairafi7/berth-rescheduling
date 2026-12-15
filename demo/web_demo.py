@@ -22,7 +22,8 @@ sys.path.insert(0, str(HERE))
 import adapter as A  # noqa: E402
 from berth_core import format_time  # noqa: E402
 
-SYSTEMS = ['single', 'multi_tools', 'fcfs']          # baseline, our system, plain code
+# Code without and with the solver tool, then one agent and five agents, each without and with tools.
+SYSTEMS = ['fcfs', 'mip', 'single', 'single_tools', 'multi', 'multi_tools']
 SEED = 11
 app = Flask(__name__)
 CASES = A.load_cases()
@@ -98,6 +99,9 @@ def saved(case_id):
     case = CASES.get(case_id) or abort(404)
     out = {}
     for k in SYSTEMS:
+        if case['set'] not in A.CONFIGS[k]['sets']:
+            out[k] = {'na': 'Not run on the request cases (no way to give it the requests).'}
+            continue
         run, path = A.load_replay(k, case, SEED)
         out[k] = view(case, run, path) if run else {'error': 'No saved run for this case.'}
     return jsonify(out)
@@ -114,8 +118,10 @@ def solve():
     if not A.api_key_available():
         return jsonify(error='No API key was given when the demo started: use "Saved run".'), 400
     job_id = uuid.uuid4().hex[:10]
-    JOBS[job_id] = {'case': case, 'jobs': {k: A.start_live(k, case, SEED) for k in SYSTEMS}}
-    return jsonify(job=job_id, case=case_info(case), custom_request=bool(case.get('custom_request')))
+    JOBS[job_id] = {'case': case, 'jobs': {k: A.start_live(k, case, SEED) for k in SYSTEMS
+                                           if case['set'] in A.CONFIGS[k]['sets']}}
+    return jsonify(job=job_id, case=case_info(case), custom_request=bool(case.get('custom_request')),
+                   systems_run={k: True for k in JOBS[job_id]['jobs']})
 
 
 @app.route('/api/job/<job_id>')

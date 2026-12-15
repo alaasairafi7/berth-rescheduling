@@ -86,7 +86,9 @@ td input { font-family: var(--mono); font-size: 0.82rem; padding: 4px 6px; borde
 td input.changed { border-color: var(--teal); background: var(--teal-soft); }
 .scroll { overflow-x: auto; }
 
-.scores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.scorehead { font-size: 0.72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.score .verdict.na { color: var(--muted); font-size: 0.95rem; }
 .score { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--white); cursor: pointer; text-align: left; }
 .score[aria-pressed="true"] { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy) inset; }
 .score .name { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
@@ -176,8 +178,10 @@ footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 0
 </main>
 <script>
 {
-const ORDER = ['single', 'multi_tools', 'fcfs'];
-const LABEL = { single: 'One agent, no tools', multi_tools: 'Five agents + tools', fcfs: 'FCFS rule (no LLM)' };
+const ORDER = ['fcfs', 'mip', 'single', 'single_tools', 'multi', 'multi_tools'];
+const LABEL = { fcfs: 'Code, no tool (FCFS rule)', mip: 'Code + solver tool (MIP)', single: 'One agent, no tools',
+  single_tools: 'One agent + tools', multi: 'Five agents, no tools', multi_tools: 'Five agents + tools' };
+const OURS = k => k === 'multi_tools';
 const ROLE = {
   detection: ['D', 'Detection', '#1d5c8f'], berth: ['B', 'Berth (terminal)', '#6b4fa0'], vessel: ['V', 'Vessel (ships)', '#a86a12'],
   resolution: ['R', 'Resolution', '#0f8b8d'], coordinator: ['C', 'Coordinator', '#0b2545'], single: ['A', 'Single agent', '#5b6b7a'],
@@ -229,7 +233,7 @@ function renderHead() {
    [kase.truth.length, kase.truth.length === 1 ? 'conflict' : 'conflicts', kase.truth.length > 0], [fmt(kase.optimum) + ' min', 'minimum total delay']]
     .forEach(([v, k, bad]) => { const d = el('div', 'fact' + (bad ? ' bad' : '')); d.append(el('b', null, v), el('span', null, k)); f.append(d); });
   const vb = $('views'); vb.replaceChildren();
-  [['before', 'Before'], ...ORDER.map(k => [k, LABEL[k]])].forEach(([k, name]) => {
+  [['before', 'Before'], ...ORDER.filter(k => !(results[k] && results[k].na)).map(k => [k, LABEL[k]])].forEach(([k, name]) => {
     const r = results[k], b = el('button', 'view'); b.type = 'button';
     if (k !== 'before') b.append(el('i', r ? (r.metrics ? (r.metrics.solved ? 'ok' : 'bad') : (r.error ? 'bad' : 'run')) : ''));
     b.append(document.createTextNode(k === 'before' ? 'Before' : 'After: ' + name));
@@ -308,8 +312,10 @@ new ResizeObserver(() => { const w = $('board').clientWidth; if (kase && Math.ab
 // ---- systems ---------------------------------------------------------------------------------------------------
 function renderScores() {
   const box = $('scores'); box.replaceChildren();
+  [['Without tools', 'With tools']].flat().forEach(h => box.append(el('div', 'scorehead', h)));
   ORDER.forEach(k => {
-    const r = results[k], b = el('button', 'score' + (k === 'multi_tools' ? ' ours' : '')); b.type = 'button';
+    const r = results[k], b = el('button', 'score' + (OURS(k) ? ' ours' : '')); b.type = 'button';
+    if (r && r.na) { b.disabled = true; b.append(el('div', 'name', LABEL[k]), el('div', 'verdict na', 'N/A'), el('div', 'num', 'not run on request cases')); box.append(b); return; }
     b.setAttribute('aria-pressed', String(pick === k));
     b.append(el('div', 'name', LABEL[k]));
     let v, cls, num = '';
@@ -355,7 +361,8 @@ function renderStory() {
   ORDER.forEach(k => {
     const r = results[k], m = r && r.metrics;
     const tag = !r ? null : m ? (m.solved ? ['solved', 'done'] : ['not solved', 'failed']) : r.error ? ['error', 'failed'] : ['working…', 'run'];
-    const [d, u] = part(LABEL[k], k === 'multi_tools' ? 'ours' : '', tag);
+    if (r && r.na) return;
+    const [d, u] = part(LABEL[k], OURS(k) ? 'ours' : '', tag);
     box.append(d);
     if (!r) { li(u, '—'); return; }
     if (r.error && !m) { li(u, 'Error: ' + esc(r.error), true); return; }
@@ -381,8 +388,8 @@ async function loadSaved(quiet) {
   try {
     const j = await api('/api/saved/' + CASES[ci].id);
     custom = false; results = {};
-    ORDER.forEach(k => results[k] = j[k].error ? { error: j[k].error } : { ...j[k], live: false });
-    show = results[pick].after ? pick : 'before';
+    ORDER.forEach(k => results[k] = !j[k] || j[k].na ? { na: true } : j[k].error ? { error: j[k].error } : { ...j[k], live: false });
+    show = results[pick] && results[pick].after ? pick : 'before';
     renderHead(); renderBoard(); renderScores(); renderStory();
   } catch (e) { hint(e.message, true); }
 }
@@ -393,14 +400,15 @@ $('solve').addEventListener('click', async () => {
     const j = await api('/api/solve', { case_id: CASES[ci].id, rows: kase.edited ? kase.rows : null,
       request: null });
     custom = j.custom_request; kase = { ...j.case, edited: kase.edited }; results = {}; show = 'before'; t0 = Date.now();
-    ORDER.forEach(k => results[k] = { steps: [], live: true }); renderAll();
+    const RUN = ORDER.filter(k => j.systems_run[k]);
+    ORDER.forEach(k => results[k] = RUN.includes(k) ? { steps: [], live: true } : { na: true }); renderAll();
     const tick = async () => {
       const s = await api('/api/job/' + j.job).catch(() => null); if (!s) return;
       let landed = false;
-      ORDER.forEach(k => { const was = results[k] && results[k].metrics; results[k] = { ...s[k], live: true }; if (!was && s[k].metrics && k === pick) landed = true; });
+      RUN.forEach(k => { const was = results[k] && results[k].metrics; results[k] = { ...s[k], live: true }; if (!was && s[k].metrics && k === pick) landed = true; });
       if (landed) show = pick;
       renderHead(); renderScores(); renderStory(); if (landed) renderBoard();
-      if (ORDER.every(k => s[k].done)) stop();
+      if (RUN.every(k => s[k].done)) stop();
     };
     poll = setInterval(tick, 900); tick();
   } catch (e) { stop(); hint(e.message, true); }
